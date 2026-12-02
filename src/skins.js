@@ -1,0 +1,12 @@
+// ───────────────────────── themes
+export const SKINS = {
+  kawaii: {
+    stage: { fill: '#ff86c0', verso: '#cdb8ff', stroke: '#5b1f4b', user: '#5b1f4b', sel: '#7c3aed', ok: '#0fb386', wrong: '#ff2d55', reveal: '#ff9500', calque: '#7c4dff', pin: '#ff2e88', trail: '#ff4fa3', metal: 0, emissive: '#000000', gridLine: '#b9d3ff', gridBg: '#ffffff' },
+    tracks: ['Debut Stage', 'Comeback', 'World Tour'],
+  },
+  rock: {
+    stage: { fill: '#474758', verso: '#7b2cbf', stroke: '#ff3048', user: '#f1f1f6', sel: '#ffd23f', ok: '#ffd23f', wrong: '#ff1f3d', reveal: '#22e4ff', calque: '#c084fc', pin: '#ff3048', trail: '#ffd23f', metal: 0.55, emissive: '#14000a', gridLine: '#3a3f4b', gridBg: '#15171c' },
+    tracks: ['Garage Gig', 'Club Tour', 'Stadium'],
+  },
+};
+

@@ -1,0 +1,23 @@
+{
+  "name": "symetrie-stars",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appli mobile (une seule page HTML) pour apprendre les axes et le centre de symétrie en 5e, avec Three.js",
+  "scripts": {
+    "figures": "node tools/compute.mjs",
+    "sheet": "node tools/sheet.mjs",
+    "build": "node tools/build.mjs",
+    "test:idol": "node tests/idol.cjs",
+    "test:atelier": "node tests/atelier-cahier.cjs",
+    "test:bonus": "node tests/bonus-cards.cjs",
+    "test:small": "node tests/small-phone.cjs",
+    "test": "npm run build && npm run test:idol && npm run test:atelier && npm run test:bonus && npm run test:small"
+  },
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

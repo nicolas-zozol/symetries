@@ -1,0 +1,34 @@
+const { chromium, devices } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
+const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+
+const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const ctx = await b.newContext({ ...devices['iPhone SE'] });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto(PAGE); await p.waitForTimeout(400);
+  await p.click('.skin-switch [data-skin=rock]'); await p.waitForTimeout(200);
+  await p.click('[data-go=idol]'); await p.waitForTimeout(300); await p.click('.track[data-t="0"]'); await p.waitForTimeout(900); await shot(p, 'se-idol');
+  await p.click('#gBack'); await p.waitForTimeout(300);
+  await p.click('[data-go=atelier]'); await p.waitForTimeout(300); await shot(p, 'se-gallery');
+  await p.click('.fig-tile[data-id=eclair]'); await p.waitForTimeout(800);
+  const q = await p.evaluate(() => { const st = window.__app.stage; return { a: st.toScreen([-1, 0.2]), b: st.toScreen([1, -0.2]) }; });
+  await p.mouse.move(q.a.x, q.a.y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(q.a.x + (q.b.x - q.a.x) * i / 8, q.a.y + (q.b.y - q.a.y) * i / 8); await p.mouse.up();
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { const r = document.querySelector('#foldR'); r.value = 60; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(200); await shot(p, 'se-atelier');
+  await p.evaluate(() => { const r = document.querySelector('#foldR'); r.value = 0; r.dispatchEvent(new Event('change', { bubbles: true })); });
+  await p.waitForTimeout(500);
+  await p.click('#gBack'); await p.waitForTimeout(300); await p.click('#gallery [data-home]'); await p.waitForTimeout(300);
+  await p.click('.skin-switch [data-skin=kawaii]'); await p.waitForTimeout(200);
+  await p.click('[data-go=cahier]'); await p.waitForTimeout(900); await shot(p, 'se-cahier');
+  await p.click('.num[data-n="1"]'); await p.waitForTimeout(300); await shot(p, 'se-cahier2');
+  console.log(errs.join('\n') || 'no errors');
+  await b.close();
+})();

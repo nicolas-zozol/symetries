@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd6ea">
+<title>Symétrie Stars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Metal+Mania&family=Oswald:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>/*CSS*/</style>
+</head>
+<body data-skin="kawaii">
+<div class="decor" aria-hidden="true"></div>
+<main id="app">
+
+<section id="home" class="screen active" aria-label="Accueil">
+  <div class="home-top">
+    <div>
+      <h1 class="logo"><span class="a">Symétrie</span><span class="b">Stars</span></h1>
+      <p class="tag">Axes, plis et demi-tours, avec <b id="bandName">MIRRORZ</b></p>
+    </div>
+    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+  </div>
+  <div class="skin-switch" role="radiogroup" aria-label="Thème">
+    <button type="button" role="radio" data-skin="kawaii" aria-checked="true" data-icon="heart">Kawaii</button>
+    <button type="button" role="radio" data-skin="rock" aria-checked="false" data-icon="bolt">Rock</button>
+  </div>
+  <div class="hero" id="hero" aria-hidden="true"></div>
+  <div class="modes">
+    <button class="mode-card" type="button" data-go="idol">
+      <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6l5.3 11 12 1.7-8.7 8.4 2 12-10.6-5.6-10.6 5.6 2-12L6.7 18.7l12-1.7z" fill="currentColor" fill-opacity=".18"/><path d="M6 44L42 4" stroke-dasharray="4 5"/></svg></span>
+      <span class="badge">Le plus fun</span>
+      <b>Idol Stage</b>
+      <span class="desc">Tranche les axes d'un coup de doigt, chrono, vies et combos. Gagne des photocards.</span>
+      <span class="meta" id="idolMeta"></span>
+    </button>
+    <button class="mode-card" type="button" data-go="atelier">
+      <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40V8h16v32z" fill="currentColor" fill-opacity=".18"/><path d="M24 8l16 6v32l-16-6"/><path d="M24 4v40" stroke-dasharray="3 4"/></svg></span>
+      <span class="badge">Intermédiaire</span>
+      <b>Atelier pliage</b>
+      <span class="desc">Trace, plie toi-même la figure en 3D, puis vérifie le centre au papier calque.</span>
+      <span class="meta" id="atelierMeta"></span>
+    </button>
+    <button class="mode-card" type="button" data-go="cahier">
+      <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M15 15h18M15 22h18M15 29h10"/><path d="M28 34l4 4 8-9"/></svg></span>
+      <span class="badge">Scolaire</span>
+      <b>Cahier d'exos</b>
+      <span class="desc">Une fiche de 10 figures notée sur 20 : combien d'axes, tracé, centre, correction.</span>
+      <span class="meta" id="cahierMeta"></span>
+    </button>
+  </div>
+  <div class="row2">
+    <button class="tile" type="button" data-go="bonus" data-icon="cube">Bonus 3D<small>Des axes aux plans de symétrie</small></button>
+    <button class="tile" type="button" data-go="cards" data-icon="cards">Photocards<small id="cardCount">0/8</small></button>
+  </div>
+  <details class="settings">
+    <summary>Réglages et musique</summary>
+    <div class="set-row">
+      <p><b>Musique de victoire</b><span id="musicState"></span> Tu peux choisir un fichier audio de ton téléphone pour ce thème (les 9 premières secondes).</p>
+      <label class="btn ghost file-btn" data-icon="music">Choisir<input type="file" id="musicFile" accept="audio/*" aria-label="Choisir une musique de victoire"></label>
+    </div>
+    <div class="set-row">
+      <button class="btn ghost" type="button" id="musicTest" data-icon="play">Écouter</button>
+      <button class="btn ghost" type="button" id="musicClear" hidden>Jingle par défaut</button>
+    </div>
+  </details>
+  <p class="foot">Nouveau programme de 5e : la symétrie axiale est un automatisme, le demi-tour (symétrie centrale) est la notion nouvelle.</p>
+</section>
+
+<section id="game" class="screen" aria-label="Jeu">
+  <header class="bar">
+    <button class="icon-btn" type="button" id="gBack" aria-label="Retour" data-icon="back"></button>
+    <div class="bar-title" id="gTitle"></div>
+    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+  </header>
+  <div class="hud" id="hud"></div>
+  <div class="stage-wrap"><div id="stageHost"></div><div class="fig-name" id="figName"></div></div>
+  <p class="prompt" id="prompt" aria-live="polite"></p>
+  <div class="actions" id="actions"></div>
+</section>
+
+<section id="gallery" class="screen" aria-label="Atelier pliage">
+  <header class="bar">
+    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
+    <div class="bar-title">Atelier pliage</div>
+    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+  </header>
+  <p class="muted">Choisis une figure. Trouve tous ses axes en pliant, puis son centre au papier calque. Trois étoiles si tout est juste du premier coup.</p>
+  <div class="chips" id="famChips"></div>
+  <div class="fig-grid" id="figGrid"></div>
+</section>
+
+<section id="cards" class="screen" aria-label="Photocards">
+  <header class="bar">
+    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
+    <div class="bar-title">Photocards <span id="cardsBand"></span></div>
+  </header>
+  <p class="cards-note">Une carte par scène terminée en Idol Stage, une pour 14/20 ou plus au Cahier, une toutes les 3 figures parfaites à l'Atelier. Chaque thème a son groupe : 8 cartes à collectionner.</p>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<section id="bonus" class="screen" aria-label="Bonus 3D">
+  <header class="bar">
+    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
+    <div class="bar-title">Bonus 3D</div>
+    <button class="icon-btn" type="button" id="bReplay" aria-label="Rejouer l'animation" data-icon="replay"></button>
+  </header>
+  <div class="stage-wrap"><div id="bonusHost"></div><div class="b-cap"><span id="bCap"></span></div></div>
+  <div class="b-nav">
+    <button class="icon-btn" type="button" id="bPrev" aria-label="Animation précédente" data-icon="prev"></button>
+    <div class="count" id="bCount"></div>
+    <button class="icon-btn" type="button" id="bNext" aria-label="Animation suivante" data-icon="next"></button>
+  </div>
+  <div class="b-text"><h2 id="bTitle"></h2><p id="bText"></p></div>
+  <p class="b-hint">Fais tourner le solide avec un doigt, pince pour zoomer.</p>
+</section>
+
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
