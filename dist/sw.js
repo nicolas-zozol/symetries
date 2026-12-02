@@ -1,5 +1,5 @@
 // Service worker of the installed app: page and icons from the cache (instant start, offline),
-// Google Fonts cached on first use. tools/build.mjs replaces 9d0f4a310a6e with the page hash.
+// Google Fonts cached on first use. tools/build.mjs replaces 440548f57c22 with the page hash.
 const CORE = 'core-__VERSION__';
 const FONTS = 'fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

@@ -2,7 +2,10 @@
 
 Appli web mobile (une seule page HTML autonome) pour qu'une élève de 5e apprenne à trouver les **axes de symétrie** et le **centre de symétrie** de figures planes, au doigt, sur téléphone. Toute l'interface est en français.
 
-Version en ligne actuelle (artefact claude.ai, privé tant qu'il n'est pas partagé) : https://claude.ai/artifact/1RZYHdQQpjUAjUnCbdbz5o
+Versions en ligne :
+
+- https://www.robusta.build/math/symetries/ : la PWA, installable, référencée (`www.robusta.build/math` y mène). Le repo est le site `/math` de robusta.build : d'autres activités (matrices, physique) viendront à côté.
+- artefact claude.ai : https://claude.ai/artifact/1RZYHdQQpjUAjUnCbdbz5o
 
 ## Contexte pédagogique
 
@@ -30,7 +33,7 @@ Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : 
 
 - JS vanilla en modules ES, **Three.js 0.170**, bundlé par **esbuild** en IIFE et **inliné** avec le CSS dans `dist/index.html` (≈ 670 Ko).
 - Le même fichier sert aussi de PWA : `dist/` contient à côté `manifest.webmanifest`, `sw.js` et `icons/`. Le fichier reste autonome : il ne déclare le manifeste et le service worker que s'il tourne seul sur une origine https (ou localhost).
-- Raison : la page publiée comme artefact claude.ai tourne sous une CSP qui bloque tout script, image ou son externe (seul Google Fonts passe). Donc : pas de CDN, pas d'image distante (SVG inline ou `data:`), **pas de fichier audio** (tout est synthétisé en Web Audio dans `src/audio.js`), pas d'appel réseau. Garder ce principe même si on héberge ailleurs : le fichier unique se déploie partout (GitHub Pages, Netlify, etc.).
+- Raison : la page publiée comme artefact claude.ai tourne sous une CSP qui bloque tout script, image ou son externe (seul Google Fonts passe). Donc : pas de CDN, pas d'image distante (SVG inline ou `data:`), **pas de fichier audio** (tout est synthétisé en Web Audio dans `src/audio.js`), pas d'appel réseau. Garder ce principe même si on héberge ailleurs : le fichier unique se déploie partout.
 - Le sandbox de l'artefact refuse `alert/confirm/prompt`, `window.open`, les téléchargements initiés par script : tout dialogue est fait en DOM (`app.sheet`, `celebrate`, `toast`).
 
 ## Commandes
@@ -43,6 +46,7 @@ npm run sheet               # planche de contrôle tools/out/sheet.html : toutes
 npm run build               # produit dist/index.html (fichier unique) + fichiers PWA
 npm run icons               # redessine les icônes PWA src/pwa/icons/*.png (rarement)
 npm test                    # build + 6 parcours Playwright en émulation mobile, captures dans tests/out/
+bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ; recette : machine.recette.robusta.build
 ```
 
 ## Architecture (src/)
@@ -84,21 +88,25 @@ npm test                    # build + 6 parcours Playwright en émulation mobile
 - Contrat splash → appli : `app.applySkin`, `app.setMuted`, `app.prewarm` dans `main.js`. Les classes du splash sont préfixées `sp-` et n'utilisent ni `data-icon` ni `.sound-btn` ni `.skin-switch`, que le boot de l'appli parcourt.
 - Bouton « Installer l'appli » : absent si l'appli tourne installée (`display-mode: standalone` ou `navigator.standalone`). Il scintille à partir du 5e chargement (`symstars:loads`). Avec `beforeinstallprompt` (Chrome Android) il ouvre l'invite native ; sinon une fiche explique l'ajout à l'écran d'accueil (iPhone : Partager), ou, hors hébergement https (artefact claude.ai, fichier local), renvoie vers l'URL de la PWA (`config.pwaUrl` du `package.json`).
 - Service worker : page et icônes en cache d'abord (démarrage instantané, hors ligne), polices Google mises en cache au premier usage. Le nom du cache contient le hash de la page : une nouvelle version s'installe en arrière-plan et sert au lancement suivant.
-- Artefact claude.ai : la page tourne dans une iframe d'une origine `*.frame.claudeusercontent.com`, servie en `no-cache`, avec `service-worker-allowed: /__no_sw__/` et `Permissions-Policy: autoplay=()`. Pas de service worker ni d'installation possible là : d'où le renvoi vers GitHub Pages.
+- Artefact claude.ai : la page tourne dans une iframe d'une origine `*.frame.claudeusercontent.com`, servie en `no-cache`, avec `service-worker-allowed: /__no_sw__/` et `Permissions-Policy: autoplay=()`. Pas de service worker ni d'installation possible là : d'où le renvoi vers www.robusta.build.
 
 ## Tests
 
 - `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
-- `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
+- `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.
 
 ## Déploiement
 
 - Le livrable est `dist/index.html`, seul et autonome. `dist/` est commité.
-- PWA (version installable) : `.github/workflows/pages.yml` publie `dist/` sur GitHub Pages à chaque push sur `main` qui touche `dist/`, à l'adresse `config.pwaUrl` du `package.json` (https://nicolas-zozol.github.io/symetries/). Pages doit être activé une fois : Settings → Pages → Source « GitHub Actions ».
-- Republier sur l'artefact claude.ai existant : depuis Claude (Cowork), en lui donnant ce fichier (slug `036de753-3709-47ed-8881-30ed932a752a`).
-- Ou n'importe quel hébergement statique (GitHub Pages, etc.) pour une URL publique ouvrable sans compte Claude.
+- www.robusta.build : `dist/` est servi à `https://www.robusta.build/math/symetries/`, l'adresse `config.pwaUrl` du `package.json`, aussi écrite dans le `<link rel="canonical">` de la page. Chemin d'une requête :
+  - Netlify, site robusta.build (repo `pyramids`, `apps/robusta-build/netlify.toml`), relaie `/math/*` vers `https://machine.robusta.build/math/*` ;
+  - le Caddy partagé de `robusta-machine` (repo `robusta/infra`, section Shared proxy du README) reçoit `machine.robusta.build`, site file `deploy/math.caddy`, slug `math`, et transmet `/math` au conteneur `math` sur `127.0.0.1:7319` ;
+  - le conteneur `math` (image Caddy, `deploy/Caddyfile`) sert `/data/robusta/math/current/site` : `/math/` redirige vers `/math/symetries/`, `dist/` est sous `site/math/symetries/`, avec `Cache-Control: no-cache` sauf les icônes.
+- Mise en ligne : commit, push sur GitHub, puis `AWS_PROFILE=869935097969_AdministratorAccess bash deploy/deploy.sh prod`. Le script refuse un arbre modifié, un `dist/` pas à jour ou un commit pas poussé. La machine télécharge le commit depuis GitHub (repo public) dans `releases/<sha>`, bascule `current`, vérifie la page servie et revient à la version précédente si elle ne correspond pas ; elle garde 5 versions. Le script vérifie ensuite la page en https.
+- Une nouvelle activité de `/math` : un dossier de plus sous `site/math/` (`deploy/machine.sh`), sans toucher à Netlify ni au Caddy partagé.
+- Republier sur l'artefact claude.ai existant : depuis Claude, en lui donnant ce fichier (slug `036de753-3709-47ed-8881-30ed932a752a`).
 
 ## Limites connues / pistes
 

@@ -1,0 +1,9 @@
+machine.{$ROBUSTA_DOMAIN} {
+	@math path /math /math/*
+	handle @math {
+		reverse_proxy 127.0.0.1:7319
+	}
+	handle {
+		respond 404
+	}
+}

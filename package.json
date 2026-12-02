@@ -24,6 +24,6 @@
     "playwright": "1.63.0"
   },
   "config": {
-    "pwaUrl": "https://nicolas-zozol.github.io/symetries/"
+    "pwaUrl": "https://www.robusta.build/math/symetries/"
   }
 }

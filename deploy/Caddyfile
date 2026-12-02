@@ -1,0 +1,22 @@
+# Static server of www.robusta.build/math: container `math` on the Robusta machine, 127.0.0.1:7319.
+# /srv is /data/robusta/math of the machine; `current` points to the release in place (deploy/machine.sh).
+{
+	admin localhost:2019
+	auto_https off
+}
+
+:7319 {
+	root * /srv/current/site
+	encode zstd gzip
+
+	redir /math /math/ 308
+	redir /math/ /math/symetries/ 302
+
+	@icons path /math/*/icons/*
+	header @icons Cache-Control "public, max-age=604800"
+	@other not path /math/*/icons/*
+	header @other Cache-Control "no-cache"
+	header X-Content-Type-Options "nosniff"
+
+	file_server
+}

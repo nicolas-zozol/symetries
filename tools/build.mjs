@@ -13,7 +13,7 @@ const js = noClose(app.outputFiles[0].text);
 const splashJs = noClose((await transform(readFileSync('src/splash.js', 'utf8'), { minify: true, target, define: { __PWA_URL__: JSON.stringify(pkg.config.pwaUrl) } })).code);
 const css = (await transform(readFileSync('src/style.css', 'utf8') + readFileSync('src/splash.css', 'utf8'), { loader: 'css', minify: true, target })).code;
 
-let html = readFileSync('src/index.html', 'utf8');
+let html = readFileSync('src/index.html', 'utf8').replaceAll('%PWA_URL%', pkg.config.pwaUrl);
 html = html.replace('/*CSS*/', () => css).replace('/*SPLASH_JS*/', () => splashJs).replace('/*JS*/', () => js);
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
