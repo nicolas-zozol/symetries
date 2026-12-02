@@ -1,6 +1,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
+const { fastSplash, splashGone } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
@@ -12,9 +13,9 @@ const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  await p.goto(PAGE);
+  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
   await p.evaluate(() => localStorage.setItem('symstars:cards:kawaii', '[0,3,5]'));
-  await p.reload(); await p.waitForTimeout(400);
+  await p.reload(); await splashGone(p);
   await p.click('[data-go=bonus]'); await p.waitForTimeout(5000); await shot(p, 'b-1');
   await p.click('#bNext'); await p.waitForTimeout(6000); await shot(p, 'b-2');
   await p.click('#bNext'); await p.waitForTimeout(8000); await shot(p, 'b-3');

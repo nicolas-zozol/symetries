@@ -1,6 +1,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
+const { fastSplash, splashGone } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
@@ -16,8 +17,7 @@ async function axisPts(p, k, off = 0, shift = 0) {
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  await p.goto(PAGE);
-  await p.waitForTimeout(500);
+  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
   // ── ATELIER on the rectangle
   await p.click('[data-go=atelier]'); await p.waitForTimeout(400);
   await shot(p, 'a-gallery');

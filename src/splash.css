@@ -1,0 +1,96 @@
+/* ───────── splash : affiché dès les premiers octets, avant le bundle (src/splash.js) */
+html.sp-on, html.sp-on body { overflow: hidden; }
+#splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 22px); background: var(--bg); transition: opacity .45s ease, visibility 0s linear .45s; overflow: hidden; }
+#splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+#splash > * { width: 100%; max-width: 440px; }
+.sp-top { display: flex; justify-content: flex-end; }
+.sp-sound .off, .sp-sound[aria-pressed=false] .on { display: none; }
+.sp-sound[aria-pressed=false] .off { display: block; }
+.sp-logo { text-align: center; margin-top: -30px; }
+
+/* figure qui se plie sur son axe, en boucle (animation compositeur : tourne même si le JS est occupé) */
+.sp-fold { position: relative; flex: 1 1 auto; min-height: 110px; max-height: 280px; perspective: 700px; }
+.sp-fig, .sp-flap, .sp-fig svg { position: absolute; inset: 0; }
+.sp-fig svg { width: 100%; height: 100%; overflow: visible; }
+.sp-fig path { stroke-width: 3; stroke-linejoin: round; }
+.sp-left svg, .sp-back svg { clip-path: inset(0 50% 0 0); }
+.sp-front svg { clip-path: inset(0 0 0 50%); }
+.sp-flap { transform-style: preserve-3d; animation: spFold 3.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+.sp-front, .sp-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sp-back { transform: rotateY(180deg); }
+.sp-axis { position: absolute; left: 50%; top: 2%; bottom: 2%; border-left: 3px dashed; transform: translateX(-50%); animation: spAxis 3.6s ease-in-out infinite; }
+@keyframes spFold { 0%, 14% { transform: rotateY(0); } 44%, 64% { transform: rotateY(-180deg); } 94%, 100% { transform: rotateY(0); } }
+@keyframes spAxis { 0%, 36% { opacity: .5; } 46%, 60% { opacity: 1; } 72%, 100% { opacity: .5; } }
+body[data-skin=kawaii] .sp-fig .r, body[data-skin=rock] .sp-fig .k { display: none; }
+body[data-skin=kawaii] .sp-fig path { fill: #ff86c0; stroke: #5b1f4b; }
+body[data-skin=kawaii] .sp-back path { fill: #cdb8ff; }
+body[data-skin=kawaii] .sp-axis { color: #7c3aed; }
+body[data-skin=rock] .sp-fig path { fill: #474758; stroke: #ff3048; }
+body[data-skin=rock] .sp-back path { fill: #7b2cbf; }
+body[data-skin=rock] .sp-axis { color: #ffd23f; filter: drop-shadow(0 0 6px rgba(255, 210, 63, .7)); }
+
+/* choix du thème */
+.sp-ask { margin: 0; text-align: center; font-family: var(--font-title); font-size: 21px; font-weight: 600; color: var(--ink-soft); }
+body[data-skin=rock] .sp-ask { font-weight: 400; font-size: 23px; }
+.sp-skins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sp-skins button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border: 0; cursor: pointer; font-weight: 600; font-size: 19px; touch-action: manipulation; transition: transform .08s ease-out, box-shadow .12s; }
+body[data-skin=kawaii] .sp-skins button { background: #fff; color: var(--ink); border-radius: 999px; box-shadow: 0 5px 0 #f2b5d3, inset 0 0 0 2px var(--line); }
+body[data-skin=kawaii] .sp-skins button[aria-checked=true] { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
+body[data-skin=kawaii] .sp-skins button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+body[data-skin=rock] .sp-skins button { background: #1d1d26; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #3b3b4a; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+body[data-skin=rock] .sp-skins button[aria-checked=true] { background: linear-gradient(#ff3c4d, #b8101e); color: #fff; box-shadow: none; }
+body[data-skin=rock] .sp-skins button:active { filter: brightness(1.25); }
+
+/* bouton d'installation (PWA), qui scintille à partir du 5e chargement */
+.sp-install { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 16px; touch-action: manipulation; }
+body[data-skin=kawaii] .sp-install { background: rgba(255, 255, 255, .72); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; }
+body[data-skin=rock] .sp-install { background: transparent; color: var(--accent-2); border: 0; box-shadow: inset 0 0 0 1px #3b3b4a; text-transform: uppercase; letter-spacing: .04em; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.sp-install.sparkle { background-size: 260% 100%; animation: spShine 1.9s linear infinite, spPulse 1.9s ease-in-out infinite; }
+body[data-skin=kawaii] .sp-install.sparkle { background-image: linear-gradient(110deg, #fff 30%, #ffd6ea 42%, #fff7b8 50%, #e4d6ff 58%, #fff 70%); border-color: var(--accent); }
+body[data-skin=rock] .sp-install.sparkle { background-image: linear-gradient(110deg, #15151c 30%, #3a2a00 45%, #6b5400 50%, #3a2a00 55%, #15151c 70%); box-shadow: inset 0 0 0 1px var(--accent-2); }
+.sp-install.sparkle::before, .sp-install.sparkle::after { content: '\2726'; position: absolute; font-size: 18px; line-height: 1; animation: spTwinkle 1.4s ease-in-out infinite; pointer-events: none; }
+.sp-install.sparkle::before { left: 12px; top: 6px; color: var(--accent); }
+.sp-install.sparkle::after { right: 14px; bottom: 6px; color: var(--accent-2); animation-delay: -.7s; }
+@keyframes spShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes spPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes spTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(90deg); } }
+
+/* barre de chargement */
+.sp-load { display: grid; gap: 8px; }
+.sp-bar { height: 14px; overflow: hidden; }
+.sp-bar i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(.04); }
+body[data-skin=kawaii] .sp-bar { border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 2px var(--line); }
+body[data-skin=kawaii] .sp-bar i { background: linear-gradient(90deg, #ff3d9a, #8b5cf6); }
+body[data-skin=rock] .sp-bar { border-radius: 3px; background: #1d1d26; box-shadow: inset 0 0 0 1px #3b3b4a; }
+body[data-skin=rock] .sp-bar i { background: linear-gradient(90deg, #ff2a3c, #ffd23f); }
+.sp-msg { margin: 0; text-align: center; font-size: 15px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.45em; }
+
+/* fiche d'aide à l'installation */
+#splash > .sp-sheet { position: absolute; inset: 0; z-index: 2; max-width: none; display: flex; align-items: flex-end; justify-content: center; background: rgba(40, 10, 35, .35); }
+#splash > .sp-sheet[hidden] { display: none; }
+body[data-skin=rock] .sp-sheet { background: rgba(0, 0, 0, .6); }
+.sp-card { width: 100%; max-width: 560px; max-height: 92dvh; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px calc(var(--safe-b) + 18px); background: var(--card); border-radius: 26px 26px 0 0; animation: spUp .25s ease-out; }
+body[data-skin=rock] .sp-card { border-radius: 8px 8px 0 0; box-shadow: 0 -1px 0 var(--accent); }
+.sp-card h2 { margin: 0; font-family: var(--font-title); font-size: 28px; font-weight: 600; line-height: 1.05; }
+body[data-skin=rock] .sp-card h2 { font-weight: 400; font-size: 32px; }
+.sp-card p, .sp-card ol { margin: 0; }
+.sp-card ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.sp-card .sp-small { font-size: 14px; color: var(--ink-soft); }
+.sp-go, .sp-ok, .sp-copy { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 16px; border: 0; cursor: pointer; font-weight: 600; font-size: 16px; text-decoration: none; touch-action: manipulation; }
+.sp-go { background: var(--accent); color: #fff; border-radius: var(--r-btn); }
+body[data-skin=rock] .sp-go { background: linear-gradient(#ff3c4d, #b8101e); text-transform: uppercase; }
+.sp-ok { background: var(--chip); color: var(--ink); border-radius: var(--r-btn); box-shadow: inset 0 0 0 2px var(--line); }
+.sp-url { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--chip); }
+.sp-url span { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
+.sp-copy { min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.sp-skins button:focus-visible, .sp-install:focus-visible, .sp-go:focus-visible, .sp-ok:focus-visible, .sp-copy:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 3px; }
+@keyframes spUp { from { transform: translateY(30px); } to { transform: none; } }
+
+@media (max-height: 620px) {
+  #splash { gap: 10px; }
+  .sp-logo .a { font-size: 30px !important; } .sp-logo .b { font-size: 44px !important; }
+  .sp-skins button { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-flap, .sp-axis, .sp-install.sparkle, .sp-install.sparkle::before, .sp-install.sparkle::after, .sp-card { animation: none; }
+}

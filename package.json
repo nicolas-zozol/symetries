@@ -11,7 +11,10 @@
     "test:atelier": "node tests/atelier-cahier.cjs",
     "test:bonus": "node tests/bonus-cards.cjs",
     "test:small": "node tests/small-phone.cjs",
-    "test": "npm run build && npm run test:idol && npm run test:atelier && npm run test:bonus && npm run test:small"
+    "test": "npm run build && npm run test:splash && npm run test:pwa && npm run test:idol && npm run test:atelier && npm run test:bonus && npm run test:small",
+    "icons": "node tools/icons.mjs",
+    "test:splash": "node tests/splash.cjs",
+    "test:pwa": "node tests/pwa.cjs"
   },
   "dependencies": {
     "esbuild": "0.24.0",
@@ -19,5 +22,8 @@
   },
   "devDependencies": {
     "playwright": "1.63.0"
+  },
+  "config": {
+    "pwaUrl": "https://nicolas-zozol.github.io/symetries/"
   }
 }

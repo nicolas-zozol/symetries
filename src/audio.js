@@ -12,7 +12,7 @@ export function unlock() {
   try {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC();
+      ctx = window.__symAudioCtx || new AC(); window.__symAudioCtx = ctx; // shared with the splash music
       master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
       master.connect(comp); comp.connect(ctx.destination);

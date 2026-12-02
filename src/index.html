@@ -1,16 +1,46 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="sp-on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd6ea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sym Stars">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Symétrie Stars</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff7ab8'/%3E%3Cpath d='M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z' fill='%23fff' stroke='%234a1d43' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Metal+Mania&family=Oswald:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
 </head>
 <body data-skin="kawaii">
+<script>try{if(JSON.parse(localStorage.getItem('symstars:skin'))==='rock')document.body.dataset.skin='rock'}catch(e){}</script>
+<section id="splash" aria-label="Chargement de Symétrie Stars">
+  <div class="sp-top">
+    <button class="icon-btn sp-sound" type="button" id="spSound" aria-label="Couper le son" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="on"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="off"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  </div>
+  <h1 class="logo sp-logo"><span class="a">Symétrie</span><span class="b">Stars</span></h1>
+  <div class="sp-fold" aria-hidden="true">
+    <div class="sp-fig sp-left"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div>
+    <div class="sp-flap"><div class="sp-fig sp-front"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div><div class="sp-fig sp-back"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div></div>
+    <i class="sp-axis"></i>
+  </div>
+  <p class="sp-ask">Choisis ton style</p>
+  <div class="sp-skins" role="radiogroup" aria-label="Thème">
+    <button type="button" role="radio" data-sp-skin="kawaii" aria-checked="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.4 5 6.6 5c2 0 3.4 1.2 4.4 2.6C12 6.2 13.4 5 15.4 5c3.2 0 5 3.3 3.6 6.4C19 15.6 12 20 12 20z" fill="currentColor"/></svg>Kawaii</button>
+    <button type="button" role="radio" data-sp-skin="rock" aria-checked="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>Rock</button>
+  </div>
+  <button type="button" class="sp-install" id="spInstall"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>Installer l'appli</span></button>
+  <div class="sp-load">
+    <div class="sp-bar" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p class="sp-msg" id="spMsg" aria-live="polite">Chargement…</p>
+  </div>
+  <div class="sp-sheet" id="spSheet" role="dialog" aria-modal="true" aria-labelledby="spSheetT" hidden>
+    <div class="sp-card"><h2 id="spSheetT">Installer l'appli</h2><div id="spSheetBody"></div><button class="sp-ok" type="button" id="spSheetOk">OK</button></div>
+  </div>
+</section>
+<script>/*SPLASH_JS*/</script>
 <div class="decor" aria-hidden="true"></div>
 <main id="app">
 
@@ -117,6 +147,6 @@
 </section>
 
 </main>
-<script>/*JS*/</script>
+<script type="text/plain" id="app-js">/*JS*/</script>
 </body>
 </html>

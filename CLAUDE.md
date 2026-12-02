@@ -28,7 +28,8 @@ Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : 
 
 ## Stack et contrainte n°1 : un seul fichier HTML
 
-- JS vanilla en modules ES, **Three.js 0.170**, bundlé par **esbuild** en IIFE et **inliné** avec le CSS dans `dist/index.html` (≈ 650 Ko).
+- JS vanilla en modules ES, **Three.js 0.170**, bundlé par **esbuild** en IIFE et **inliné** avec le CSS dans `dist/index.html` (≈ 670 Ko).
+- Le même fichier sert aussi de PWA : `dist/` contient à côté `manifest.webmanifest`, `sw.js` et `icons/`. Le fichier reste autonome : il ne déclare le manifeste et le service worker que s'il tourne seul sur une origine https (ou localhost).
 - Raison : la page publiée comme artefact claude.ai tourne sous une CSP qui bloque tout script, image ou son externe (seul Google Fonts passe). Donc : pas de CDN, pas d'image distante (SVG inline ou `data:`), **pas de fichier audio** (tout est synthétisé en Web Audio dans `src/audio.js`), pas d'appel réseau. Garder ce principe même si on héberge ailleurs : le fichier unique se déploie partout (GitHub Pages, Netlify, etc.).
 - Le sandbox de l'artefact refuse `alert/confirm/prompt`, `window.open`, les téléchargements initiés par script : tout dialogue est fait en DOM (`app.sheet`, `celebrate`, `toast`).
 
@@ -39,26 +40,27 @@ npm install                 # three + esbuild (+ playwright en dev)
 npx playwright install chromium   # une fois, pour les tests
 npm run figures             # recalcule src/figdata.json depuis src/figures.js  (OBLIGATOIRE après toute modif de figure)
 npm run sheet               # planche de contrôle tools/out/sheet.html : toutes les figures, axes en pointillés rouges, centre en bleu
-npm run build               # produit dist/index.html (fichier unique)
-npm test                    # build + 4 parcours Playwright en émulation mobile, captures dans tests/out/
+npm run build               # produit dist/index.html (fichier unique) + fichiers PWA
+npm run icons               # redessine les icônes PWA src/pwa/icons/*.png (rarement)
+npm test                    # build + 6 parcours Playwright en émulation mobile, captures dans tests/out/
 ```
 
 ## Architecture (src/)
 
-| Fichier | Rôle |
-|---|---|
-| `figures.js` | Les 44 figures : `{id, name, fam, lvl, parts:[{outer, holes}], note}`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `note` = explication affichée à la correction. |
-| `figdata.json` | **Généré** par `tools/compute.mjs` : `{id, c, axes:[degrés], hasCenter, bb}`. Ne pas éditer à la main. |
-| `geom.js` | Fusionne figures + données (`ALL`), lignes `{p, u}`, `matchAxis(f, line, tolDeg, tolDist)`, `axisLine(f, k)`, `shuffle`. |
-| `stage.js` | Classe `Stage` Three.js : rendu de la figure de face (PerspectiveCamera fov 32), lignes d'axes, marques, **pliage** (`makeFold`, `foldAnim`, `verdictFold`), **calque/demi-tour** (`makeCalque`, `halfTurnAnim`), entrées pointeur, tweens. |
-| `modes.js` | Les 3 modes (machines à états avec `S.phase`). |
-| `bonus.js` | Scènes 3D du bonus, deuxième renderer WebGL + OrbitControls. |
-| `fx.js` | Confettis canvas 2D, toasts, mots flottants, mascottes SVG, photocards, overlay de célébration. |
-| `audio.js` | Synthé Web Audio : effets (`sfx`), jingles (`victory`), musique perso (IndexedDB). |
-| `main.js` | Shell : écrans, thème, accueil, stockage `localStorage` (préfixe `symstars:`), attribution des photocards. Expose `window.__app` (utilisé par les tests). |
-| `skins.js` | Palettes 3D et noms de scènes par thème. |
-| `icons.js` | Icônes SVG inline. |
-| `index.html` / `style.css` | Gabarit et styles ; `tools/build.mjs` y injecte CSS et JS. |
+- `figures.js` : les 44 figures, `{id, name, fam, lvl, parts:[{outer, holes}], note}`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `note` = explication affichée à la correction.
+- `figdata.json` : **généré** par `tools/compute.mjs`, `{id, c, axes:[degrés], hasCenter, bb}`. Ne pas éditer à la main.
+- `geom.js` : fusionne figures + données (`ALL`), lignes `{p, u}`, `matchAxis(f, line, tolDeg, tolDist)`, `axisLine(f, k)`, `shuffle`.
+- `stage.js` : classe `Stage` Three.js. Rendu de la figure de face (PerspectiveCamera fov 32), lignes d'axes, marques, **pliage** (`makeFold`, `foldAnim`, `verdictFold`), **calque/demi-tour** (`makeCalque`, `halfTurnAnim`), entrées pointeur, tweens.
+- `modes.js` : les 3 modes (machines à états avec `S.phase`).
+- `bonus.js` : scènes 3D du bonus, deuxième renderer WebGL + OrbitControls.
+- `fx.js` : confettis canvas 2D, toasts, mots flottants, mascottes SVG, photocards, overlay de célébration.
+- `audio.js` : synthé Web Audio, effets (`sfx`), jingles (`victory`), musique perso (IndexedDB).
+- `main.js` : shell. Écrans, thème, accueil, stockage `localStorage` (préfixe `symstars:`), attribution des photocards. Expose `window.__app` (tests et splash).
+- `skins.js` : palettes 3D et noms de scènes par thème.
+- `icons.js` : icônes SVG inline.
+- `splash.js` / `splash.css` : écran de chargement (voir plus bas). Script simple sans import, minifié à part.
+- `pwa/` : `manifest.webmanifest`, `sw.js` (gabarit, `__VERSION__` remplacé au build), `icons/` (générées par `tools/icons.mjs`).
+- `index.html` / `style.css` : gabarit et styles ; `tools/build.mjs` y injecte CSS, splash et JS.
 
 ## Mécanismes à connaître avant de toucher au code
 
@@ -72,21 +74,36 @@ npm test                    # build + 4 parcours Playwright en émulation mobile
 - **Stabilité de la mise en page** : la scène (`.stage-wrap`, flex 1) se redimensionne si le texte ou les boutons changent de hauteur, et la figure bouge sous le doigt. D'où les `min-height` par mode (`#game[data-mode=...] .actions`, `.prompt` sur 3 lignes) et `white-space: nowrap` sur les libellés. Garder des libellés courts.
 - **Mobile** : `touch-action: none` sur le canvas, cibles ≥ 44 px, `100dvh`, safe areas. Le son ne démarre qu'après un premier toucher (`unlock`). `navigator.vibrate` est ignoré sur iPhone. `localStorage` / IndexedDB toujours dans des `try/catch`.
 
+## Chargement (splash) et PWA
+
+- Ordre du fichier : CSS, petit script qui pose le thème mémorisé, markup du splash, `splash.js`, markup de l'appli, puis le bundle dans un `<script type="text/plain" id="app-js">`. Le splash s'affiche dès les premiers octets ; il lance le bundle (copie dans un `<script>` injecté) après sa première image, puis `app.prewarm()` crée le `Stage` et compile ses shaders.
+- Le splash reste au moins 3 s (`window.__splashMinMs`, mis à 0 par les tests), plus 1,5 s après chaque toucher, tant que la fiche d'aide est ouverte, et jusqu'à 1,5 s de plus pour les polices. Il disparaît seul ensuite (`window.__splashDone`, événement `splashdone`).
+- Animation de pliage et barre : animations CSS / Web Animations sur `transform`, gérées par le compositeur, donc fluides pendant l'exécution du bundle.
+- Musique : boucle synthétisée par thème, lancée au premier toucher (politique d'autoplay), programmée 1 s en avance pour ne pas couper pendant que le bundle bloque le fil principal. L'`AudioContext` est partagé avec `audio.js` (`window.__symAudioCtx`).
+- Polices Google chargées par le splash sans bloquer le rendu.
+- Contrat splash → appli : `app.applySkin`, `app.setMuted`, `app.prewarm` dans `main.js`. Les classes du splash sont préfixées `sp-` et n'utilisent ni `data-icon` ni `.sound-btn` ni `.skin-switch`, que le boot de l'appli parcourt.
+- Bouton « Installer l'appli » : absent si l'appli tourne installée (`display-mode: standalone` ou `navigator.standalone`). Il scintille à partir du 5e chargement (`symstars:loads`). Avec `beforeinstallprompt` (Chrome Android) il ouvre l'invite native ; sinon une fiche explique l'ajout à l'écran d'accueil (iPhone : Partager), ou, hors hébergement https (artefact claude.ai, fichier local), renvoie vers l'URL de la PWA (`config.pwaUrl` du `package.json`).
+- Service worker : page et icônes en cache d'abord (démarrage instantané, hors ligne), polices Google mises en cache au premier usage. Le nom du cache contient le hash de la page : une nouvelle version s'installe en arrière-plan et sert au lancement suivant.
+- Artefact claude.ai : la page tourne dans une iframe d'une origine `*.frame.claudeusercontent.com`, servie en `no-cache`, avec `service-worker-allowed: /__no_sw__/` et `Permissions-Policy: autoplay=()`. Pas de service worker ni d'installation possible là : d'où le renvoi vers GitHub Pages.
+
 ## Tests
 
-- `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
+- `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
+- `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.
 
 ## Déploiement
 
-- Le livrable est `dist/index.html`, seul et autonome.
+- Le livrable est `dist/index.html`, seul et autonome. `dist/` est commité.
+- PWA (version installable) : `.github/workflows/pages.yml` publie `dist/` sur GitHub Pages à chaque push sur `main` qui touche `dist/`, à l'adresse `config.pwaUrl` du `package.json` (https://nicolas-zozol.github.io/symetries/). Pages doit être activé une fois : Settings → Pages → Source « GitHub Actions ».
 - Republier sur l'artefact claude.ai existant : depuis Claude (Cowork), en lui donnant ce fichier (slug `036de753-3709-47ed-8881-30ed932a752a`).
 - Ou n'importe quel hébergement statique (GitHub Pages, etc.) pour une URL publique ouvrable sans compte Claude.
 
 ## Limites connues / pistes
 
-- Pas encore testé sur un vrai téléphone : précision du tracé, confort du curseur de pliage, performances WebGL sur appareil d'entrée de gamme.
+- Pas encore testé sur un vrai téléphone : précision du tracé, confort du curseur de pliage, performances WebGL sur appareil d'entrée de gamme, installation PWA (invite Android, ajout à l'écran d'accueil iPhone).
+- Dans claude.ai, le shell de Claude met ≈ 1 s (bureau) avant de charger la page, sans cache entre deux visites : la PWA est la version rapide.
 - Polices Google (Fredoka, Metal Mania, Oswald, Patrick Hand) : repli système si hors ligne.
 - Cercle (infinité d'axes) volontairement absent des exercices ; seulement évoqué dans le bonus 3D.
 - Contraste figure / quadrillage un peu faible dans le Cahier en thème rock.

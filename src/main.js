@@ -177,6 +177,18 @@ function boot() {
   show('home');
 }
 
+// ───────────────────────── called by the splash (src/splash.js)
+app.applySkin = applySkin;
+app.setMuted = (m) => { A.setMuted(m); store.set('muted', m); setSoundIcons(); };
+// Creates the Three.js stage and compiles its shaders while the splash is still up,
+// so that the first game opens without a freeze.
+app.prewarm = () => {
+  const st = app.ensureStage();
+  if (!st.f) st.setFigure(ALL[0], { pop: false });
+  const r = st.renderer;
+  return r.compileAsync ? r.compileAsync(st.scene, st.camera) : r.compile(st.scene, st.camera);
+};
+
 function go(where) {
   A.unlock(); A.sfx('tap');
   if (where === 'idol') { show('game'); app.ensureStage(); idolMode(app); }

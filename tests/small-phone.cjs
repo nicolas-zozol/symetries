@@ -1,6 +1,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
+const { fastSplash, splashGone } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
@@ -12,7 +13,7 @@ const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(PAGE); await p.waitForTimeout(400);
+  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
   await p.click('.skin-switch [data-skin=rock]'); await p.waitForTimeout(200);
   await p.click('[data-go=idol]'); await p.waitForTimeout(300); await p.click('.track[data-t="0"]'); await p.waitForTimeout(900); await shot(p, 'se-idol');
   await p.click('#gBack'); await p.waitForTimeout(300);
