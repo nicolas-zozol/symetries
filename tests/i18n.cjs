@@ -1,0 +1,131 @@
+// i18n: served under /math/symetries/ as online, each locale page (dist/<code>/) speaks its language: lang and head,
+// splash, home, the three modes, no French sentence left on screen; it is its own PWA (scope, manifest); the language
+// links lead from one page to another, the French worker leaving the other pages to the network.
+const { chromium, devices } = require('playwright');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const { fastSplash, splashGone } = require('./lib.cjs');
+const DIST = path.resolve(__dirname, '../dist');
+const BASE = '/math/symetries/';
+const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const EXPECT = {
+  en: { title: 'Symmetry Stars', ask: 'Pick your style', home: 'Workbook', cahier: 'Exercise 1/10', q1: '1. How many axes of symmetry does this shape have?', atelier: 'Draw an axis by swiping.', all: 'All', setlist: 'Swipe to slice the shape' },
+  es: { title: 'Simetría Stars', ask: 'Elige tu estilo', home: 'Cuaderno de ejercicios', cahier: 'Ejercicio 1/10', q1: '1. ¿Cuántos ejes de simetría tiene esta figura?', atelier: 'Traza un eje deslizando el dedo.', all: 'Todas', setlist: 'Desliza el dedo para cortar la figura' },
+};
+
+const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
+const fail = (m) => { console.log('FAIL', m); process.exit(1); };
+const check = (ok, m) => { if (!ok) fail(m); };
+// the French sentences that another locale translates differently, tags removed: none may be on screen there
+const frenchOf = (code) => Object.entries(JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/${code}.json`), 'utf8')))
+  .filter(([k, v]) => k !== v && k.length >= 10).map(([k]) => k.replace(/<\/?b>/g, '').replace(/\{\w+\}.*$/, '')).filter((k) => k.length >= 10);
+async function noFrench(p, code, where) {
+  const text = await p.evaluate(() => document.body.innerText);
+  const left = frenchOf(code).filter((k) => text.includes(k));
+  check(!left.length, `${code} ${where}: French left on screen: ${JSON.stringify(left.slice(0, 5))}`);
+}
+
+(async () => {
+  const srv = http.createServer((q, r) => {
+    const u = decodeURIComponent(q.url.split('?')[0]);
+    if (!u.startsWith(BASE)) { r.writeHead(404); return r.end(); }
+    let f = path.join(DIST, u.slice(BASE.length));
+    if (u.endsWith('/')) f = path.join(f, 'index.html');
+    if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  }).listen(0);
+  const ROOT = `http://localhost:${srv.address().port}${BASE}`;
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const errs = [];
+  const watch = (p) => { p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message)); };
+
+  for (const code of ['en', 'es']) {
+    const E = EXPECT[code], URL = ROOT + code + '/';
+    const ctx = await b.newContext({ ...devices['iPhone 13'] });
+
+    // splash at its normal pace, for its picture
+    const s = await ctx.newPage(); watch(s);
+    await s.goto(URL);
+    await s.waitForSelector('#splash .sp-bar');
+    check(await s.evaluate(() => document.documentElement.lang) === code, `${code}: html lang`);
+    check((await s.title()).startsWith(E.title), `${code}: title ${await s.title()}`);
+    check(await s.textContent('.sp-ask') === E.ask, `${code}: splash question`);
+    const langs = await s.$$eval('#spLangs a', (as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]));
+    check(langs.length === 3 && langs.find((l) => l[2] === 'page')?.[0] === code.toUpperCase(), `${code}: language links ${JSON.stringify(langs)}`);
+    const alt = await s.$$eval('link[rel=alternate]', (ls) => ls.map((l) => l.hreflang));
+    check(['fr', 'en', 'es', 'x-default'].every((h) => alt.includes(h)), `${code}: hreflang ${alt}`);
+    await s.waitForTimeout(700); await shot(s, `i18n-${code}-splash`);
+    await splashGone(s); await s.close();
+
+    const p = await ctx.newPage(); watch(p);
+    await fastSplash(p);
+    await p.goto(URL); await splashGone(p);
+    check((await p.textContent('#home')).includes(E.home), `${code}: home`);
+    await noFrench(p, code, 'home');
+    await shot(p, `i18n-${code}-home`);
+    await p.click('.skin-switch [data-skin=rock]');
+    await p.waitForTimeout(300); await shot(p, `i18n-${code}-home-rock`);
+
+    // Cahier: first question
+    await p.click('[data-go=cahier]');
+    await p.waitForFunction((t) => document.querySelector('#gTitle')?.textContent === t, E.cahier, { timeout: 15000 });
+    check(await p.textContent('#prompt') === E.q1, `${code}: cahier question`);
+    await noFrench(p, code, 'cahier');
+    await shot(p, `i18n-${code}-cahier`);
+    await p.click('#gBack');
+
+    // Atelier: gallery, then a figure
+    await p.click('[data-go=atelier]');
+    await p.waitForSelector('#figGrid .fig-tile');
+    check(await p.textContent('#famChips .chip') === E.all, `${code}: family chips`);
+    await noFrench(p, code, 'gallery');
+    await p.click('#figGrid .fig-tile');
+    await p.waitForFunction((t) => document.querySelector('#prompt')?.textContent.startsWith(t), E.atelier, { timeout: 15000 });
+    await noFrench(p, code, 'atelier');
+    await shot(p, `i18n-${code}-atelier`);
+    await p.click('#gBack'); // back to the gallery
+    await p.click('#gallery [data-home]');
+
+    // Idol Stage: the setlist
+    await p.click('[data-go=idol]');
+    await p.waitForSelector('.sheet .tracks');
+    check((await p.textContent('.sheet')).includes(E.setlist), `${code}: setlist`);
+    await noFrench(p, code, 'setlist');
+    await shot(p, `i18n-${code}-setlist`);
+
+    // its own PWA
+    const scope = await p.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+    check(scope === URL, `${code}: worker scope ${scope}`);
+    const cdp = await ctx.newCDPSession(p);
+    const inst = await cdp.send('Page.getInstallabilityErrors');
+    check(inst.installabilityErrors.length === 0, `${code}: installable ${JSON.stringify(inst.installabilityErrors)}`);
+    const man = await cdp.send('Page.getAppManifest');
+    check(JSON.parse(man.data).name === E.title && JSON.parse(man.data).lang === code, `${code}: manifest ${man.data.slice(0, 80)}`);
+    console.log(code, 'ok');
+    await ctx.close();
+  }
+
+  // the language links, from the French page whose worker is in place
+  const ctx = await b.newContext({ ...devices['iPhone SE'] });
+  const p = await ctx.newPage(); watch(p);
+  await fastSplash(p);
+  await p.goto(ROOT); await splashGone(p);
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.reload(); await splashGone(p);
+  check(await p.evaluate(() => !!navigator.serviceWorker.controller), 'fr: controlled by its worker');
+  await p.click('details.settings summary');
+  await p.click('#homeLangs a[hreflang=es]');
+  await p.waitForURL(ROOT + 'es/'); await splashGone(p);
+  check(await p.evaluate(() => document.documentElement.lang) === 'es', 'fr → es: the Spanish page, not the cached French one');
+  await shot(p, 'i18n-es-home-se');
+  await p.click('details.settings summary');
+  await p.click('#homeLangs a[hreflang=fr]');
+  await p.waitForURL(ROOT); await splashGone(p);
+  check(await p.evaluate(() => document.documentElement.lang) === 'fr', 'es → fr');
+  console.log('language links ok');
+
+  await b.close(); srv.close();
+  console.log(errs.join('\n') || 'no errors');
+})();

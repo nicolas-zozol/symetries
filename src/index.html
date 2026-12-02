@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="sp-on">
+<html lang="%LANG%" class="sp-on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,14 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sym Stars">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Symétrie Stars : axes et centre de symétrie en 5e</title>
-<meta name="description" content="Jeu gratuit pour apprendre les axes et le centre de symétrie en 5e : trace les axes au doigt, plie la figure en 3D, fais le demi-tour au papier calque. Sur téléphone, en thème kawaii ou rock.">
+<title>[[Symétrie Stars : axes et centre de symétrie en 5e]]</title>
+<meta name="description" content="[[Jeu gratuit pour apprendre les axes et le centre de symétrie en 5e : trace les axes au doigt, plie la figure en 3D, fais le demi-tour au papier calque. Sur téléphone, en thème kawaii ou rock.]]">
 <link rel="canonical" href="%PWA_URL%">
+%HREFLANG%
 <meta property="og:type" content="website">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="%OG_LOCALE%">
 <meta property="og:site_name" content="Robusta Build">
-<meta property="og:title" content="Symétrie Stars : axes et centre de symétrie en 5e">
-<meta property="og:description" content="Trace les axes au doigt, plie la figure, trouve le centre de symétrie. Un jeu de maths pour téléphone.">
+<meta property="og:title" content="[[Symétrie Stars : axes et centre de symétrie en 5e]]">
+<meta property="og:description" content="[[Trace les axes au doigt, plie la figure, trouve le centre de symétrie. Un jeu de maths pour téléphone.]]">
 <meta property="og:url" content="%PWA_URL%">
 <meta property="og:image" content="%PWA_URL%icons/icon-512.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff7ab8'/%3E%3Cpath d='M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z' fill='%23fff' stroke='%234a1d43' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -25,43 +26,44 @@
 </head>
 <body data-skin="kawaii">
 <script>try{if(JSON.parse(localStorage.getItem('symstars:skin'))==='rock')document.body.dataset.skin='rock'}catch(e){}</script>
-<section id="splash" aria-label="Chargement de Symétrie Stars">
+<section id="splash" aria-label="[[Chargement de Symétrie Stars]]">
   <div class="sp-top">
-    <button class="icon-btn sp-sound" type="button" id="spSound" aria-label="Couper le son" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="on"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="off"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <nav class="sp-langs" id="spLangs" aria-label="[[Langue]]" hidden></nav>
+    <button class="icon-btn sp-sound" type="button" id="spSound" aria-label="[[Couper le son]]" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="on"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="off"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
   </div>
-  <h1 class="logo sp-logo"><span class="a">Symétrie</span><span class="b">Stars</span></h1>
+  <h1 class="logo sp-logo"><span class="a">[[Symétrie]]</span><span class="b">Stars</span></h1>
   <div class="sp-fold" aria-hidden="true">
     <div class="sp-fig sp-left"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div>
     <div class="sp-flap"><div class="sp-fig sp-front"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div><div class="sp-fig sp-back"><svg viewBox="0 0 100 100"><path class="k" d="M50 86C22 66 8 48 8 32 8 18 19 9 31 9 40 9 46 14 50 21 54 14 60 9 69 9 81 9 92 18 92 32 92 48 78 66 50 86Z"/><path class="r" d="M50 10L60.6 39.4L91.9 40.4L67.1 59.6L75.9 89.6L50 72L24.1 89.6L32.9 59.6L8.1 40.4L39.4 39.4Z"/></svg></div></div>
     <i class="sp-axis"></i>
   </div>
-  <p class="sp-ask">Choisis ton style</p>
-  <div class="sp-skins" role="radiogroup" aria-label="Thème">
+  <p class="sp-ask">[[Choisis ton style]]</p>
+  <div class="sp-skins" role="radiogroup" aria-label="[[Thème]]">
     <button type="button" role="radio" data-sp-skin="kawaii" aria-checked="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.4 5 6.6 5c2 0 3.4 1.2 4.4 2.6C12 6.2 13.4 5 15.4 5c3.2 0 5 3.3 3.6 6.4C19 15.6 12 20 12 20z" fill="currentColor"/></svg>Kawaii</button>
     <button type="button" role="radio" data-sp-skin="rock" aria-checked="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>Rock</button>
   </div>
-  <button type="button" class="sp-install" id="spInstall"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>Installer l'appli</span></button>
+  <button type="button" class="sp-install" id="spInstall"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>[[Installer l'appli]]</span></button>
   <div class="sp-load">
-    <div class="sp-bar" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-    <p class="sp-msg" id="spMsg" aria-live="polite">Chargement…</p>
+    <div class="sp-bar" role="progressbar" aria-label="[[Chargement]]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p class="sp-msg" id="spMsg" aria-live="polite">[[Chargement…]]</p>
   </div>
   <div class="sp-sheet" id="spSheet" role="dialog" aria-modal="true" aria-labelledby="spSheetT" hidden>
-    <div class="sp-card"><h2 id="spSheetT">Installer l'appli</h2><div id="spSheetBody"></div><button class="sp-ok" type="button" id="spSheetOk">OK</button></div>
+    <div class="sp-card"><h2 id="spSheetT">[[Installer l'appli]]</h2><div id="spSheetBody"></div><button class="sp-ok" type="button" id="spSheetOk">OK</button></div>
   </div>
 </section>
 <script>/*SPLASH_JS*/</script>
 <div class="decor" aria-hidden="true"></div>
 <main id="app">
 
-<section id="home" class="screen active" aria-label="Accueil">
+<section id="home" class="screen active" aria-label="[[Accueil]]">
   <div class="home-top">
     <div>
-      <h1 class="logo"><span class="a">Symétrie</span><span class="b">Stars</span></h1>
-      <p class="tag">Axes, plis et demi-tours, avec <b id="bandName">MIRRORZ</b></p>
+      <h1 class="logo"><span class="a">[[Symétrie]]</span><span class="b">Stars</span></h1>
+      <p class="tag">[[Axes, plis et demi-tours, avec]] <b id="bandName">MIRRORZ</b></p>
     </div>
-    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+    <button class="icon-btn sound-btn" type="button" aria-label="[[Son]]"></button>
   </div>
-  <div class="skin-switch" role="radiogroup" aria-label="Thème">
+  <div class="skin-switch" role="radiogroup" aria-label="[[Thème]]">
     <button type="button" role="radio" data-skin="kawaii" aria-checked="true" data-icon="heart">Kawaii</button>
     <button type="button" role="radio" data-skin="rock" aria-checked="false" data-icon="bolt">Rock</button>
   </div>
@@ -69,49 +71,53 @@
   <div class="modes">
     <button class="mode-card" type="button" data-go="idol">
       <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6l5.3 11 12 1.7-8.7 8.4 2 12-10.6-5.6-10.6 5.6 2-12L6.7 18.7l12-1.7z" fill="currentColor" fill-opacity=".18"/><path d="M6 44L42 4" stroke-dasharray="4 5"/></svg></span>
-      <span class="badge">Le plus fun</span>
+      <span class="badge">[[Le plus fun]]</span>
       <b>Idol Stage</b>
-      <span class="desc">Tranche les axes d'un coup de doigt, chrono, vies et combos. Gagne des photocards.</span>
+      <span class="desc">[[Tranche les axes d'un coup de doigt, chrono, vies et combos. Gagne des photocards.]]</span>
       <span class="meta" id="idolMeta"></span>
     </button>
     <button class="mode-card" type="button" data-go="atelier">
       <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40V8h16v32z" fill="currentColor" fill-opacity=".18"/><path d="M24 8l16 6v32l-16-6"/><path d="M24 4v40" stroke-dasharray="3 4"/></svg></span>
-      <span class="badge">Intermédiaire</span>
-      <b>Atelier pliage</b>
-      <span class="desc">Trace, plie toi-même la figure en 3D, puis vérifie le centre au papier calque.</span>
+      <span class="badge">[[Intermédiaire]]</span>
+      <b>[[Atelier pliage]]</b>
+      <span class="desc">[[Trace, plie toi-même la figure en 3D, puis vérifie le centre au papier calque.]]</span>
       <span class="meta" id="atelierMeta"></span>
     </button>
     <button class="mode-card" type="button" data-go="cahier">
       <span class="mode-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M15 15h18M15 22h18M15 29h10"/><path d="M28 34l4 4 8-9"/></svg></span>
-      <span class="badge">Scolaire</span>
-      <b>Cahier d'exos</b>
-      <span class="desc">Une fiche de 10 figures notée sur 20 : combien d'axes, tracé, centre, correction.</span>
+      <span class="badge">[[Scolaire]]</span>
+      <b>[[Cahier d'exos]]</b>
+      <span class="desc">[[Une fiche de 10 figures notée sur 20 : combien d'axes, tracé, centre, correction.]]</span>
       <span class="meta" id="cahierMeta"></span>
     </button>
   </div>
   <div class="row2">
-    <button class="tile" type="button" data-go="bonus" data-icon="cube">Bonus 3D<small>Des axes aux plans de symétrie</small></button>
+    <button class="tile" type="button" data-go="bonus" data-icon="cube">Bonus 3D<small>[[Des axes aux plans de symétrie]]</small></button>
     <button class="tile" type="button" data-go="cards" data-icon="cards">Photocards<small id="cardCount">0/8</small></button>
   </div>
   <details class="settings">
-    <summary>Réglages et musique</summary>
+    <summary>[[Réglages et musique]]</summary>
     <div class="set-row">
-      <p><b>Musique de victoire</b><span id="musicState"></span> Tu peux choisir un fichier audio de ton téléphone pour ce thème (les 9 premières secondes).</p>
-      <label class="btn ghost file-btn" data-icon="music">Choisir<input type="file" id="musicFile" accept="audio/*" aria-label="Choisir une musique de victoire"></label>
+      <p><b>[[Musique de victoire]]</b><span id="musicState"></span> [[Tu peux choisir un fichier audio de ton téléphone pour ce thème (les 9 premières secondes).]]</p>
+      <label class="btn ghost file-btn" data-icon="music">[[Choisir]]<input type="file" id="musicFile" accept="audio/*" aria-label="[[Choisir une musique de victoire]]"></label>
     </div>
     <div class="set-row">
-      <button class="btn ghost" type="button" id="musicTest" data-icon="play">Écouter</button>
-      <button class="btn ghost" type="button" id="musicClear" hidden>Jingle par défaut</button>
+      <button class="btn ghost" type="button" id="musicTest" data-icon="play">[[Écouter]]</button>
+      <button class="btn ghost" type="button" id="musicClear" hidden>[[Jingle par défaut]]</button>
+    </div>
+    <div class="set-row" id="homeLangRow" hidden>
+      <p><b>[[Langue]]</b></p>
+      <nav class="langs" id="homeLangs" aria-label="[[Langue]]"></nav>
     </div>
   </details>
-  <p class="foot">Nouveau programme de 5e : la symétrie axiale est un automatisme, le demi-tour (symétrie centrale) est la notion nouvelle.</p>
+  <p class="foot">[[Nouveau programme de 5e : la symétrie axiale est un automatisme, le demi-tour (symétrie centrale) est la notion nouvelle.]]</p>
 </section>
 
-<section id="game" class="screen" aria-label="Jeu">
+<section id="game" class="screen" aria-label="[[Jeu]]">
   <header class="bar">
-    <button class="icon-btn" type="button" id="gBack" aria-label="Retour" data-icon="back"></button>
+    <button class="icon-btn" type="button" id="gBack" aria-label="[[Retour]]" data-icon="back"></button>
     <div class="bar-title" id="gTitle"></div>
-    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+    <button class="icon-btn sound-btn" type="button" aria-label="[[Son]]"></button>
   </header>
   <div class="hud" id="hud"></div>
   <div class="stage-wrap"><div id="stageHost"></div><div class="fig-name" id="figName"></div></div>
@@ -119,40 +125,40 @@
   <div class="actions" id="actions"></div>
 </section>
 
-<section id="gallery" class="screen" aria-label="Atelier pliage">
+<section id="gallery" class="screen" aria-label="[[Atelier pliage]]">
   <header class="bar">
-    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
-    <div class="bar-title">Atelier pliage</div>
-    <button class="icon-btn sound-btn" type="button" aria-label="Son"></button>
+    <button class="icon-btn" type="button" data-home aria-label="[[Accueil]]" data-icon="back"></button>
+    <div class="bar-title">[[Atelier pliage]]</div>
+    <button class="icon-btn sound-btn" type="button" aria-label="[[Son]]"></button>
   </header>
-  <p class="muted">Choisis une figure. Trouve tous ses axes en pliant, puis son centre au papier calque. Trois étoiles si tout est juste du premier coup.</p>
+  <p class="muted">[[Choisis une figure. Trouve tous ses axes en pliant, puis son centre au papier calque. Trois étoiles si tout est juste du premier coup.]]</p>
   <div class="chips" id="famChips"></div>
   <div class="fig-grid" id="figGrid"></div>
 </section>
 
 <section id="cards" class="screen" aria-label="Photocards">
   <header class="bar">
-    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
+    <button class="icon-btn" type="button" data-home aria-label="[[Accueil]]" data-icon="back"></button>
     <div class="bar-title">Photocards <span id="cardsBand"></span></div>
   </header>
-  <p class="cards-note">Une carte par scène terminée en Idol Stage, une pour 14/20 ou plus au Cahier, une toutes les 3 figures parfaites à l'Atelier. Chaque thème a son groupe : 8 cartes à collectionner.</p>
+  <p class="cards-note">[[Une carte par scène terminée en Idol Stage, une pour 14/20 ou plus au Cahier, une toutes les 3 figures parfaites à l'Atelier. Chaque thème a son groupe : 8 cartes à collectionner.]]</p>
   <div class="cards-grid" id="cardsGrid"></div>
 </section>
 
 <section id="bonus" class="screen" aria-label="Bonus 3D">
   <header class="bar">
-    <button class="icon-btn" type="button" data-home aria-label="Accueil" data-icon="back"></button>
+    <button class="icon-btn" type="button" data-home aria-label="[[Accueil]]" data-icon="back"></button>
     <div class="bar-title">Bonus 3D</div>
-    <button class="icon-btn" type="button" id="bReplay" aria-label="Rejouer l'animation" data-icon="replay"></button>
+    <button class="icon-btn" type="button" id="bReplay" aria-label="[[Rejouer l'animation]]" data-icon="replay"></button>
   </header>
   <div class="stage-wrap"><div id="bonusHost"></div><div class="b-cap"><span id="bCap"></span></div></div>
   <div class="b-nav">
-    <button class="icon-btn" type="button" id="bPrev" aria-label="Animation précédente" data-icon="prev"></button>
+    <button class="icon-btn" type="button" id="bPrev" aria-label="[[Animation précédente]]" data-icon="prev"></button>
     <div class="count" id="bCount"></div>
-    <button class="icon-btn" type="button" id="bNext" aria-label="Animation suivante" data-icon="next"></button>
+    <button class="icon-btn" type="button" id="bNext" aria-label="[[Animation suivante]]" data-icon="next"></button>
   </div>
   <div class="b-text"><h2 id="bTitle"></h2><p id="bText"></p></div>
-  <p class="b-hint">Fais tourner le solide avec un doigt, pince pour zoomer.</p>
+  <p class="b-hint">[[Fais tourner le solide avec un doigt, pince pour zoomer.]]</p>
 </section>
 
 </main>

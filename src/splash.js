@@ -1,6 +1,7 @@
 // Splash: shown from the first bytes, before the app bundle runs. Theme choice, loading music,
 // install button (PWA), loading bar; then it starts the bundle kept in <script type="text/plain" id="app-js">.
-// Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__.
+// Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__, __DICT__ (its strings in the
+// locale of the page, empty in French) and __LANGS__ (the pages of each locale, relative to this one).
 (() => {
   const W = window, D = document, B = D.body;
   const el = D.getElementById('splash'); if (!el) return;
@@ -13,6 +14,9 @@
   const HOLD = 1500; // after a tap on the splash, time left to see its effect
   const FONT_CAP = 1500; // longest wait for the fonts after MIN
   const PWA_URL = __PWA_URL__;
+  const DICT = __DICT__;
+  const tr = (s) => DICT[s] ?? s;
+  const LANGS = __LANGS__; // [[code, href, current]]
   let skin = get('skin', 'kawaii') === 'rock' ? 'rock' : 'kawaii';
   let lastTap = -Infinity, ready = false, finished = false, sheetOpen = false, fontsDone = false;
 
@@ -122,7 +126,7 @@
 
   // ── sound toggle
   const snd = $('#spSound');
-  const paintSnd = () => { const m = get('muted', false); snd.setAttribute('aria-pressed', String(!m)); snd.setAttribute('aria-label', m ? 'Activer le son' : 'Couper le son'); };
+  const paintSnd = () => { const m = get('muted', false); snd.setAttribute('aria-pressed', String(!m)); snd.setAttribute('aria-label', m ? tr('Activer le son') : tr('Couper le son')); };
   paintSnd();
   snd.addEventListener('click', () => {
     const m = !get('muted', false); set('muted', m); paintSnd();
@@ -143,6 +147,13 @@
     if ('serviceWorker' in navigator) W.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* no offline mode */ }); });
   }
   const loads = get('loads', 0) + 1; set('loads', loads);
+
+  // ── language: links to the page of each locale, on a real site only (the claude.ai artifact is one page)
+  const langLinks = () => LANGS.map(([code, href, cur]) => `<a href="${href}" hreflang="${code}" lang="${code}"${cur ? ' aria-current="page"' : ''}>${code.toUpperCase()}</a>`).join('');
+  function fillLangs(box, shown) { if (box && shown && hosted && LANGS.length > 1) { box.innerHTML = langLinks(); shown.hidden = false; } }
+  fillLangs($('#spLangs'), $('#spLangs'));
+  const homeLangs = () => fillLangs(D.getElementById('homeLangs'), D.getElementById('homeLangRow'));
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', homeLangs); else homeLangs();
   const inst = $('#spInstall');
   let bip = null;
   const onBip = (e) => { e.preventDefault(); bip = e; };
@@ -160,21 +171,21 @@
 
   const sheet = $('#spSheet');
   const steps = ios
-    ? '<li>Touche le bouton <b>Partager</b> de Safari (le carré avec une flèche).</li><li>Choisis <b>Sur l\'écran d\'accueil</b>.</li>'
-    : '<li>Ouvre le menu <b>⋮</b> du navigateur.</li><li>Choisis <b>Installer l\'appli</b> ou <b>Ajouter à l\'écran d\'accueil</b>.</li>';
+    ? `<li>${tr('Touche le bouton <b>Partager</b> de Safari (le carré avec une flèche).')}</li><li>${tr("Choisis <b>Sur l'écran d'accueil</b>.")}</li>`
+    : `<li>${tr('Ouvre le menu <b>⋮</b> du navigateur.')}</li><li>${tr("Choisis <b>Installer l'appli</b> ou <b>Ajouter à l'écran d'accueil</b>.")}</li>`;
   function help() {
     const body = $('#spSheetBody');
-    if (hosted) body.innerHTML = `<ol>${steps}</ol><p class="sp-small">L'appli s'ouvre ensuite depuis l'écran d'accueil, plus vite, même sans internet.</p>`;
+    if (hosted) body.innerHTML = `<ol>${steps}</ol><p class="sp-small">${tr("L'appli s'ouvre ensuite depuis l'écran d'accueil, plus vite, même sans internet.")}</p>`;
     else {
-      body.innerHTML = `<p>Ici, l'appli ne peut pas s'installer. Ouvre-la dans ${ios ? 'Safari' : 'Chrome'} avec ce lien :</p>`
-        + '<a class="sp-go" target="_blank" rel="noopener">Ouvrir la version à installer</a>'
-        + '<p class="sp-url"><span></span><button type="button" class="sp-copy">Copier</button></p>'
-        + `<p class="sp-small">Puis, là-bas :</p><ol class="sp-small">${steps}</ol>`;
+      body.innerHTML = `<p>${tr("Ici, l'appli ne peut pas s'installer. Ouvre-la dans {browser} avec ce lien :").replace('{browser}', ios ? 'Safari' : 'Chrome')}</p>`
+        + `<a class="sp-go" target="_blank" rel="noopener">${tr('Ouvrir la version à installer')}</a>`
+        + `<p class="sp-url"><span></span><button type="button" class="sp-copy">${tr('Copier')}</button></p>`
+        + `<p class="sp-small">${tr('Puis, là-bas :')}</p><ol class="sp-small">${steps}</ol>`;
       body.querySelector('.sp-go').href = PWA_URL;
       body.querySelector('.sp-url span').textContent = PWA_URL;
       const cp = body.querySelector('.sp-copy');
       cp.addEventListener('click', () => {
-        try { navigator.clipboard.writeText(PWA_URL).then(() => { cp.textContent = 'Copié !'; }, () => { cp.textContent = 'Copie impossible'; }); } catch (e) { cp.textContent = 'Copie impossible'; }
+        try { navigator.clipboard.writeText(PWA_URL).then(() => { cp.textContent = tr('Copié !'); }, () => { cp.textContent = tr('Copie impossible'); }); } catch (e) { cp.textContent = tr('Copie impossible'); }
       });
     }
     sheetOpen = true; sheet.hidden = false; $('#spSheetOk').focus({ preventScroll: true });
@@ -185,8 +196,8 @@
 
   // ── loading bar and messages
   const MSG = {
-    kawaii: ['On colle les paillettes…', 'On plie les cœurs en deux…', 'Échauffement des voix…', 'On cherche les axes…'],
-    rock: ['Accordage des guitares…', 'Branchement des amplis…', 'Balance son…', 'On cherche les axes…'],
+    kawaii: [tr('On colle les paillettes…'), tr('On plie les cœurs en deux…'), tr('Échauffement des voix…'), tr('On cherche les axes…')],
+    rock: [tr('Accordage des guitares…'), tr('Branchement des amplis…'), tr('Balance son…'), tr('On cherche les axes…')],
   };
   const msg = $('#spMsg'); let mi = 0;
   function say() { msg.textContent = MSG[skin][mi++ % 4]; }
@@ -217,7 +228,7 @@
     finished = true; clearInterval(msgTimer);
     try { const cur = getComputedStyle(bar).transform; if (anim) anim.cancel(); bar.animate([{ transform: cur === 'none' ? 'scaleX(.9)' : cur }, { transform: 'scaleX(1)' }], { duration: 250, fill: 'forwards' }); } catch (e) { bar.style.transform = 'none'; }
     $('.sp-bar').setAttribute('aria-valuenow', '100');
-    msg.textContent = 'C\'est parti !';
+    msg.textContent = tr("C'est parti !");
     music.stop(1.4);
     W.removeEventListener('beforeinstallprompt', onBip);
     setTimeout(() => { el.classList.add('out'); D.documentElement.classList.remove('sp-on'); }, 320);

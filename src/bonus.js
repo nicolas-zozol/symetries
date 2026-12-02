@@ -5,6 +5,7 @@ import { SKINS } from './skins.js';
 import { ALL } from './geom.js';
 import { figureShapes } from './stage.js';
 import { sfx } from './audio.js';
+import { tr } from './i18n.js';
 
 let B = null;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -53,8 +54,8 @@ function halves(geo, M, clips) {
 
 const SCENES = [
   {
-    title: 'Du triangle au prisme',
-    text: "En 2D, l'axe coupe la figure en deux moitiés qui se superposent par pliage. Épaissis le triangle : l'axe devient un plan, un vrai miroir qui coupe le solide en deux moitiés images l'une de l'autre.",
+    title: tr('Du triangle au prisme'),
+    text: tr("En 2D, l'axe coupe la figure en deux moitiés qui se superposent par pliage. Épaissis le triangle : l'axe devient un plan, un vrai miroir qui coupe le solide en deux moitiés images l'une de l'autre."),
     build(M, clips) {
       const f = ALL.find((x) => x.id === 'tri-iso');
       const shape = figureShapes(f)[0];
@@ -67,14 +68,14 @@ const SCENES = [
           const ex = seg(t, 1.2, 3); H.g.scale.z = Math.max(0.02, ex);
           pl.scale.set(Math.max(0.02, ex), 1, 1); setOpacity(pl, 0.4 + 0.6 * ex);
           const m = t > 3.6 ? (Math.sin(((t - 3.6) / 2.6) * Math.PI - Math.PI / 2) + 1) / 2 : 0; H.setMirror(m);
-          return t < 1.2 ? 'En 2D : un axe.' : t < 3.2 ? 'On épaissit…' : 'En 3D : un plan de symétrie.';
+          return t < 1.2 ? tr('En 2D : un axe.') : t < 3.2 ? tr('On épaissit…') : tr('En 3D : un plan de symétrie.');
         },
       };
     },
   },
   {
-    title: 'Le cube et ses 9 plans',
-    text: 'Le carré a 4 axes. Le cube, lui, a 9 plans de symétrie : 3 parallèles à ses faces, et 6 qui passent par deux arêtes opposées.',
+    title: tr('Le cube et ses 9 plans'),
+    text: tr('Le carré a 4 axes. Le cube, lui, a 9 plans de symétrie : 3 parallèles à ses faces, et 6 qui passent par deux arêtes opposées.'),
     build(M) {
       const root = new THREE.Group();
       const geo = new THREE.BoxGeometry(1.4, 1.4, 1.4);
@@ -102,16 +103,16 @@ const SCENES = [
             if (t > 14.8) setOpacity(p, seg(t, 14.8, 15.6));
             else setOpacity(p, i === k ? Math.min(1, ((t - 3) - k * 1.3) * 4) : 0);
           });
-          if (t < 2.6) return 'Un carré (4 axes) qu\'on épaissit…';
+          if (t < 2.6) return tr('Un carré (4 axes) qu\'on épaissit…');
           if (t < 3) return '';
-          return t > 14.8 ? 'Les 9 plans ensemble.' : `Plan ${Math.min(9, k + 1)} / 9`;
+          return t > 14.8 ? tr('Les 9 plans ensemble.') : tr('Plan {k} / 9', { k: Math.min(9, k + 1) });
         },
       };
     },
   },
   {
-    title: 'La pyramide à base carrée',
-    text: 'Sa base carrée a 4 axes ; chacun, relié au sommet, donne un plan. La pyramide a donc 4 plans de symétrie, tous verticaux.',
+    title: tr('La pyramide à base carrée'),
+    text: tr('Sa base carrée a 4 axes ; chacun, relié au sommet, donne un plan. La pyramide a donc 4 plans de symétrie, tous verticaux.'),
     build(M) {
       const root = new THREE.Group();
       const geo = new THREE.ConeGeometry(1.05, 1.6, 4, 1); geo.rotateY(Math.PI / 4);
@@ -123,14 +124,14 @@ const SCENES = [
         update(t) {
           const k = Math.floor((t - 0.8) / 1.5);
           planes.forEach((p, i) => setOpacity(p, t > 6.8 ? seg(t, 6.8, 7.4) : i === k ? Math.min(1, ((t - 0.8) - k * 1.5) * 3) : 0));
-          return t > 6.8 ? '4 plans de symétrie.' : t > 0.8 ? `Plan ${Math.min(4, k + 1)} / 4` : '';
+          return t > 6.8 ? tr('4 plans de symétrie.') : t > 0.8 ? tr('Plan {k} / 4', { k: Math.min(4, k + 1) }) : '';
         },
       };
     },
   },
   {
-    title: 'Le cylindre : une infinité',
-    text: "Le cercle a une infinité d'axes. Le cylindre a une infinité de plans de symétrie (tous ceux qui contiennent son axe), plus un : celui qui le coupe à mi-hauteur.",
+    title: tr('Le cylindre : une infinité'),
+    text: tr("Le cercle a une infinité d'axes. Le cylindre a une infinité de plans de symétrie (tous ceux qui contiennent son axe), plus un : celui qui le coupe à mi-hauteur."),
     build(M) {
       const root = new THREE.Group();
       const geo = new THREE.CylinderGeometry(0.85, 0.85, 1.6, 64, 1);
@@ -142,16 +143,16 @@ const SCENES = [
         update(t) {
           turn.rotation.set(0, 0, 0); turn.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t * 0.9).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
           setOpacity(mid, seg(t, 5.5, 6.5));
-          return t < 5.5 ? 'Il tourne, et c\'est toujours un plan de symétrie…' : '… plus le plan du milieu.';
+          return t < 5.5 ? tr('Il tourne, et c\'est toujours un plan de symétrie…') : tr('… plus le plan du milieu.');
         },
       };
     },
   },
   {
-    title: (sk) => (sk === 'rock' ? "L'éclair en 3D" : 'Le cœur gonflé'),
+    title: (sk) => (sk === 'rock' ? tr("L'éclair en 3D") : tr('Le cœur gonflé')),
     text: (sk) => (sk === 'rock'
-      ? "En 2D, l'éclair n'a aucun axe mais un centre. Épaissi, il gagne un plan : celui qui le coupe en deux dans l'épaisseur. Et son centre reste un centre de symétrie."
-      : "Le cœur a 1 axe. Gonflé en 3D, il a 2 plans : le plan vertical qui prolonge l'axe, et celui qui le coupe en deux dans l'épaisseur. Toute figure plane épaissie gagne ce plan-là."),
+      ? tr("En 2D, l'éclair n'a aucun axe mais un centre. Épaissi, il gagne un plan : celui qui le coupe en deux dans l'épaisseur. Et son centre reste un centre de symétrie.")
+      : tr("Le cœur a 1 axe. Gonflé en 3D, il a 2 plans : le plan vertical qui prolonge l'axe, et celui qui le coupe en deux dans l'épaisseur. Toute figure plane épaissie gagne ce plan-là.")),
     build(M, clips, sk) {
       const root = new THREE.Group();
       const f = ALL.find((x) => x.id === (sk === 'rock' ? 'eclair' : 'coeur'));
@@ -168,7 +169,7 @@ const SCENES = [
           mesh.scale.z = Math.max(0.03, seg(t, 1, 2.6));
           if (px) setOpacity(px, seg(t, 3, 3.8));
           setOpacity(pz, seg(t, 4.8, 5.6));
-          return t < 1 ? (sk === 'rock' ? '2D : aucun axe, un centre.' : '2D : un axe.') : t < 4.8 ? (px ? 'Le plan vertical…' : 'On épaissit…') : '… et le plan de l\'épaisseur.';
+          return t < 1 ? (sk === 'rock' ? tr('2D : aucun axe, un centre.') : tr('2D : un axe.')) : t < 4.8 ? (px ? tr('Le plan vertical…') : tr('On épaissit…')) : tr('… et le plan de l\'épaisseur.');
         },
       };
     },

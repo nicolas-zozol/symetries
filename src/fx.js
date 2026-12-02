@@ -1,5 +1,6 @@
 // Visual effects: confetti, toasts, original mascots, photocards, celebration overlay.
 import { sfx, victory, stopCustom } from './audio.js';
+import { tr } from './i18n.js';
 
 // ───────────────────────── confetti
 const cv = document.createElement('canvas'); cv.className = 'fx-canvas'; cv.setAttribute('aria-hidden', 'true');
@@ -159,37 +160,37 @@ export function mascot(m) {
 // ───────────────────────── photocards
 export const BANDS = {
   kawaii: { name: 'MIRRORZ', members: [
-    { name: 'Momo', role: 'Main vocal', kind: 'bunny', body: '#ffc4dd', acc: 'mic', eyes: 'sparkle', mouth: 'open' },
-    { name: 'Mochi', role: 'Leader', kind: 'cat', body: '#fff6fa', ear: '#ffb8d4', acc: 'bow', eyes: 'happy' },
-    { name: 'Bora', role: 'Main dancer', kind: 'bear', body: '#dccbff', ear: '#f6d2ff', acc: 'headphones', accCol: '#7ce0c3', eyes: 'sparkle' },
-    { name: 'Lumi', role: 'Center', kind: 'star', body: '#ffe680', acc: 'lightstick', accCol: '#ff4fa3', eyes: 'star', eyeCol: '#ff4fa3', mouth: 'open' },
-    { name: 'Yuna', role: 'Visual', kind: 'cloud', body: '#d7f0ff', acc: 'crown', accCol: '#ff86c0', eyes: 'happy' },
-    { name: 'Hana', role: 'Maknae', kind: 'heart', body: '#ff8fb8', acc: 'bow', accCol: '#fff', eyes: 'wink', cheek: '#ff4f8a' },
-    { name: 'Sora', role: 'Rappeuse', kind: 'chick', body: '#fff0a6', acc: 'headphones', accCol: '#b388ff', eyes: 'sparkle', mouth: 'grin' },
-    { name: 'Kiki', role: 'Lead vocal', kind: 'cat', body: '#c6f5e3', ear: '#ffc2dc', acc: 'lightstick', accCol: '#b388ff', eyes: 'sparkle', mouth: 'open' },
+    { name: 'Momo', role: tr('Main vocal'), kind: 'bunny', body: '#ffc4dd', acc: 'mic', eyes: 'sparkle', mouth: 'open' },
+    { name: 'Mochi', role: tr('Leader'), kind: 'cat', body: '#fff6fa', ear: '#ffb8d4', acc: 'bow', eyes: 'happy' },
+    { name: 'Bora', role: tr('Main dancer'), kind: 'bear', body: '#dccbff', ear: '#f6d2ff', acc: 'headphones', accCol: '#7ce0c3', eyes: 'sparkle' },
+    { name: 'Lumi', role: tr('Center'), kind: 'star', body: '#ffe680', acc: 'lightstick', accCol: '#ff4fa3', eyes: 'star', eyeCol: '#ff4fa3', mouth: 'open' },
+    { name: 'Yuna', role: tr('Visual'), kind: 'cloud', body: '#d7f0ff', acc: 'crown', accCol: '#ff86c0', eyes: 'happy' },
+    { name: 'Hana', role: tr('Maknae'), kind: 'heart', body: '#ff8fb8', acc: 'bow', accCol: '#fff', eyes: 'wink', cheek: '#ff4f8a' },
+    { name: 'Sora', role: tr('Rappeuse'), kind: 'chick', body: '#fff0a6', acc: 'headphones', accCol: '#b388ff', eyes: 'sparkle', mouth: 'grin' },
+    { name: 'Kiki', role: tr('Lead vocal'), kind: 'cat', body: '#c6f5e3', ear: '#ffc2dc', acc: 'lightstick', accCol: '#b388ff', eyes: 'sparkle', mouth: 'open' },
   ] },
   rock: { name: 'THUNDERFOLD', members: [
-    { name: 'Skully', role: 'Guitare lead', kind: 'skull', body: '#efece0', ink: '#111', acc: 'guitar', accCol: '#ff2a3c', eyes: 'socket' },
-    { name: 'Batty', role: 'Basse', kind: 'bat', body: '#5b3f7a', ink: '#111', acc: 'shades', eyes: 'sparkle', cheek: '#ff2a3c' },
-    { name: 'Blaze', role: 'Chant', kind: 'flame', body: '#ff5a1f', ear: '#ffd23f', ink: '#111', acc: 'mic', eyes: 'sparkle', mouth: 'open', cheek: '#ffd23f' },
-    { name: 'Boo', role: 'Claviers', kind: 'ghost', body: '#e9e6ff', ink: '#111', acc: 'headphones', accCol: '#ff2a3c', eyes: 'happy', cheek: '#b46cff' },
-    { name: 'Riff', role: 'Guitare rythmique', kind: 'cat', body: '#2f2f3a', ear: '#ff2a3c', ink: '#0b0b0f', acc: 'guitar', accCol: '#ffd23f', eyes: 'glow', mouth: 'grin', cheek: '#ff2a3c' },
-    { name: 'Thunder', role: 'Batterie', kind: 'bunny', body: '#8a8a9c', ear: '#ff2a3c', ink: '#111', acc: 'bolt', accCol: '#ffd23f', eyes: 'sparkle', mouth: 'grin' },
-    { name: 'Grizz', role: 'Roadie', kind: 'bear', body: '#7a5240', ear: '#c78a68', ink: '#111', acc: 'shades', mouth: 'grin', cheek: '#ff2a3c' },
-    { name: 'Nova', role: 'Manager', kind: 'star', body: '#ffd23f', ink: '#111', acc: 'horns', accCol: '#ff2a3c', eyes: 'socket', eyeCol: '#fff' },
+    { name: 'Skully', role: tr('Guitare lead'), kind: 'skull', body: '#efece0', ink: '#111', acc: 'guitar', accCol: '#ff2a3c', eyes: 'socket' },
+    { name: 'Batty', role: tr('Basse'), kind: 'bat', body: '#5b3f7a', ink: '#111', acc: 'shades', eyes: 'sparkle', cheek: '#ff2a3c' },
+    { name: 'Blaze', role: tr('Chant'), kind: 'flame', body: '#ff5a1f', ear: '#ffd23f', ink: '#111', acc: 'mic', eyes: 'sparkle', mouth: 'open', cheek: '#ffd23f' },
+    { name: 'Boo', role: tr('Claviers'), kind: 'ghost', body: '#e9e6ff', ink: '#111', acc: 'headphones', accCol: '#ff2a3c', eyes: 'happy', cheek: '#b46cff' },
+    { name: 'Riff', role: tr('Guitare rythmique'), kind: 'cat', body: '#2f2f3a', ear: '#ff2a3c', ink: '#0b0b0f', acc: 'guitar', accCol: '#ffd23f', eyes: 'glow', mouth: 'grin', cheek: '#ff2a3c' },
+    { name: 'Thunder', role: tr('Batterie'), kind: 'bunny', body: '#8a8a9c', ear: '#ff2a3c', ink: '#111', acc: 'bolt', accCol: '#ffd23f', eyes: 'sparkle', mouth: 'grin' },
+    { name: 'Grizz', role: tr('Roadie'), kind: 'bear', body: '#7a5240', ear: '#c78a68', ink: '#111', acc: 'shades', mouth: 'grin', cheek: '#ff2a3c' },
+    { name: 'Nova', role: tr('Manager'), kind: 'star', body: '#ffd23f', ink: '#111', acc: 'horns', accCol: '#ff2a3c', eyes: 'socket', eyeCol: '#fff' },
   ] },
 };
 export function cardHTML(sk, i, owned) {
   const band = BANDS[sk], m = band.members[i];
   return `<figure class="pcard ${owned ? '' : 'locked'}" data-i="${i}">
     <div class="pcard-art">${mascot(m)}</div>
-    <figcaption><b>${owned ? m.name : '???'}</b><span>${owned ? m.role : 'à débloquer'}</span><i>${band.name} · ${String(i + 1).padStart(2, '0')}/08</i></figcaption>
+    <figcaption><b>${owned ? m.name : '???'}</b><span>${owned ? m.role : tr('à débloquer')}</span><i>${band.name} · ${String(i + 1).padStart(2, '0')}/08</i></figcaption>
   </figure>`;
 }
 
 // ───────────────────────── celebration overlay
-const TITLES = { kawaii: ['대박! DAEBAK!', 'ALL-KILL !', 'PERFECT !', 'Fighting !'], rock: ['ROCK ON !', 'LÉGENDAIRE !', 'HEADBANG !', 'FULL POWER !'] };
-export function celebrate({ title, subtitle = '', extra = '', member = null, button = 'Continuer', music = true }) {
+const TITLES = { kawaii: ['대박! DAEBAK!', tr('ALL-KILL !'), tr('PERFECT !'), tr('Fighting !')], rock: [tr('ROCK ON !'), tr('LÉGENDAIRE !'), tr('HEADBANG !'), tr('FULL POWER !')] };
+export function celebrate({ title, subtitle = '', extra = '', member = null, button = tr('Continuer'), music = true }) {
   return new Promise((resolve) => {
     const band = BANDS[skin];
     const m = member != null ? band.members[member] : pick(band.members);

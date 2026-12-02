@@ -5,10 +5,10 @@ import { burst, toast, floatWord, celebrate, BANDS } from './fx.js';
 import { I } from './icons.js';
 import { wait, easeInOut } from './stage.js';
 import { SKINS } from './skins.js';
+import { tr, plural, num } from './i18n.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const plural = (n, s, p) => (n > 1 ? p : s);
-const nAxes = (n) => (n === 0 ? 'aucun axe' : `${n} ${plural(n, 'axe', 'axes')}`);
+const nAxes = (n) => (n === 0 ? tr('aucun axe') : `${n} ${plural(n, tr('axe'), tr('axes'))}`);
 const pool = (app) => ALL.filter((f) => f.fam !== (app.skin === 'rock' ? 'kawaii' : 'rock'));
 
 function setupStage(app, { paper = null, mode = '' } = {}) {
@@ -31,26 +31,26 @@ export function idolMode(app) {
   const ui = app.ui; let tok = app.newToken();
   backTo(app, () => app.goHome());
   const TR = [
-    { lvl: [1], time: 30, sub: 'Formes simples, 6 figures' },
-    { lvl: [2], time: 27, sub: 'Polygones, lettres et premiers pièges' },
-    { lvl: [3, 2], time: 25, sub: 'Rosaces, frises et pièges de 5e' },
+    { lvl: [1], time: 30, sub: tr('Formes simples, 6 figures') },
+    { lvl: [2], time: 27, sub: tr('Polygones, lettres et premiers pièges') },
+    { lvl: [3, 2], time: 25, sub: tr('Rosaces, frises et pièges de 5e') },
   ];
   const names = SKINS[app.skin].tracks;
   let S = null;
 
   function setlist() {
     tok = app.newToken(); st.input = 'none'; st.onFrame = null;
-    ui.title('Idol Stage'); ui.hud(''); ui.figName(''); ui.prompt('Choisis ta scène.'); ui.actions([]);
+    ui.title(tr('Idol Stage')); ui.hud(''); ui.figName(''); ui.prompt(tr('Choisis ta scène.')); ui.actions([]);
     const unlocked = app.store.get('idolUnlocked:' + app.skin, 1);
     const best = app.store.get('idolBest:' + app.skin, [0, 0, 0]);
     const stars = app.store.get('idolStars:' + app.skin, [0, 0, 0]);
     const rows = TR.map((t, i) => `<button class="track ${i < unlocked ? '' : 'locked'}" data-t="${i}" ${i < unlocked ? '' : 'disabled'}>
         <span class="track-n">${String(i + 1).padStart(2, '0')}</span>
-        <span class="track-t"><b>${names[i]}</b><small>${i < unlocked ? t.sub : 'Termine la scène précédente'}</small></span>
+        <span class="track-t"><b>${names[i]}</b><small>${i < unlocked ? t.sub : tr('Termine la scène précédente')}</small></span>
         <span class="track-s">${i < unlocked ? `${[0, 1, 2].map((k) => (k < stars[i] ? I.star : I.starO)).join('')}<small>${best[i] ? best[i] + ' pts' : ''}</small>` : I.lock}</span>
       </button>`).join('');
-    app.sheet(`<h2>Setlist</h2><p class="muted">Glisse ton doigt pour trancher la figure le long de ses axes. Quand tu penses les avoir tous, dis « C'est tout ! ». Puis trouve le centre de symétrie, s'il existe.</p>
-      <div class="tracks">${rows}</div><button class="btn ghost" data-close>Retour à l'accueil</button>`, (el) => {
+    app.sheet(`<h2>Setlist</h2><p class="muted">${tr("Glisse ton doigt pour trancher la figure le long de ses axes. Quand tu penses les avoir tous, dis « C'est tout ! ». Puis trouve le centre de symétrie, s'il existe.")}</p>
+      <div class="tracks">${rows}</div><button class="btn ghost" data-close>${tr("Retour à l'accueil")}</button>`, (el) => {
       el.querySelectorAll('.track:not(.locked)').forEach((b) => b.addEventListener('click', () => { sfx('tap'); app.closeSheet(); start(+b.dataset.t); }));
       el.querySelector('[data-close]').addEventListener('click', () => { sfx('tap'); app.goHome(); });
     });
@@ -83,7 +83,7 @@ export function idolMode(app) {
 
   function hud() {
     const life = app.skin === 'rock' ? [I.bolt, I.boltO] : [I.heart, I.heartO];
-    ui.hud(`<div class="lives" aria-label="${S.lives} vies">${[0, 1, 2].map((k) => (k < S.lives ? life[0] : `<span class="lost">${life[1]}</span>`)).join('')}</div>
+    ui.hud(`<div class="lives" aria-label="${tr('{n} vies', { n: S.lives })}">${[0, 1, 2].map((k) => (k < S.lives ? life[0] : `<span class="lost">${life[1]}</span>`)).join('')}</div>
       <div class="score"><b>${S.score}</b><small>pts</small></div>
       <div class="combo ${S.combo > 1 ? 'on' : ''}">×${Math.max(1, S.combo)}</div>
       <div class="prog">${S.i + 1}/${S.figs.length}</div>
@@ -91,7 +91,7 @@ export function idolMode(app) {
   }
   function axesActions() {
     const n = S.found.size;
-    ui.actions([{ label: n === 0 ? 'Aucun axe !' : "C'est tout !", kind: 'primary big', icon: I.check, onClick: () => claim(false) }]);
+    ui.actions([{ label: n === 0 ? tr('Aucun axe !') : tr("C'est tout !"), kind: 'primary big', icon: I.check, onClick: () => claim(false) }]);
   }
   function loseLife() { S.lives--; S.lostHere = true; S.combo = 0; app.vibrate([40, 40, 60]); hud(); }
 
@@ -99,7 +99,7 @@ export function idolMode(app) {
     const f = S.figs[S.i];
     S.f = f; S.found = new Set(); S.phase = 'axes'; S.pendingClaim = false; S.time = S.maxTime; S.lostHere = false; S.busy = false;
     st.setFigure(f); st.input = 'draw'; ui.figName(f.name); hud(); axesActions();
-    ui.prompt('Glisse ton doigt pour trancher le long d\'un axe de symétrie.');
+    ui.prompt(tr('Glisse ton doigt pour trancher le long d\'un axe de symétrie.'));
     st.onLine = onLine; st.onTap = onTap;
   }
 
@@ -115,16 +115,16 @@ export function idolMode(app) {
       S.busy = true; await st.foldAnim(line, { dur: 0.45, hold: 0.1, tilt: 0.4 }); S.busy = false;
       if (S.pendingClaim && app.alive(mt)) { S.pendingClaim = false; claim(false); }
     } else if (k >= 0) {
-      toast('Déjà trouvé !'); sfx('tap');
+      toast(tr('Déjà trouvé !')); sfx('tap');
     } else {
       loseLife(); sfx('wrong');
       const g = st.addLine(l, 'wrong');
-      ui.prompt('Raté : les deux moitiés ne se superposent pas.', 'bad');
+      ui.prompt(tr('Raté : les deux moitiés ne se superposent pas.'), 'bad');
       S.busy = true; await st.foldAnim(l, { verdict: 'wrong', dur: 0.5, hold: 0.35, tilt: 0.35 }); S.busy = false;
       if (!app.alive(mt)) return;
       st.removeLine(g);
       if (S.lives <= 0) return gameOver();
-      ui.prompt('Glisse ton doigt pour trancher le long d\'un axe de symétrie.');
+      ui.prompt(tr('Glisse ton doigt pour trancher le long d\'un axe de symétrie.'));
       if (S.pendingClaim) { S.pendingClaim = false; claim(false); }
     }
   }
@@ -136,14 +136,14 @@ export function idolMode(app) {
     document.querySelector('.timer')?.classList.remove('hurry');
     const n = f.axes.length, got = S.found.size;
     if (got === n) {
-      if (n === 0) { S.score += 150; ui.prompt('Bien vu : aucun axe ! +150', 'good'); }
-      else { S.score += 200; ui.prompt(`ALL-KILL : les ${n === 1 ? '' : n + ' '}${plural(n, 'axe', 'axes')} ! +200`, 'good'); }
+      if (n === 0) { S.score += 150; ui.prompt(tr('Bien vu : aucun axe ! +150'), 'good'); }
+      else { S.score += 200; ui.prompt(n === 1 ? tr("ALL-KILL : l'axe ! +200") : tr('ALL-KILL : les {n} axes ! +200', { n }), 'good'); }
       sfx('perfect'); hud();
       const sp = st.toScreen(f.c); burst(sp.x, sp.y, 30);
       for (const k of S.found) { await st.foldAnim(axisLine(f, k), { dur: 0.55, hold: 0.08, tilt: 0.6 }); if (!app.alive(mt)) return; }
     } else {
       loseLife(); sfx('wrong');
-      ui.prompt(`${timeout ? 'Temps écoulé ! ' : ''}${got === 0 ? 'Il y avait' : 'Il manquait'} ${nAxes(n - got)}…`, 'bad');
+      ui.prompt((timeout ? tr('Temps écoulé !') + ' ' : '') + (got === 0 ? tr('Il y avait {axes}…', { axes: nAxes(n - got) }) : tr('Il manquait {axes}…', { axes: nAxes(n - got) })), 'bad');
       for (let k = 0; k < n; k++) {
         if (S.found.has(k)) continue;
         st.addLine(axisLine(f, k), 'reveal');
@@ -156,21 +156,21 @@ export function idolMode(app) {
 
   function centrePhase() {
     S.phase = 'centre'; st.input = 'draw';
-    ui.prompt('Et le centre de symétrie ? Touche-le… ou réponds « Pas de centre ».');
-    ui.actions([{ label: 'Pas de centre', kind: 'primary big', onClick: noCentre }]);
+    ui.prompt(tr('Et le centre de symétrie ? Touche-le… ou réponds « Pas de centre ».'));
+    ui.actions([{ label: tr('Pas de centre'), kind: 'primary big', onClick: noCentre }]);
   }
   async function onTap(pt) {
     if (!app.alive(tok) || S.phase !== 'centre' || S.busy) return;
     const f = S.f, mt = tok; S.busy = true; S.phase = 'done'; ui.actions([]);
     if (f.hasCenter && dist(pt, f.c) < 0.17) {
       S.score += 150; hud(); sfx('ok', 2); st.addMark(f.c, 'dot', st.pal.ok);
-      ui.prompt('Oui ! Un demi-tour autour de ce point redonne la même figure. +150', 'good');
+      ui.prompt(tr('Oui ! Un demi-tour autour de ce point redonne la même figure. +150'), 'good');
       const sp = st.toScreen(f.c); burst(sp.x, sp.y, 20);
       await st.halfTurnAnim(f.c, { verdict: 'ok', dur: 1.1, hold: 0.3 });
     } else {
       loseLife(); sfx('wrong'); st.addMark(pt, 'dot', st.pal.wrong);
-      if (f.hasCenter) { ui.prompt('Raté. Le centre est ici : regarde le demi-tour.', 'bad'); st.addMark(f.c, 'dot', st.pal.ok); await st.halfTurnAnim(f.c, { verdict: 'ok', dur: 1.2, hold: 0.4 }); }
-      else { ui.prompt('Cette figure n\'a pas de centre : le demi-tour ne la superpose jamais.', 'bad'); await st.halfTurnAnim(f.c, { verdict: 'wrong', dur: 1.2, hold: 0.4 }); }
+      if (f.hasCenter) { ui.prompt(tr('Raté. Le centre est ici : regarde le demi-tour.'), 'bad'); st.addMark(f.c, 'dot', st.pal.ok); await st.halfTurnAnim(f.c, { verdict: 'ok', dur: 1.2, hold: 0.4 }); }
+      else { ui.prompt(tr('Cette figure n\'a pas de centre : le demi-tour ne la superpose jamais.'), 'bad'); await st.halfTurnAnim(f.c, { verdict: 'wrong', dur: 1.2, hold: 0.4 }); }
     }
     if (!app.alive(mt)) return;
     S.busy = false; endFigure();
@@ -179,10 +179,10 @@ export function idolMode(app) {
     if (!app.alive(tok) || S.phase !== 'centre' || S.busy) return;
     const f = S.f, mt = tok; S.busy = true; S.phase = 'done'; ui.actions([]);
     if (!f.hasCenter) {
-      S.score += 150; hud(); sfx('ok', 2); ui.prompt('Exact : pas de centre ! Le demi-tour ne superpose pas la figure. +150', 'good');
+      S.score += 150; hud(); sfx('ok', 2); ui.prompt(tr('Exact : pas de centre ! Le demi-tour ne superpose pas la figure. +150'), 'good');
       await st.halfTurnAnim(f.c, { dur: 1.1, hold: 0.3 });
     } else {
-      loseLife(); sfx('wrong'); ui.prompt('Si, il y en a un : ici !', 'bad'); st.addMark(f.c, 'dot', st.pal.ok);
+      loseLife(); sfx('wrong'); ui.prompt(tr('Si, il y en a un : ici !'), 'bad'); st.addMark(f.c, 'dot', st.pal.ok);
       await st.halfTurnAnim(f.c, { verdict: 'ok', dur: 1.2, hold: 0.4 });
     }
     if (!app.alive(mt)) return;
@@ -208,8 +208,8 @@ export function idolMode(app) {
     app.store.set('idolUnlocked:' + key, Math.max(app.store.get('idolUnlocked:' + key, 1), Math.min(3, t + 2)));
     const card = app.awardCard();
     await celebrate({
-      subtitle: `${names[t]} terminée · ${S.score} pts${isBest ? ' · record !' : ''}<br><span class="stars">${[0, 1, 2].map((k) => (k < S.lives ? I.star : I.starO)).join('')}</span>`,
-      extra: app.cardReveal(card), button: 'Retour à la setlist',
+      subtitle: `${tr('{track} terminée', { track: names[t] })} · ${S.score} pts${isBest ? ' · ' + tr('record !') : ''}<br><span class="stars">${[0, 1, 2].map((k) => (k < S.lives ? I.star : I.starO)).join('')}</span>`,
+      extra: app.cardReveal(card), button: tr('Retour à la setlist'),
     });
     if (card != null) sfx('card');
     setlist();
@@ -217,8 +217,8 @@ export function idolMode(app) {
   function gameOver() {
     S.phase = 'end'; st.input = 'none'; sfx('gameover'); ui.actions([]);
     const t = S.t;
-    app.sheet(`<h2>${app.skin === 'rock' ? 'Plus de jus !' : 'Plus de cœurs…'}</h2><p class="muted">Score : <b>${S.score}</b> pts. Chaque erreur montre le pliage raté : c'est comme ça qu'on apprend à voir les axes.</p>
-      <div class="sheet-actions"><button class="btn primary" data-r>Rejouer</button><button class="btn ghost" data-s>Setlist</button></div>`, (el) => {
+    app.sheet(`<h2>${app.skin === 'rock' ? tr('Plus de jus !') : tr('Plus de cœurs…')}</h2><p class="muted">${tr("Score : <b>{score}</b> pts. Chaque erreur montre le pliage raté : c'est comme ça qu'on apprend à voir les axes.", { score: S.score })}</p>
+      <div class="sheet-actions"><button class="btn primary" data-r>${tr('Rejouer')}</button><button class="btn ghost" data-s>Setlist</button></div>`, (el) => {
       el.querySelector('[data-r]').addEventListener('click', () => { sfx('tap'); app.closeSheet(); start(t); });
       el.querySelector('[data-s]').addEventListener('click', () => { sfx('tap'); setlist(); });
     });
@@ -237,7 +237,7 @@ export function atelierGallery(app, famSel) {
   const stars = app.store.get('atelierStars', {});
   const list = () => pool(app).filter((f) => cur === 'tout' || f.fam === cur);
   const render = () => {
-    document.querySelector('#famChips').innerHTML = fams.map((k) => `<button class="chip ${k === cur ? 'on' : ''}" data-f="${k}" aria-pressed="${k === cur}">${k === 'tout' ? 'Toutes' : app.FAMILIES[k]}</button>`).join('');
+    document.querySelector('#famChips').innerHTML = fams.map((k) => `<button class="chip ${k === cur ? 'on' : ''}" data-f="${k}" aria-pressed="${k === cur}">${k === 'tout' ? tr('Toutes') : tr(app.FAMILIES[k])}</button>`).join('');
     document.querySelector('#figGrid').innerHTML = list().map((f) => `<button class="fig-tile" data-id="${f.id}" aria-label="${f.name}">
       ${app.thumb(f)}<span class="ft-name">${f.name}</span>
       <span class="ft-stars">${[0, 1, 2].map((k) => (k < (stars[f.id] || 0) ? I.star : I.starO)).join('')}</span></button>`).join('');
@@ -253,10 +253,10 @@ function atelierPlay(app, id, order) {
   backTo(app, () => atelierGallery(app));
   const f = ALL.find((x) => x.id === id);
   const S = { lines: [], sel: null, attempt: 0, revealed: false, wrongC: 0, phase: 'axes', F: null, tests: 0 };
-  ui.title('Atelier pliage'); ui.figName(f.name);
+  ui.title(tr('Atelier pliage')); ui.figName(f.name);
   st.setFigure(f); st.input = 'draw';
-  const hud = () => ui.hud(`<div class="chipline"><span>${S.phase === 'centre' ? 'Étape 2 · le centre' : 'Étape 1 · les axes'}</span><span>${S.lines.filter((l) => l.locked).length} ${plural(S.lines.filter((l) => l.locked).length, 'axe validé', 'axes validés')}</span><span>${S.tests} ${plural(S.tests, 'pliage', 'pliages')}</span></div>`);
-  const axesPrompt = () => ui.prompt('Trace un axe en glissant ton doigt. Touche un axe pour le choisir, puis plie avec le curseur pour vérifier.');
+  const hud = () => ui.hud(`<div class="chipline"><span>${S.phase === 'centre' ? tr('Étape 2 · le centre') : tr('Étape 1 · les axes')}</span><span>${S.lines.filter((l) => l.locked).length} ${plural(S.lines.filter((l) => l.locked).length, tr('axe validé'), tr('axes validés'))}</span><span>${S.tests} ${plural(S.tests, tr('pliage'), tr('pliages'))}</span></div>`);
+  const axesPrompt = () => ui.prompt(tr('Trace un axe en glissant ton doigt. Touche un axe pour le choisir, puis plie avec le curseur pour vérifier.'));
   axesPrompt(); hud();
 
   function select(L) {
@@ -266,7 +266,7 @@ function atelierPlay(app, id, order) {
   }
   st.onLine = (a, b) => {
     if (!app.alive(tok) || S.phase !== 'axes' || S.F) return;
-    if (S.lines.length >= 10) return toast('10 axes maximum : efface-en un.');
+    if (S.lines.length >= 10) return toast(tr('10 axes maximum : efface-en un.'));
     const l = centredLine(f, lineFromPoints(a, b));
     const L = { line: l, k: matchAxis(f, l, 7, 0.1), g: st.addLine(l, 'user'), locked: false };
     S.lines.push(L); sfx('draw'); app.vibrate(15); select(L); hud();
@@ -282,10 +282,10 @@ function atelierPlay(app, id, order) {
     const hasSel = !!S.sel;
     const n = S.lines.length;
     ui.actions([
-      { cls: 'act-row fold-row', html: `<label class="fold-label" for="foldR">${I.fold}<span>${hasSel ? 'Plie le long de l\'axe choisi' : 'Choisis un axe pour plier'}</span></label><input id="foldR" class="fold-range" type="range" min="0" max="100" value="0" ${hasSel ? '' : 'disabled'} aria-label="Plier la figure le long de l'axe choisi">`, bind: bindFold },
-      { label: 'Effacer', kind: 'ghost', icon: I.trash, disabled: !hasSel || S.sel?.locked, onClick: erase },
-      { label: n === 0 ? 'Aucun axe' : `Valider ${n} ${plural(n, 'axe', 'axes')}`, kind: 'primary', icon: I.check, onClick: validate },
-      S.attempt >= 2 && !S.revealed ? { label: 'Montre-moi', kind: 'ghost', icon: I.bulb, onClick: reveal } : null,
+      { cls: 'act-row fold-row', html: `<label class="fold-label" for="foldR">${I.fold}<span>${hasSel ? tr("Plie le long de l'axe choisi") : tr('Choisis un axe pour plier')}</span></label><input id="foldR" class="fold-range" type="range" min="0" max="100" value="0" ${hasSel ? '' : 'disabled'} aria-label="${tr("Plier la figure le long de l'axe choisi")}">`, bind: bindFold },
+      { label: tr('Effacer'), kind: 'ghost', icon: I.trash, disabled: !hasSel || S.sel?.locked, onClick: erase },
+      { label: n === 0 ? tr('Aucun axe') : `${tr('Valider')} ${n} ${plural(n, tr('axe'), tr('axes'))}`, kind: 'primary', icon: I.check, onClick: validate },
+      S.attempt >= 2 && !S.revealed ? { label: tr('Montre-moi'), kind: 'ghost', icon: I.bulb, onClick: reveal } : null,
     ]);
   }
   function bindFold(row) {
@@ -304,7 +304,7 @@ function atelierPlay(app, id, order) {
         F.set(1); st.world.rotation.set(0, 0, 0); S.tests++; hud();
         const good = S.sel.k >= 0;
         sfx(good ? 'ok' : 'wrong');
-        ui.prompt(good ? 'Les deux moitiés se superposent : c\'est un axe de symétrie !' : 'Ça dépasse : ce n\'est pas un axe de symétrie.', good ? 'good' : 'bad');
+        ui.prompt(good ? tr("Les deux moitiés se superposent : c'est un axe de symétrie !") : tr("Ça dépasse : ce n'est pas un axe de symétrie."), good ? 'good' : 'bad');
         await st.verdictFold(F, good ? 'ok' : 'wrong'); await wait(0.6);
       }
       if (!app.alive(mt)) return;
@@ -323,11 +323,11 @@ function atelierPlay(app, id, order) {
     const mt = tok; S.phase = 'checking'; st.input = 'none'; ui.actions([]); select(null);
     const n = f.axes.length; const used = new Set(); let wrong = 0;
     if (S.lines.length === 0) {
-      if (n === 0) { sfx('ok'); ui.prompt('Exact : aucun pliage ne marche, cette figure n\'a aucun axe.', 'good'); await wait(1); return centrePhase(); }
-      S.attempt++; sfx('wrong'); ui.prompt(`Si, il y en a ! Cherche encore.`, 'bad');
+      if (n === 0) { sfx('ok'); ui.prompt(tr('Exact : aucun pliage ne marche, cette figure n\'a aucun axe.'), 'good'); await wait(1); return centrePhase(); }
+      S.attempt++; sfx('wrong'); ui.prompt(tr('Si, il y en a ! Cherche encore.'), 'bad');
       S.phase = 'axes'; st.input = 'draw'; actions(); return;
     }
-    ui.prompt('Je plie la figure le long de chacun de tes axes…');
+    ui.prompt(tr('Je plie la figure le long de chacun de tes axes…'));
     for (const L of [...S.lines]) {
       if (L.locked) { used.add(L.k); continue; }
       const good = L.k >= 0 && !used.has(L.k);
@@ -341,14 +341,14 @@ function atelierPlay(app, id, order) {
     const missing = n - used.size;
     if (missing === 0) {
       if (wrong) S.attempt++;
-      ui.prompt(`${wrong ? `${wrong} ${plural(wrong, 'trait faux effacé', 'traits faux effacés')}. ` : ''}Tous les axes sont là : ${nAxes(n)} !`, 'good');
+      ui.prompt(`${wrong ? `${wrong} ${plural(wrong, tr('trait faux effacé'), tr('traits faux effacés'))}. ` : ''}${tr('Tous les axes sont là : {axes} !', { axes: nAxes(n) })}`, 'good');
       await wait(1.1); if (!app.alive(mt)) return;
       return centrePhase();
     }
     S.attempt++;
     const msg = [];
-    if (wrong) msg.push(`${wrong} ${plural(wrong, 'trait ne marchait pas', 'traits ne marchaient pas')}, je ${plural(wrong, 'l\'ai effacé', 'les ai effacés')}.`);
-    msg.push(`Il manque encore ${nAxes(missing)}.`);
+    if (wrong) msg.push(plural(wrong, tr("{n} trait ne marchait pas, je l'ai effacé.", { n: wrong }), tr('{n} traits ne marchaient pas, je les ai effacés.', { n: wrong })));
+    msg.push(tr('Il manque encore {axes}.', { axes: nAxes(missing) }));
     ui.prompt(msg.join(' '), 'bad'); sfx('wrong');
     S.phase = 'axes'; st.input = 'draw'; actions();
   }
@@ -357,7 +357,7 @@ function atelierPlay(app, id, order) {
     const used = new Set(S.lines.filter((L) => L.locked).map((L) => L.k));
     for (const L of S.lines.filter((x) => !x.locked)) st.removeLine(L.g);
     S.lines = S.lines.filter((L) => L.locked);
-    ui.prompt('Voici les axes qui manquaient.');
+    ui.prompt(tr('Voici les axes qui manquaient.'));
     for (let k = 0; k < f.axes.length; k++) {
       if (used.has(k)) continue;
       const g = st.addLine(axisLine(f, k), 'reveal'); S.lines.push({ k, g, locked: true, line: axisLine(f, k) });
@@ -369,7 +369,7 @@ function atelierPlay(app, id, order) {
   // ── step 2: tracing paper
   function centrePhase() {
     S.phase = 'centre'; st.input = 'custom'; hud();
-    ui.prompt('Papier calque : touche pour planter la punaise sur le centre, puis tourne ton doigt autour pour faire un demi-tour.');
+    ui.prompt(tr('Papier calque : touche pour planter la punaise sur le centre, puis tourne ton doigt autour pour faire un demi-tour.'));
     cActions();
     let drag = null;
     st.onPointer = (ph, pt) => {
@@ -377,7 +377,7 @@ function atelierPlay(app, id, order) {
       if (ph === 'down') {
         if (!S.pin) {
           S.pin = pt; S.pinMark = st.addMark(pt, 'pin'); S.C = st.makeCalque(pt); sfx('tap'); app.vibrate(15);
-          ui.prompt('Punaise plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la punaise).'); cActions(); drag = null; return;
+          ui.prompt(tr('Punaise plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la punaise).')); cActions(); drag = null; return;
         }
         if (dist(pt, S.pin) < 0.16) { drag = { kind: 'pin' }; return; }
         const a = Math.atan2(pt[1] - S.pin[1], pt[0] - S.pin[0]);
@@ -387,7 +387,7 @@ function atelierPlay(app, id, order) {
         const a = Math.atan2(pt[1] - S.pin[1], pt[0] - S.pin[0]);
         let d = a - drag.prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
         drag.prev = a; drag.acc += d; S.C.set(drag.acc);
-        ui.hud(`<div class="chipline"><span>Étape 2 · le centre</span><span class="deg">${Math.round(Math.abs(drag.acc) * 180 / Math.PI)}°</span></div>`);
+        ui.hud(`<div class="chipline"><span>${tr('Étape 2 · le centre')}</span><span class="deg">${Math.round(Math.abs(drag.acc) * 180 / Math.PI)}°</span></div>`);
       } else if ((ph === 'up' || ph === 'cancel') && drag) {
         const k = drag.kind; drag = null;
         if (k === 'rot') checkTurn();
@@ -396,25 +396,25 @@ function atelierPlay(app, id, order) {
   }
   function cActions() {
     ui.actions([
-      { label: 'Pas de centre', kind: 'primary', onClick: noCentre },
-      S.pin ? { label: 'Enlever la punaise', kind: 'ghost', icon: I.pin, onClick: unpin } : null,
+      { label: tr('Pas de centre'), kind: 'primary', onClick: noCentre },
+      S.pin ? { label: tr('Enlever la punaise'), kind: 'ghost', icon: I.pin, onClick: unpin } : null,
     ]);
   }
-  function unpin() { if (S.C) S.C.dispose(); st.removeMark(S.pinMark); S.pin = null; S.C = null; S.pinMark = null; cActions(); ui.prompt('Touche pour planter la punaise sur le centre de symétrie.'); }
+  function unpin() { if (S.C) S.C.dispose(); st.removeMark(S.pinMark); S.pin = null; S.C = null; S.pinMark = null; cActions(); ui.prompt(tr('Touche pour planter la punaise sur le centre de symétrie.')); }
   async function checkTurn() {
     const a = Math.abs(S.C.a) % (2 * Math.PI); const off = Math.abs(a - Math.PI);
-    if (off > 0.3) { if (a > 0.2) ui.prompt(`Demi-tour = 180°. Tu en es à ${Math.round((a * 180) / Math.PI)}°.`); return; }
+    if (off > 0.3) { if (a > 0.2) ui.prompt(tr('Demi-tour = 180°. Tu en es à {deg}°.', { deg: Math.round((a * 180) / Math.PI) })); return; }
     const mt = tok; S.cBusy = true;
     if (f.hasCenter && dist(S.pin, f.c) < 0.13) {
       ui.actions([]); st.input = 'none';
       S.C.dispose(); S.pin = f.c; S.pinMark.position.set(f.c[0], f.c[1], 0.03);
       S.C = st.makeCalque(f.c); S.C.set(Math.PI); S.C.color(st.pal.ok); sfx('ok', 3); app.vibrate(30);
-      ui.prompt('Après un demi-tour, le calque retombe pile sur la figure : c\'est le centre de symétrie !', 'good');
+      ui.prompt(tr('Après un demi-tour, le calque retombe pile sur la figure : c\'est le centre de symétrie !'), 'good');
       const sp = st.toScreen(f.c); burst(sp.x, sp.y, 26); await st.pulse(0.06); await wait(0.8);
       if (!app.alive(mt)) return; return done();
     }
     S.wrongC++; S.C.set(Math.PI); S.C.color(st.pal.wrong); sfx('wrong'); await st.shake();
-    ui.prompt(f.hasCenter ? 'Ça ne se superpose pas : la punaise n\'est pas au centre. Déplace-la (glisse-la) et réessaie.' : 'Ça ne se superpose pas… Et si cette figure n\'avait aucun centre ?', 'bad');
+    ui.prompt(f.hasCenter ? tr("Ça ne se superpose pas : la punaise n'est pas au centre. Déplace-la (glisse-la) et réessaie.") : tr("Ça ne se superpose pas… Et si cette figure n'avait aucun centre ?"), 'bad');
     await wait(0.9); if (!app.alive(mt)) return;
     const C = S.C; await st.tween(0.4, (t) => C.set(Math.PI * (1 - t))); C.color(st.pal.calque); S.cBusy = false;
   }
@@ -424,11 +424,11 @@ function atelierPlay(app, id, order) {
     if (!f.hasCenter) {
       S.cBusy = true; st.input = 'none'; ui.actions([]); sfx('ok', 2);
       if (S.C) S.C.dispose(); if (S.pinMark) st.removeMark(S.pinMark);
-      ui.prompt('Exact : aucun point ne marche. Regarde, même autour de son milieu, le demi-tour ne la superpose pas.', 'good');
+      ui.prompt(tr('Exact : aucun point ne marche. Regarde, même autour de son milieu, le demi-tour ne la superpose pas.'), 'good');
       await st.halfTurnAnim(f.c, { dur: 1.3, hold: 0.5 }); if (!app.alive(mt)) return;
       return done();
     }
-    S.wrongC++; sfx('wrong'); toast('Si, il y en a un ! Cherche encore.', 'bad');
+    S.wrongC++; sfx('wrong'); toast(tr('Si, il y en a un ! Cherche encore.'), 'bad');
   }
   async function done() {
     S.phase = 'done'; st.input = 'none'; ui.actions([]);
@@ -439,8 +439,8 @@ function atelierPlay(app, id, order) {
     let card = null;
     if (stars === 3 && before < 3 && nb3 % 3 === 1) card = app.awardCard();
     await celebrate({
-      subtitle: `<span class="stars">${[0, 1, 2].map((k) => (k < stars ? I.star : I.starO)).join('')}</span><br>${f.name} : ${nAxes(f.axes.length)}, ${f.hasCenter ? 'un centre' : 'pas de centre'}.`,
-      extra: `<p class="cel-note">${f.note}</p>${app.cardReveal(card)}`, button: 'Figure suivante',
+      subtitle: `<span class="stars">${[0, 1, 2].map((k) => (k < stars ? I.star : I.starO)).join('')}</span><br>${f.name} : ${nAxes(f.axes.length)}, ${f.hasCenter ? tr('un centre') : tr('pas de centre')}.`,
+      extra: `<p class="cel-note">${f.note}</p>${app.cardReveal(card)}`, button: tr('Figure suivante'),
     });
     if (card != null) sfx('card');
     const i = order.indexOf(f.id); const next = order[(i + 1) % order.length];
@@ -462,31 +462,31 @@ export function cahierMode(app) {
 
   const hud = () => ui.hud(`<div class="dots">${list.map((_, k) => `<i class="${k < res.length ? (res[k].pts === 2 ? 'g' : res[k].pts > 0 ? 'm' : 'b') : k === i ? 'c' : ''}"></i>`).join('')}</div>
     <div class="note-run">${fmt(res.reduce((s, r) => s + r.pts, 0))}<small>/${res.length * 2 || 0}</small></div>`);
-  const fmt = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+  const fmt = (x) => num(Math.round(x * 10) / 10);
 
   function exercise() {
     tok = app.newToken();
     const f = list[i];
     E = { f, n: null, lines: [], sel: null, centre: null, cMark: null };
-    ui.title(`Exercice ${i + 1}/10`); ui.figName(f.name);
+    ui.title(tr('Exercice {i}/10', { i: i + 1 })); ui.figName(f.name);
     st.setFigure(f); hud(); step1();
   }
   function step1() {
     st.input = 'none'; st.onLine = st.onTap = null;
-    ui.prompt('1. Combien d\'axes de symétrie a cette figure ?');
+    ui.prompt(tr('1. Combien d\'axes de symétrie a cette figure ?'));
     ui.actions([{ cls: 'act-row num-row', html: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<button class="num" data-n="${n}">${n}</button>`).join(''), bind: (d) => d.querySelectorAll('.num').forEach((b) => b.addEventListener('click', () => { sfx('tap'); E.n = +b.dataset.n; E.n ? step2() : step3(); })) }]);
   }
   function step2() {
     st.input = 'draw';
     const n = E.n;
-    ui.prompt(`2. Trace ${n === 1 ? 'l\'axe' : `les ${n} axes`} : glisse ton doigt comme une règle.`);
+    ui.prompt(n === 1 ? tr("2. Trace l'axe : glisse ton doigt comme une règle.") : tr('2. Trace les {n} axes : glisse ton doigt comme une règle.', { n }));
     const acts = () => ui.actions([
-      { label: 'Changer', kind: 'ghost', icon: I.prev, onClick: () => { E.lines.forEach((L) => st.removeLine(L.g)); E.lines = []; E.sel = null; step1(); } },
-      { label: 'Effacer', kind: 'ghost', icon: I.trash, disabled: !E.sel, onClick: () => { st.removeLine(E.sel.g); E.lines = E.lines.filter((L) => L !== E.sel); E.sel = null; acts(); } },
-      { label: `Suivant (${E.lines.length}/${n})`, kind: 'primary', icon: I.next, disabled: E.lines.length !== n, onClick: step3 },
+      { label: tr('Changer'), kind: 'ghost', icon: I.prev, onClick: () => { E.lines.forEach((L) => st.removeLine(L.g)); E.lines = []; E.sel = null; step1(); } },
+      { label: tr('Effacer'), kind: 'ghost', icon: I.trash, disabled: !E.sel, onClick: () => { st.removeLine(E.sel.g); E.lines = E.lines.filter((L) => L !== E.sel); E.sel = null; acts(); } },
+      { label: tr('Suivant ({k}/{n})', { k: E.lines.length, n }), kind: 'primary', icon: I.next, disabled: E.lines.length !== n, onClick: step3 },
     ]);
     st.onLine = (a, b) => {
-      if (E.lines.length >= n) { toast(`Tu as déjà tracé ${nAxes(n)}. Touche un trait puis « Effacer » pour corriger.`); return; }
+      if (E.lines.length >= n) { toast(tr('Tu as déjà tracé {axes}. Touche un trait puis « Effacer » pour corriger.', { axes: nAxes(n) })); return; }
       const l = centredLine(E.f, lineFromPoints(a, b));
       const L = { line: l, k: matchAxis(E.f, l, 7, 0.1), g: st.addLine(l, 'user') }; E.lines.push(L); sfx('draw'); sel(L); acts();
     };
@@ -497,18 +497,18 @@ export function cahierMode(app) {
   function step3() {
     st.input = 'none'; st.onLine = null;
     if (E.sel) { st.styleLine(E.sel.g, 'user'); E.sel = null; }
-    ui.prompt('3. Cette figure a-t-elle un centre de symétrie ?');
+    ui.prompt(tr('3. Cette figure a-t-elle un centre de symétrie ?'));
     ui.actions([
-      { label: 'Oui', kind: 'primary', onClick: () => { E.centre = null; step3b(); } },
-      { label: 'Non', kind: 'primary', onClick: () => { E.centre = 'non'; correct(); } },
+      { label: tr('Oui'), kind: 'primary', onClick: () => { E.centre = null; step3b(); } },
+      { label: tr('Non'), kind: 'primary', onClick: () => { E.centre = 'non'; correct(); } },
     ]);
   }
   function step3b() {
     st.input = 'draw'; st.onLine = null;
-    ui.prompt('Touche le centre de symétrie (tu peux le déplacer en touchant ailleurs).');
+    ui.prompt(tr('Touche le centre de symétrie (tu peux le déplacer en touchant ailleurs).'));
     const acts = () => ui.actions([
-      { label: 'Retour', kind: 'ghost', icon: I.prev, onClick: () => { if (E.cMark) st.removeMark(E.cMark); E.cMark = null; step3(); } },
-      { label: 'Corriger', kind: 'primary', icon: I.check, disabled: !E.centre, onClick: correct },
+      { label: tr('Retour'), kind: 'ghost', icon: I.prev, onClick: () => { if (E.cMark) st.removeMark(E.cMark); E.cMark = null; step3(); } },
+      { label: tr('Corriger'), kind: 'primary', icon: I.check, disabled: !E.centre, onClick: correct },
     ]);
     st.onTap = (pt) => { if (E.cMark) st.removeMark(E.cMark); E.centre = pt; E.cMark = st.addMark(pt, 'dot', st.pal.user); sfx('tap'); acts(); };
     acts();
@@ -524,7 +524,7 @@ export function cahierMode(app) {
     if (f.hasCenter) ce = E.centre === 'non' ? 0 : dist(E.centre, f.c) < 0.15 ? 1 : 0.5;
     else ce = E.centre === 'non' ? 1 : 0;
     const pts = ax + ce;
-    ui.prompt('Correction…');
+    ui.prompt(tr('Correction…'));
     for (const L of E.lines) st.styleLine(L.g, L.ok ? 'ok' : 'wrong');
     for (let k = 0; k < n; k++) if (!used.has(k)) st.addLine(axisLine(f, k), 'reveal');
     for (let k = 0; k < n; k++) { await st.foldAnim(axisLine(f, k), { verdict: 'ok', dur: 0.7, hold: 0.15 }); if (!app.alive(mt)) return; }
@@ -535,25 +535,25 @@ export function cahierMode(app) {
     res.push({ f, pts, ax, ce }); hud();
     sfx(pts === 2 ? 'perfect' : pts > 0 ? 'ok' : 'wrong');
     if (pts === 2) { const sp = st.toScreen(f.c); burst(sp.x, sp.y, 26); }
-    const verdictAx = ax === 1 ? 'axes : 1/1' : ax === 0.5 ? 'axes : 0,5/1 (bon nombre, tracé imprécis)' : `axes : 0/1 (il y en a ${n})`;
-    const verdictCe = `centre : ${fmt(ce)}/1`;
+    const verdictAx = ax === 1 ? tr('axes : 1/1') : ax === 0.5 ? tr('axes : 0,5/1 (bon nombre, tracé imprécis)') : tr('axes : 0/1 (il y en a {n})', { n });
+    const verdictCe = tr('centre : {pts}/1', { pts: fmt(ce) });
     ui.prompt(`${fmt(pts)}/2 · ${verdictAx} · ${verdictCe}. ${f.note}`, pts === 2 ? 'good' : pts > 0 ? '' : 'bad');
-    ui.actions([{ label: i < 9 ? 'Exercice suivant' : 'Voir ma note', kind: 'primary big', icon: I.next, onClick: () => { i++; if (i < 10) exercise(); else bilan(); } }]);
+    ui.actions([{ label: i < 9 ? tr('Exercice suivant') : tr('Voir ma note'), kind: 'primary big', icon: I.next, onClick: () => { i++; if (i < 10) exercise(); else bilan(); } }]);
   }
   async function bilan() {
     st.input = 'none';
     const note = res.reduce((s, r) => s + r.pts, 0);
     const best = app.store.get('cahierBest', null); if (best == null || note > best) app.store.set('cahierBest', note);
-    const app_ = note >= 18 ? 'Excellent ! La symétrie n\'a plus de secret pour toi.' : note >= 14 ? 'Très bien ! Quelques détails à peaufiner.' : note >= 10 ? 'Bien. Encore un peu d\'entraînement à l\'Atelier pliage ?' : 'On reprend tranquillement à l\'Atelier pliage : plier, c\'est comprendre.';
+    const app_ = note >= 18 ? tr("Excellent ! La symétrie n'a plus de secret pour toi.") : note >= 14 ? tr('Très bien ! Quelques détails à peaufiner.') : note >= 10 ? tr("Bien. Encore un peu d'entraînement à l'Atelier pliage ?") : tr("On reprend tranquillement à l'Atelier pliage : plier, c'est comprendre.");
     const rows = res.map((r, k) => `<li><span>${k + 1}. ${r.f.name}</span><b class="${r.pts === 2 ? 'g' : r.pts > 0 ? 'm' : 'b'}">${fmt(r.pts)}/2</b></li>`).join('');
     let card = null;
     if (note >= 14) {
       card = app.awardCard();
-      await celebrate({ title: `${fmt(note)}/20`, subtitle: app_, extra: app.cardReveal(card), button: 'Voir le détail' });
+      await celebrate({ title: `${fmt(note)}/20`, subtitle: app_, extra: app.cardReveal(card), button: tr('Voir le détail') });
       if (card != null) sfx('card');
     }
     app.sheet(`<h2 class="big-note">${fmt(note)}<small>/20</small></h2><p class="muted">${app_}</p><ol class="bilan">${rows}</ol>
-      <div class="sheet-actions"><button class="btn primary" data-n>Nouvelle fiche</button><button class="btn ghost" data-h>Accueil</button></div>`, (el) => {
+      <div class="sheet-actions"><button class="btn primary" data-n>${tr('Nouvelle fiche')}</button><button class="btn ghost" data-h>${tr('Accueil')}</button></div>`, (el) => {
       el.querySelector('[data-n]').addEventListener('click', () => { sfx('tap'); app.closeSheet(); cahierMode(app); });
       el.querySelector('[data-h]').addEventListener('click', () => { sfx('tap'); app.goHome(); });
     });

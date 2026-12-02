@@ -1,6 +1,9 @@
 // Service worker of the installed app: page and icons from the cache (instant start, offline),
-// Google Fonts cached on first use. tools/build.mjs replaces __VERSION__ with the page hash.
-const CORE = 'core-__VERSION__';
+// Google Fonts cached on first use. tools/build.mjs replaces __LOCALE__ and __VERSION__ (the page hash).
+// Each locale has its page, worker and cache under its own folder: a worker only touches the caches of its locale
+// and only serves its own page, the pages of the other locales come from the network or their own worker.
+const CORE = 'core-__LOCALE__-__VERSION__';
+const PAGE = new URL('./', self.location).pathname;
 const FONTS = 'fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -10,7 +13,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('core-') && k !== CORE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('core-__LOCALE__-') && k !== CORE) || /^core-[0-9a-f]{12}$/.test(k)).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -19,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (r.mode === 'navigate') {
-    e.respondWith(caches.match('./index.html', { cacheName: CORE }).then((m) => m || fetch(r)));
+    if (u.pathname === PAGE || u.pathname === PAGE + 'index.html') e.respondWith(caches.match('./index.html', { cacheName: CORE }).then((m) => m || fetch(r)));
   } else if (u.origin === self.location.origin) {
     e.respondWith(caches.match(r, { ignoreSearch: true }).then((m) => m || fetch(r)));
   } else if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {

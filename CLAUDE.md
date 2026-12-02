@@ -1,6 +1,6 @@
 # Symétrie Stars — guide du projet
 
-Appli web mobile (une seule page HTML autonome) pour qu'une élève de 5e apprenne à trouver les **axes de symétrie** et le **centre de symétrie** de figures planes, au doigt, sur téléphone. Toute l'interface est en français.
+Appli web mobile (une seule page HTML autonome) pour qu'une élève de 5e apprenne à trouver les **axes de symétrie** et le **centre de symétrie** de figures planes, au doigt, sur téléphone. L'interface est écrite en français, traduite en anglais et en espagnol (voir Langues).
 
 Versions en ligne :
 
@@ -45,7 +45,7 @@ npm run figures             # recalcule src/figdata.json depuis src/figures.js  
 npm run sheet               # planche de contrôle tools/out/sheet.html : toutes les figures, axes en pointillés rouges, centre en bleu
 npm run build               # produit dist/index.html (fichier unique) + fichiers PWA
 npm run icons               # redessine les icônes PWA src/pwa/icons/*.png (rarement)
-npm test                    # build + 6 parcours Playwright en émulation mobile, captures dans tests/out/
+npm test                    # build + 7 parcours Playwright en émulation mobile, captures dans tests/out/
 bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ; recette : machine.recette.robusta.build
 ```
 
@@ -64,7 +64,8 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - `icons.js` : icônes SVG inline.
 - `splash.js` / `splash.css` : écran de chargement (voir plus bas). Script simple sans import, minifié à part.
 - `pwa/` : `manifest.webmanifest`, `sw.js` (gabarit, `__VERSION__` remplacé au build), `icons/` (générées par `tools/icons.mjs`).
-- `index.html` / `style.css` : gabarit et styles ; `tools/build.mjs` y injecte CSS, splash et JS.
+- `index.html` / `style.css` : gabarit et styles ; `tools/build.mjs` y injecte CSS, splash et JS, une page par langue.
+- `i18n.js` : `tr`, `plural`, `num`, `LOCALE` ; `i18n/en.json`, `i18n/es.json` : les dictionnaires (voir Langues).
 
 ## Mécanismes à connaître avant de toucher au code
 
@@ -77,6 +78,16 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - **Éclairage** : Three ≥ r155 utilise des intensités physiques (divisées par π côté Lambert) : ambiante ≈ 1,65, directionnelle ≈ 1,95. Des valeurs « classiques » (0,5) assombrissent tout.
 - **Stabilité de la mise en page** : la scène (`.stage-wrap`, flex 1) se redimensionne si le texte ou les boutons changent de hauteur, et la figure bouge sous le doigt. D'où les `min-height` par mode (`#game[data-mode=...] .actions`, `.prompt` sur 3 lignes) et `white-space: nowrap` sur les libellés. Garder des libellés courts.
 - **Mobile** : `touch-action: none` sur le canvas, cibles ≥ 44 px, `100dvh`, safe areas. Le son ne démarre qu'après un premier toucher (`unlock`). `navigator.vibrate` est ignoré sur iPhone. `localStorage` / IndexedDB toujours dans des `try/catch`.
+
+## Langues
+
+- Le français est la langue source : `tr('phrase française')` dans `src/*.js`, `[[phrase française]]` dans `src/index.html`. `src/i18n/<code>.json` associe chaque phrase française à sa traduction. Les noms et notes des figures sont traduits par `geom.js`, les familles à l'affichage.
+- Variables : `tr('Il manque encore {axes}.', { axes })`. Pluriels : `plural(n, tr('axe'), tr('axes'))`, le français met 0 et 1 au singulier, l'anglais et l'espagnol seulement 1. Nombres décimaux : `num(x)`.
+- Ajouter un texte : l'écrire en français dans `tr(...)` ou `[[...]]`, puis l'ajouter à chaque dictionnaire. Le build échoue en listant les phrases manquantes et signale les phrases inutilisées. Une clé `tr(...)` est toujours une chaîne littérale, sinon le build ne la voit pas.
+- Build : une page autonome par langue, `config.locales` du `package.json`, la première à la racine : `dist/index.html` (fr, aussi le livrable de l'artefact), `dist/en/`, `dist/es/`, chacune avec son manifeste, son service worker et ses icônes. Chaque page déclare `lang`, title, description, og, canonical et les `hreflang` des trois.
+- Liens FR · EN · ES : sur le splash et dans Réglages, seulement quand la page est hébergée (pas dans l'artefact claude.ai, qui n'a qu'une page). Pas de redirection automatique selon la langue du navigateur.
+- Service worker : un par langue, cache `core-<code>-<version>`, il ne sert que la page de sa langue ; les pages des autres langues passent par le réseau ou par leur propre worker.
+- Libellés : l'espagnol est le plus long. Après un changement de texte, regarder les captures `tests/out/i18n-*`, kawaii et rock.
 
 ## Chargement (splash) et PWA
 
@@ -93,6 +104,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 ## Tests
 
 - `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
+- `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue, liens de langue depuis la page française contrôlée par son worker.
 - `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.
@@ -100,7 +112,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 ## Déploiement
 
 - Le livrable est `dist/index.html`, seul et autonome. `dist/` est commité.
-- www.robusta.build : `dist/` est servi à `https://www.robusta.build/math/symetries/`, l'adresse `config.pwaUrl` du `package.json`, aussi écrite dans le `<link rel="canonical">` de la page. Chemin d'une requête :
+- www.robusta.build : `dist/` est servi à `https://www.robusta.build/math/symetries/`, l'adresse `config.pwaUrl` du `package.json`, aussi écrite dans le `<link rel="canonical">` de la page ; l'anglais et l'espagnol sous `en/` et `es/`. Chemin d'une requête :
   - Netlify, site robusta.build (repo `pyramids`, `apps/robusta-build/netlify.toml`), relaie `/math/*` vers `https://machine.robusta.build/math/*` ;
   - le Caddy partagé de `robusta-machine` (repo `robusta/infra`, section Shared proxy du README) reçoit `machine.robusta.build`, site file `deploy/math.caddy`, slug `math`, et transmet `/math` au conteneur `math` sur `127.0.0.1:7319` ;
   - le conteneur `math` (image Caddy, `deploy/Caddyfile`) sert `/data/robusta/math/current/site` : `/math/` redirige vers `/math/symetries/`, `dist/` est sous `site/math/symetries/`, avec `Cache-Control: no-cache` sauf les icônes.

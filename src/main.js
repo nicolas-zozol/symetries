@@ -6,6 +6,7 @@ import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast } from './fx.js';
 import { I } from './icons.js';
 import { idolMode, atelierGallery, cahierMode } from './modes.js';
 import { openBonus, closeBonus } from './bonus.js';
+import { tr, plural, num } from './i18n.js';
 
 // ───────────────────────── storage (per phone, optional)
 const store = {
@@ -89,7 +90,7 @@ app.awardCard = () => {
   store.set('cards:' + app.skin, [...own, i]);
   return i;
 };
-app.cardReveal = (i) => i == null ? '' : `<div class="cel-unlock"><p>Nouvelle photocard !</p>${cardHTML(app.skin, i, true)}</div>`;
+app.cardReveal = (i) => i == null ? '' : `<div class="cel-unlock"><p>${tr('Nouvelle photocard !')}</p>${cardHTML(app.skin, i, true)}</div>`;
 
 // ───────────────────────── figure thumbnail (SVG)
 app.thumb = (f) => {
@@ -132,13 +133,13 @@ function renderHome() {
   $('#hero').innerHTML = heroIdx.map((i, k) => `<div class="hero-m h${k}">${mascot(band.members[i])}</div>`).join('');
   $('#cardCount').textContent = `${app.cardsOwned().length}/8`;
   const best = store.get('idolBest:' + sk, [0, 0, 0]);
-  $('#idolMeta').textContent = best.some((x) => x) ? `Meilleur score : ${Math.max(...best)}` : '3 scènes · vies · combos';
+  $('#idolMeta').textContent = best.some((x) => x) ? tr('Meilleur score : {n}', { n: Math.max(...best) }) : tr('3 scènes · vies · combos');
   const stars = store.get('atelierStars', {});
   const nb = Object.values(stars).filter((v) => v === 3).length;
-  $('#atelierMeta').textContent = nb ? `${nb} figure${nb > 1 ? 's' : ''} à 3 étoiles` : `${ALL.length} figures à plier`;
+  $('#atelierMeta').textContent = nb ? plural(nb, tr('{n} figure à 3 étoiles', { n: nb }), tr('{n} figures à 3 étoiles', { n: nb })) : tr('{n} figures à plier', { n: ALL.length });
   const bn = store.get('cahierBest', null);
-  $('#cahierMeta').textContent = bn != null ? `Meilleure note : ${String(bn).replace('.', ',')}/20` : '10 exercices · note sur 20';
-  $('#musicState').textContent = A.hasCustom(sk) ? 'Ta musique est enregistrée pour ce thème.' : 'Par défaut : un jingle composé ici, libre de droits.';
+  $('#cahierMeta').textContent = bn != null ? tr('Meilleure note : {n}/20', { n: num(bn) }) : tr('10 exercices · note sur 20');
+  $('#musicState').textContent = A.hasCustom(sk) ? tr('Ta musique est enregistrée pour ce thème.') : tr('Par défaut : un jingle composé ici, libre de droits.');
   $('#musicClear').hidden = !A.hasCustom(sk);
 }
 
@@ -150,7 +151,7 @@ function renderCards() {
 
 function setSoundIcons() {
   const m = A.isMuted();
-  document.querySelectorAll('.sound-btn').forEach((b) => { b.innerHTML = m ? I.mute : I.sound; b.setAttribute('aria-label', m ? 'Activer le son' : 'Couper le son'); b.setAttribute('aria-pressed', String(!m)); });
+  document.querySelectorAll('.sound-btn').forEach((b) => { b.innerHTML = m ? I.mute : I.sound; b.setAttribute('aria-label', m ? tr('Activer le son') : tr('Couper le son')); b.setAttribute('aria-pressed', String(!m)); });
 }
 
 // ───────────────────────── boot
@@ -167,11 +168,11 @@ function boot() {
   document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', () => { A.sfx('tap'); app.goHome(); }));
   $('#musicFile').addEventListener('change', async (e) => {
     const f = e.target.files?.[0]; if (!f) return;
-    try { const d = await A.setCustomMusic(app.skin, f); toast(`Musique enregistrée (${Math.round(d)} s, les 9 premières jouées)`); A.victory(); }
-    catch (err) { toast('Ce fichier audio ne peut pas être lu', 'bad'); }
+    try { const d = await A.setCustomMusic(app.skin, f); toast(tr('Musique enregistrée ({s} s, les 9 premières jouées)', { s: Math.round(d) })); A.victory(); }
+    catch (err) { toast(tr('Ce fichier audio ne peut pas être lu'), 'bad'); }
     e.target.value = ''; renderHome();
   });
-  $('#musicClear').addEventListener('click', async () => { await A.clearCustomMusic(app.skin); renderHome(); toast('Jingle par défaut rétabli'); });
+  $('#musicClear').addEventListener('click', async () => { await A.clearCustomMusic(app.skin); renderHome(); toast(tr('Jingle par défaut rétabli')); });
   $('#musicTest').addEventListener('click', () => { A.unlock(); A.victory(); });
   applySkin(app.skin);
   show('home');

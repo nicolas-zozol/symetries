@@ -1,9 +1,10 @@
 // Small geometry helpers shared by modes
 import { FIGURES } from './figures.js';
 import DATA from './figdata.json';
+import { tr } from './i18n.js';
 
 const byId = Object.fromEntries(DATA.map((d) => [d.id, d]));
-export const ALL = FIGURES.map((f) => ({ ...f, ...byId[f.id] }));
+export const ALL = FIGURES.map((f) => ({ ...f, ...byId[f.id], name: tr(f.name), note: tr(f.note) }));
 export const fig = (id) => ALL.find((f) => f.id === id);
 
 export const D2R = Math.PI / 180;

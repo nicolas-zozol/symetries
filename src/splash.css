@@ -3,10 +3,17 @@ html.sp-on, html.sp-on body { overflow: hidden; }
 #splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 22px); background: var(--bg); transition: opacity .45s ease, visibility 0s linear .45s; overflow: hidden; }
 #splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
 #splash > * { width: 100%; max-width: 440px; }
-.sp-top { display: flex; justify-content: flex-end; }
+.sp-top { display: flex; justify-content: flex-end; align-items: center; }
+.sp-langs { margin-right: auto; }
+.sp-langs, .langs { display: flex; gap: 4px; }
+.sp-langs a, .langs a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--ink-soft); text-decoration: none; touch-action: manipulation; }
+.sp-langs a[aria-current], .langs a[aria-current] { color: var(--ink); background: var(--chip); }
+body[data-skin=rock] .sp-langs a, body[data-skin=rock] .langs a { border-radius: 3px; letter-spacing: .04em; }
+.sp-langs a:focus-visible, .langs a:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 2px; }
 .sp-sound .off, .sp-sound[aria-pressed=false] .on { display: none; }
 .sp-sound[aria-pressed=false] .off { display: block; }
 .sp-logo { text-align: center; margin-top: -30px; }
+.sp-top:has(.sp-langs:not([hidden])) + .sp-logo { margin-top: 0; }
 
 /* figure qui se plie sur son axe, en boucle (animation compositeur : tourne même si le JS est occupé) */
 .sp-fold { position: relative; flex: 1 1 auto; min-height: 110px; max-height: 280px; perspective: 700px; }
