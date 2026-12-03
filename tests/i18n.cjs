@@ -1,6 +1,7 @@
 // i18n: served under /math/symetries/ as online, each locale page (dist/<code>/) speaks its language: lang and head,
 // splash, home, the three modes, no French sentence left on screen; it is its own PWA (scope, manifest). The French
 // page sends an English or Spanish browser to its page, keeps the others, and a crawler; the French worker in place.
+// The sitemap lists the three pages with the same alternates as their hreflang.
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const path = require('path');
@@ -9,7 +10,7 @@ const { fastSplash, splashGone } = require('./lib.cjs');
 const DIST = path.resolve(__dirname, '../dist');
 const BASE = '/math/symetries/';
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.xml': 'application/xml' };
 const EXPECT = {
   en: { title: 'Symmetry Stars', ask: 'Pick your style', home: 'Workbook', cahier: 'Exercise 1/10', q1: '1. How many axes of symmetry does this shape have?', atelier: 'Draw an axis by swiping.', all: 'All', setlist: 'Swipe to slice the shape' },
   es: { title: 'Simetría Stars', ask: 'Elige tu estilo', home: 'Cuaderno de ejercicios', cahier: 'Ejercicio 1/10', q1: '1. ¿Cuántos ejes de simetría tiene esta figura?', atelier: 'Traza un eje deslizando el dedo.', all: 'Todas', setlist: 'Desliza el dedo para cortar la figura' },
@@ -37,6 +38,17 @@ async function noFrench(p, code, where) {
     r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
   }).listen(0);
   const ROOT = `http://localhost:${srv.address().port}${BASE}`;
+  // sitemap: one entry per locale page, each with the same alternates as the hreflang of the pages
+  const PWA = require('../package.json').config.pwaUrl;
+  const xml = await (await fetch(ROOT + 'sitemap.xml')).text();
+  const locs = [...xml.matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => m[1]);
+  check(JSON.stringify(locs) === JSON.stringify([PWA, PWA + 'en/', PWA + 'es/']), `sitemap entries ${locs}`);
+  const alts = (txt) => [...txt.matchAll(/hreflang="([\w-]+)" href="([^"]+)"/g)].map((m) => m[1] + ' ' + m[2]).sort().join('|');
+  const entry = xml.split('<url>')[1];
+  for (const dir of ['', 'en/', 'es/']) {
+    const head = fs.readFileSync(path.join(DIST, dir, 'index.html'), 'utf8').split('</head>')[0];
+    check(alts(head) === alts(entry), `${dir || 'fr'}: hreflang of the page = alternates of the sitemap`);
+  }
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const errs = [];
   const watch = (p) => { p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message)); };

@@ -81,3 +81,12 @@ for (const code of LOCALES) {
   cpSync('src/pwa/icons', dir + 'icons', { recursive: true });
   console.log(code.padEnd(3), (html.length / 1024).toFixed(0), 'KB', 'version', version, '→', dir);
 }
+
+// sitemap of the pages, each with its alternates in every locale (declared by the robots.txt of www.robusta.build)
+const alternates = [...LOCALES.map((c) => [c, urlOf(c)]), ['x-default', urlOf(LOCALES[0])]]
+  .map(([h, u]) => `    <xhtml:link rel="alternate" hreflang="${h}" href="${u}"/>`).join('\n');
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LOCALES.map((c) => `  <url>\n    <loc>${urlOf(c)}</loc>\n${alternates}\n  </url>`).join('\n')}
+</urlset>
+`);
