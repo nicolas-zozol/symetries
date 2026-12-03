@@ -65,6 +65,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - `splash.js` / `splash.css` : écran de chargement (voir plus bas). Script simple sans import, minifié à part.
 - `pwa/` : `manifest.webmanifest`, `sw.js` (gabarit, `__VERSION__` remplacé au build), `icons/` (générées par `tools/icons.mjs`).
 - `index.html` / `style.css` : gabarit et styles ; `tools/build.mjs` y injecte CSS, splash et JS, une page par langue.
+- `lang-redirect.js` : redirection de la page française selon la langue du navigateur (voir Langues).
 - `i18n.js` : `tr`, `plural`, `num`, `LOCALE` ; `i18n/en.json`, `i18n/es.json` : les dictionnaires (voir Langues).
 
 ## Mécanismes à connaître avant de toucher au code
@@ -85,7 +86,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - Variables : `tr('Il manque encore {axes}.', { axes })`. Pluriels : `plural(n, tr('axe'), tr('axes'))`, le français met 0 et 1 au singulier, l'anglais et l'espagnol seulement 1. Nombres décimaux : `num(x)`.
 - Ajouter un texte : l'écrire en français dans `tr(...)` ou `[[...]]`, puis l'ajouter à chaque dictionnaire. Le build échoue en listant les phrases manquantes et signale les phrases inutilisées. Une clé `tr(...)` est toujours une chaîne littérale, sinon le build ne la voit pas.
 - Build : une page autonome par langue, `config.locales` du `package.json`, la première à la racine : `dist/index.html` (fr, aussi le livrable de l'artefact), `dist/en/`, `dist/es/`, chacune avec son manifeste, son service worker et ses icônes. Chaque page déclare `lang`, title, description, og, canonical et les `hreflang` des trois.
-- Liens FR · EN · ES : sur le splash et dans Réglages, seulement quand la page est hébergée (pas dans l'artefact claude.ai, qui n'a qu'une page). Pas de redirection automatique selon la langue du navigateur.
+- Langue du navigateur : la page française (`src/lang-redirect.js`, en tête du `<head>`) envoie vers `en/` ou `es/` selon la première langue de `navigator.languages` qui a une page ; aucune, elle reste en français. Seulement sur un site hébergé, jamais dans l'artefact claude.ai ni pour un robot d'indexation. Les pages `en/` et `es/` ne redirigent pas. Pas de lien de changement de langue.
 - Service worker : un par langue, cache `core-<code>-<version>`, il ne sert que la page de sa langue ; les pages des autres langues passent par le réseau ou par leur propre worker.
 - Libellés : l'espagnol est le plus long. Après un changement de texte, regarder les captures `tests/out/i18n-*`, kawaii et rock.
 
@@ -104,7 +105,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 ## Tests
 
 - `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
-- `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue, liens de langue depuis la page française contrôlée par son worker.
+- `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue ; redirection de la page française selon les langues du navigateur, pas pour un robot, y compris quand son worker la contrôle.
 - `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.

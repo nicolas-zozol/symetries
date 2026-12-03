@@ -22,7 +22,7 @@ const check = (ok, m) => { if (!ok) fail(m); };
   }).listen(0);
   const URL = `http://localhost:${srv.address().port}${BASE}`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-  const ctx = await b.newContext({ ...devices['Pixel 7'] });
+  const ctx = await b.newContext({ ...devices['Pixel 7'], locale: 'fr-FR' }); // a French browser stays on the French page
   const p = await ctx.newPage();
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });

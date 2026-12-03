@@ -58,17 +58,17 @@ for (const code of LOCALES) {
   const dict = dictionary(code);
   const t = (s) => dict[s] ?? s;
   const dir = 'dist/' + dirOf(code);
-  const up = dirOf(code) ? '../' : '';
-  const langs = LOCALES.map((c) => [c, up + dirOf(c) || './', c === code]);
 
   const app = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target, write: false, legalComments: 'none', define: { __LOCALE__: JSON.stringify(code) }, plugins: [dictPlugin(dict)] });
   const js = noClose(app.outputFiles[0].text);
-  const splashJs = noClose((await transform(readFileSync('src/splash.js', 'utf8'), { minify: true, target, define: { __PWA_URL__: JSON.stringify(urlOf(code)), __DICT__: JSON.stringify(pick(dict, splashKeys)), __LANGS__: JSON.stringify(langs) } })).code);
+  const splashJs = noClose((await transform(readFileSync('src/splash.js', 'utf8'), { minify: true, target, define: { __PWA_URL__: JSON.stringify(urlOf(code)), __DICT__: JSON.stringify(pick(dict, splashKeys)) } })).code);
+  // the default-locale page sends the browsers of another locale to their page
+  const redirect = code !== LOCALES[0] ? '' : '<script>' + noClose((await transform(readFileSync('src/lang-redirect.js', 'utf8'), { minify: true, format: 'iife', target, define: { __HERE__: JSON.stringify(code), __PAGES__: JSON.stringify(Object.fromEntries(LOCALES.slice(1).map((c) => [c, dirOf(c)]))) } })).code).trim() + '</script>';
 
   const hreflang = [...LOCALES.map((c) => `<link rel="alternate" hreflang="${c}" href="${urlOf(c)}">`), `<link rel="alternate" hreflang="x-default" href="${urlOf(LOCALES[0])}">`].join('\n');
   let html = template
     .replace(/\[\[(.+?)\]\]/g, (m, k) => esc(t(k)))
-    .replaceAll('%LANG%', code).replaceAll('%OG_LOCALE%', OG[code] || code).replace('%HREFLANG%', () => hreflang)
+    .replaceAll('%LANG%', code).replaceAll('%OG_LOCALE%', OG[code] || code).replace('%HREFLANG%', () => hreflang).replace('%LANG_REDIRECT%', () => redirect)
     .replaceAll('%PWA_URL%', urlOf(code));
   html = html.replace('/*CSS*/', () => css).replace('/*SPLASH_JS*/', () => splashJs).replace('/*JS*/', () => js);
   mkdirSync(dir, { recursive: true });

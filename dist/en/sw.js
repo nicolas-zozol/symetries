@@ -1,5 +1,5 @@
 // Service worker of the installed app: page and icons from the cache (instant start, offline),
-// Google Fonts cached on first use. tools/build.mjs replaces en and e32baa6a2aa6 (the page hash).
+// Google Fonts cached on first use. tools/build.mjs replaces en and 646e4f0bf80e (the page hash).
 // Each locale has its page, worker and cache under its own folder: a worker only touches the caches of its locale
 // and only serves its own page, the pages of the other locales come from the network or their own worker.
 const CORE = 'core-en-__VERSION__';

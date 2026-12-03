@@ -1,6 +1,6 @@
 // i18n: served under /math/symetries/ as online, each locale page (dist/<code>/) speaks its language: lang and head,
-// splash, home, the three modes, no French sentence left on screen; it is its own PWA (scope, manifest); the language
-// links lead from one page to another, the French worker leaving the other pages to the network.
+// splash, home, the three modes, no French sentence left on screen; it is its own PWA (scope, manifest). The French
+// page sends an English or Spanish browser to its page, keeps the others, and a crawler; the French worker in place.
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const path = require('path');
@@ -43,7 +43,7 @@ async function noFrench(p, code, where) {
 
   for (const code of ['en', 'es']) {
     const E = EXPECT[code], URL = ROOT + code + '/';
-    const ctx = await b.newContext({ ...devices['iPhone 13'] });
+    const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'fr-FR' }); // no redirect from a locale page
 
     // splash at its normal pace, for its picture
     const s = await ctx.newPage(); watch(s);
@@ -52,8 +52,7 @@ async function noFrench(p, code, where) {
     check(await s.evaluate(() => document.documentElement.lang) === code, `${code}: html lang`);
     check((await s.title()).startsWith(E.title), `${code}: title ${await s.title()}`);
     check(await s.textContent('.sp-ask') === E.ask, `${code}: splash question`);
-    const langs = await s.$$eval('#spLangs a', (as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]));
-    check(langs.length === 3 && langs.find((l) => l[2] === 'page')?.[0] === code.toUpperCase(), `${code}: language links ${JSON.stringify(langs)}`);
+    check(await s.locator('#splash a[hreflang]').count() === 0, `${code}: no language links`);
     const alt = await s.$$eval('link[rel=alternate]', (ls) => ls.map((l) => l.hreflang));
     check(['fr', 'en', 'es', 'x-default'].every((h) => alt.includes(h)), `${code}: hreflang ${alt}`);
     await s.waitForTimeout(700); await shot(s, `i18n-${code}-splash`);
@@ -107,24 +106,38 @@ async function noFrench(p, code, where) {
     await ctx.close();
   }
 
-  // the language links, from the French page whose worker is in place
-  const ctx = await b.newContext({ ...devices['iPhone SE'] });
+  // the language of the browser, from the French page: [navigator.languages, page reached]
+  const CASES = [[['en-US', 'en'], 'en/'], [['es-ES', 'es'], 'es/'], [['fr-FR', 'en'], ''], [['de-DE'], ''], [['de-DE', 'en-GB'], 'en/'], [['pt-BR', 'es-MX', 'fr'], 'es/']];
+  for (const [langs, page] of CASES) {
+    const c = await b.newContext({ ...devices['iPhone SE'], locale: langs[0] });
+    await c.addInitScript((ls) => Object.defineProperty(Navigator.prototype, 'languages', { get: () => ls }), langs);
+    const p = await c.newPage(); watch(p);
+    await fastSplash(p);
+    await p.goto(ROOT + '?from=test#x'); await splashGone(p);
+    check(p.url() === ROOT + page + '?from=test#x', `${langs}: ${p.url()}, expected ${ROOT + page}`);
+    check(await p.evaluate(() => document.documentElement.lang) === (page ? page.slice(0, 2) : 'fr'), `${langs}: page language`);
+    if (langs[0] === 'es-ES') await shot(p, 'i18n-es-home-se');
+    await c.close();
+  }
+  // a crawler indexes the French page whatever its language
+  const bot = await b.newContext({ ...devices['iPhone SE'], locale: 'en-US', userAgent: devices['iPhone SE'].userAgent + ' (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' });
+  const g = await bot.newPage(); watch(g);
+  await fastSplash(g);
+  await g.goto(ROOT); await splashGone(g);
+  check(g.url() === ROOT, `crawler stays on the French page: ${g.url()}`);
+  await bot.close();
+  // the French worker in place: an English browser still reaches the English page
+  const ctx = await b.newContext({ ...devices['iPhone SE'], locale: 'fr-FR' });
   const p = await ctx.newPage(); watch(p);
   await fastSplash(p);
   await p.goto(ROOT); await splashGone(p);
   await p.evaluate(() => navigator.serviceWorker.ready);
   await p.reload(); await splashGone(p);
   check(await p.evaluate(() => !!navigator.serviceWorker.controller), 'fr: controlled by its worker');
-  await p.click('details.settings summary');
-  await p.click('#homeLangs a[hreflang=es]');
-  await p.waitForURL(ROOT + 'es/'); await splashGone(p);
-  check(await p.evaluate(() => document.documentElement.lang) === 'es', 'fr → es: the Spanish page, not the cached French one');
-  await shot(p, 'i18n-es-home-se');
-  await p.click('details.settings summary');
-  await p.click('#homeLangs a[hreflang=fr]');
-  await p.waitForURL(ROOT); await splashGone(p);
-  check(await p.evaluate(() => document.documentElement.lang) === 'fr', 'es → fr');
-  console.log('language links ok');
+  await p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'languages', { get: () => ['en-US'] }));
+  await p.reload(); await p.waitForURL(ROOT + 'en/'); await splashGone(p);
+  check(await p.evaluate(() => document.documentElement.lang) === 'en', 'fr worker → en: the English page, not the cached French one');
+  console.log('browser language ok');
 
   await b.close(); srv.close();
   console.log(errs.join('\n') || 'no errors');

@@ -1,7 +1,7 @@
 // Splash: shown from the first bytes, before the app bundle runs. Theme choice, loading music,
 // install button (PWA), loading bar; then it starts the bundle kept in <script type="text/plain" id="app-js">.
-// Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__, __DICT__ (its strings in the
-// locale of the page, empty in French) and __LANGS__ (the pages of each locale, relative to this one).
+// Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__ and __DICT__ (its strings in the
+// locale of the page, empty in French).
 (() => {
   const W = window, D = document, B = D.body;
   const el = D.getElementById('splash'); if (!el) return;
@@ -16,7 +16,6 @@
   const PWA_URL = __PWA_URL__;
   const DICT = __DICT__;
   const tr = (s) => DICT[s] ?? s;
-  const LANGS = __LANGS__; // [[code, href, current]]
   let skin = get('skin', 'kawaii') === 'rock' ? 'rock' : 'kawaii';
   let lastTap = -Infinity, ready = false, finished = false, sheetOpen = false, fontsDone = false;
 
@@ -148,12 +147,6 @@
   }
   const loads = get('loads', 0) + 1; set('loads', loads);
 
-  // ── language: links to the page of each locale, on a real site only (the claude.ai artifact is one page)
-  const langLinks = () => LANGS.map(([code, href, cur]) => `<a href="${href}" hreflang="${code}" lang="${code}"${cur ? ' aria-current="page"' : ''}>${code.toUpperCase()}</a>`).join('');
-  function fillLangs(box, shown) { if (box && shown && hosted && LANGS.length > 1) { box.innerHTML = langLinks(); shown.hidden = false; } }
-  fillLangs($('#spLangs'), $('#spLangs'));
-  const homeLangs = () => fillLangs(D.getElementById('homeLangs'), D.getElementById('homeLangRow'));
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', homeLangs); else homeLangs();
   const inst = $('#spInstall');
   let bip = null;
   const onBip = (e) => { e.preventDefault(); bip = e; };
