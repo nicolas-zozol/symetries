@@ -154,6 +154,36 @@ function setSoundIcons() {
   document.querySelectorAll('.sound-btn').forEach((b) => { b.innerHTML = m ? I.mute : I.sound; b.setAttribute('aria-label', m ? tr('Activer le son') : tr('Couper le son')); b.setAttribute('aria-pressed', String(!m)); });
 }
 
+// ───────────────────────── share: the phone's own share sheet (WhatsApp, messages…), else copy the link or WhatsApp
+const SHARE_URL = __SHARE_URL__; // the page of this locale on the real site, also from the claude.ai artifact
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* no clipboard API here */ }
+  try {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch (e) { return false; }
+}
+function shareSheet(d) {
+  const s = app.sheet(`<h2>${tr('Partager le jeu')}</h2><p class="share-url"></p>
+    <a class="btn primary" data-wa target="_blank" rel="noopener">${I.chat}<span>WhatsApp</span></a>
+    <button class="btn ghost" type="button" data-copy>${I.link}<span>${tr('Copier le lien')}</span></button>
+    <button class="btn ghost" type="button" data-close>${tr('Fermer')}</button>`, (el) => {
+    el.querySelector('.share-url').textContent = d.url;
+    el.querySelector('[data-wa]').href = 'https://wa.me/?text=' + encodeURIComponent(d.text + ' ' + d.url);
+    const cp = el.querySelector('[data-copy]');
+    cp.addEventListener('click', async () => { A.sfx('tap'); cp.querySelector('span').textContent = (await copyText(d.url)) ? tr('Lien copié !') : tr('Copie impossible'); });
+    el.querySelector('[data-close]').addEventListener('click', () => { A.sfx('tap'); s.close(); });
+  });
+}
+async function share() {
+  A.unlock(); A.sfx('tap');
+  const d = { title: tr('Symétrie Stars'), text: tr('Trace les axes au doigt, plie la figure, trouve le centre de symétrie. Un jeu de maths pour téléphone.'), url: SHARE_URL };
+  if (navigator.share && (!navigator.canShare || navigator.canShare(d))) {
+    try { await navigator.share(d); return; } catch (e) { if (e?.name === 'AbortError') return; /* refused here (claude.ai frame): the sheet */ }
+  }
+  shareSheet(d);
+}
+
 // ───────────────────────── boot
 function boot() {
   mountFx();
@@ -174,6 +204,7 @@ function boot() {
   });
   $('#musicClear').addEventListener('click', async () => { await A.clearCustomMusic(app.skin); renderHome(); toast(tr('Jingle par défaut rétabli')); });
   $('#musicTest').addEventListener('click', () => { A.unlock(); A.victory(); });
+  $('#shareBtn').addEventListener('click', share);
   applySkin(app.skin);
   show('home');
 }

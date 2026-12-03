@@ -59,7 +59,7 @@ for (const code of LOCALES) {
   const t = (s) => dict[s] ?? s;
   const dir = 'dist/' + dirOf(code);
 
-  const app = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target, write: false, legalComments: 'none', define: { __LOCALE__: JSON.stringify(code) }, plugins: [dictPlugin(dict)] });
+  const app = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target, write: false, legalComments: 'none', define: { __LOCALE__: JSON.stringify(code), __SHARE_URL__: JSON.stringify(urlOf(code)) }, plugins: [dictPlugin(dict)] });
   const js = noClose(app.outputFiles[0].text);
   const splashJs = noClose((await transform(readFileSync('src/splash.js', 'utf8'), { minify: true, target, define: { __PWA_URL__: JSON.stringify(urlOf(code)), __DICT__: JSON.stringify(pick(dict, splashKeys)) } })).code);
   // the default-locale page sends the browsers of another locale to their page

@@ -20,7 +20,7 @@ Versions en ligne :
 2. **Atelier pliage** (`atelierGallery` / `atelierPlay`) — exploration. Galerie de figures par famille, étoiles (0–3). Tracer librement des axes, en sélectionner un et le **plier soi-même** avec un curseur (`input[type=range]` piloté au doigt), puis « Valider » replie la figure sur chaque axe tracé (bons = gardés en vert, faux = effacés). Étape 2 : papier calque (punaise posée au toucher, rotation au doigt autour de la punaise, validation si ≈ 180° ± 17°).
 3. **Cahier d'exos** (`cahierMode`) — fiche de 10 figures (3 niv. 1, 4 niv. 2, 3 niv. 3), fond quadrillé. Q1 nombre d'axes (0–8), Q2 tracé, Q3 centre oui/non + placement. Correction animée, 2 points par exercice (1 axes, 1 centre, demi-points prévus), note sur 20, bilan.
 
-Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : triangle → prisme et axe → plan, cube et ses 9 plans, pyramide 4 plans, cylindre infinité + plan médian, cœur gonflé / éclair 3D), **Photocards** (8 personnages originaux par thème), **réglages** (musique de victoire personnalisée par thème, stockée en IndexedDB).
+Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : triangle → prisme et axe → plan, cube et ses 9 plans, pyramide 4 plans, cylindre infinité + plan médian, cœur gonflé / éclair 3D), **Photocards** (8 personnages originaux par thème), **Partager** (au-dessus des réglages : feuille de partage du téléphone, `navigator.share`, avec l'adresse en ligne de la page de sa langue ; absente ou refusée, comme dans l'artefact claude.ai, une fiche WhatsApp (`wa.me`) / Copier le lien), **réglages** (musique de victoire personnalisée par thème, stockée en IndexedDB).
 
 ## Deux thèmes dans la même appli
 
@@ -45,7 +45,7 @@ npm run figures             # recalcule src/figdata.json depuis src/figures.js  
 npm run sheet               # planche de contrôle tools/out/sheet.html : toutes les figures, axes en pointillés rouges, centre en bleu
 npm run build               # produit dist/index.html (fichier unique) + fichiers PWA
 npm run icons               # redessine les icônes PWA src/pwa/icons/*.png (rarement)
-npm test                    # build + 7 parcours Playwright en émulation mobile, captures dans tests/out/
+npm test                    # build + 8 parcours Playwright en émulation mobile, captures dans tests/out/
 bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ; recette : machine.recette.robusta.build
 ```
 
@@ -106,6 +106,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 
 - `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
 - `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue ; redirection de la page française selon les langues du navigateur, pas pour un robot, y compris quand son worker la contrôle.
+- `share.cjs` : bouton Partager : feuille du téléphone (partage, annulation), fiche de secours (WhatsApp, copie, fermeture), adresse de chaque langue, libellés sans débordement sur iPhone SE.
 - `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.
