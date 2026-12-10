@@ -15,7 +15,7 @@ En tant qu'élève de 5e en thème rock, je veux planter une lance au centre de 
 
 Source : H-001 §E, planche `Lance.dc.html`, dessin `assets/lance-centre.svg`. Aujourd'hui, le papier calque de l'Atelier (étape 2) et le choix du centre d'Idol Stage utilisent une punaise dans les deux thèmes.
 
-En rock, la punaise devient une lance. Seul le rendu et les textes changent : le geste, la tolérance du demi-tour (≈ 180° ± 17°) et la logique des modes restent ceux d'aujourd'hui. En kawaii, la punaise reste. Story indépendante des familles de figures.
+En rock, la punaise devient une lance. Seul le rendu et les textes changent : le geste, la tolérance du demi-tour (≈ 180° ± 17°) et la logique des modes restent ceux d'aujourd'hui. En kawaii, la punaise reste, sans le badge de rotation (rock seulement). Story indépendante des familles de figures.
 
 ## Textes rock
 
@@ -39,14 +39,6 @@ Les textes de punaise ont une variante rock avec « lance ». Chacun est traduit
 ## Boundaries
 
 Aucune API entre apps ou modules n'est touchée : tout se passe dans l'app unique `symetries` (`src/`).
-
-## Open Questions & Gaps
-
-- OQ-LANCECENTRE-1 : Le badge « Tourne : N° » apparaît-il aussi en kawaii avec la punaise ?
-- Proposition: non, rock seulement, comme le décrit H-001 §E (« en thème rock » pour la lance et son badge) ; le kawaii reste identique à aujourd'hui.
-- Rationale: aucune planche kawaii ne montre le badge, et « la punaise reste » dit que rien ne change.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 
