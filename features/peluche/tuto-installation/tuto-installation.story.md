@@ -4,6 +4,7 @@ feature: tuto-installation
 infix: TUTOINSTALL
 status: ACTIVE
 dependsOn: accueil-start
+reintegration: '2026-12-10'
 ---
 
 # Story : Panneau d'installation de l'appli par plateforme
@@ -51,6 +52,8 @@ Les textes sont écrits en français puis traduits dans `src/i18n/en.json` et `s
 - Sur Samsung Internet : menu ☰ en bas, puis « Ajouter la page à » → « Écran d'accueil ». : On Samsung Internet: ☰ menu at the bottom, then "Add page to" → "Home screen". ; En Samsung Internet: menú ☰ abajo, luego «Añadir página a» → «Pantalla de inicio».
 - Dans Chrome ou Edge : clique sur l'icône d'installation à droite de la barre d'adresse. : In Chrome or Edge: click the install icon at the right of the address bar. ; En Chrome o Edge: haz clic en el icono de instalación a la derecha de la barra de direcciones.
 - Dans Safari sur Mac : menu Fichier, puis « Ajouter au Dock ». : In Safari on Mac: File menu, then "Add to Dock". ; En Safari en Mac: menú Archivo y luego «Añadir al Dock».
+- Firefox n'installe pas les applis : ouvre cette page dans Chrome, Edge ou Safari. : Firefox cannot install apps: open this page in Chrome, Edge or Safari. ; Firefox no instala apps: abre esta página en Chrome, Edge o Safari.
+- Ouvre cette page dans Safari ou Chrome pour l'installer. : Open this page in Safari or Chrome to install it. ; Abre esta página en Safari o Chrome para instalarla.
 - Ouvre www.robusta.build/math/symetries pour l'installer : Open www.robusta.build/math/symetries to install it ; Abre www.robusta.build/math/symetries para instalarla
 - Copier le lien : Copy link ; Copiar enlace
 - Lien copié : Link copied ; Enlace copiado
@@ -59,16 +62,16 @@ Les textes sont écrits en français puis traduits dans `src/i18n/en.json` et `s
 ## Acceptance Criteria
 
 - AC-TUTOINSTALL-1 : Given l'accueil affiche « Installer l'appli », When l'élève le touche, Then le panneau monte du bas par-dessus l'accueil assombri, avec le titre, la phrase d'explication, les trois onglets et « Plus tard ».
-- AC-TUTOINSTALL-2 : Given le panneau s'ouvre, When l'appareil est un iPhone (Safari), un téléphone Android ou un ordinateur, Then l'onglet correspondant est ouvert par défaut et l'élève peut passer à un autre onglet.
+- AC-TUTOINSTALL-2 : Given le panneau s'ouvre, When l'appareil est un iPhone ou un iPad (Safari), un téléphone Android ou un ordinateur, Then l'onglet correspondant est ouvert par défaut (iPhone pour un iPad, les étapes sont les mêmes) et l'élève peut passer à un autre onglet.
 - AC-TUTOINSTALL-3 : Given l'onglet iPhone, When il est affiché, Then il montre les trois étapes illustrées (Partager, Sur l'écran d'accueil, Ajouter), la flèche vers le bas et la note pour Chrome sur iPhone.
-- AC-TUTOINSTALL-4 : Given l'onglet Android sur Chrome qui propose l'installation directe, When l'élève touche « Installer maintenant », Then la fenêtre d'installation du système s'ouvre et, l'installation réussie, le panneau se ferme ; les étapes à la main restent sous « Le bouton ne marche pas ? ».
-- AC-TUTOINSTALL-5 : Given l'onglet Ordinateur, When il est affiché, Then il donne l'icône d'installation à droite de la barre d'adresse pour Chrome et Edge, et Fichier puis « Ajouter au Dock » pour Safari sur Mac.
-- AC-TUTOINSTALL-6 : Given la version artefact claude.ai, When l'élève touche « Installer l'appli », Then le panneau n'affiche que la ligne « Ouvre www.robusta.build/math/symetries pour l'installer » et « Copier le lien », qui copie l'adresse de la page de la langue courante et le confirme.
-- AC-TUTOINSTALL-7 : Given les cas limites, When ils sont rejoués, Then l'installation directe indisponible (Safari, Firefox, hors https) cache « Installer maintenant » et ne laisse que les étapes ; « Plus tard », le fond assombri ou une installation réussie ferment le panneau sans rien changer à l'accueil ; l'appli déjà installée garde le bouton « Installer l'appli » caché ; une copie refusée par le navigateur laisse l'adresse visible et sélectionnable ; en anglais et en espagnol, aucune phrase française n'apparaît et les libellés ne débordent pas sur iPhone SE.
+- AC-TUTOINSTALL-4 : Given l'onglet Android sur Chrome qui propose l'installation directe, When l'élève touche « Installer maintenant », Then la fenêtre d'installation du système s'ouvre ; installation réussie, le panneau se ferme ; fenêtre refusée, le panneau reste ouvert et les étapes à la main restent lisibles sous « Le bouton ne marche pas ? ».
+- AC-TUTOINSTALL-5 : Given l'onglet Ordinateur, When il est affiché, Then il donne l'icône d'installation à droite de la barre d'adresse pour Chrome et Edge, et Fichier puis « Ajouter au Dock » pour Safari sur Mac ; sur Firefox, il dit qu'il faut ouvrir la page dans Chrome, Edge ou Safari au lieu d'une étape qui n'existe pas.
+- AC-TUTOINSTALL-6 : Given la version artefact claude.ai, When l'élève touche « Installer l'appli », Then le panneau n'affiche que la ligne « Ouvre www.robusta.build/math/symetries pour l'installer » et « Copier le lien », qui copie l'adresse de la page de la langue courante et le confirme ; une copie refusée par le navigateur laisse l'adresse visible et sélectionnable.
+- AC-TUTOINSTALL-7 : Given les cas limites, When ils sont rejoués, Then l'installation directe indisponible (Safari, Firefox, hors https) cache « Installer maintenant » et ne laisse que les étapes ; dans le navigateur intégré de WhatsApp ou d'Instagram, le panneau dit d'ouvrir la page dans Safari ou Chrome, sans étapes trompeuses ; « Plus tard », le fond assombri ou une installation réussie ferment le panneau sans rien changer à l'accueil ; l'appli déjà installée garde « Installer l'appli » caché, donc le panneau ne se rouvre pas ; un changement de langue ou une rotation du téléphone garde l'onglet ouvert sans débordement ; en anglais et en espagnol, aucune phrase française n'apparaît et les libellés ne débordent pas sur iPhone SE.
 
 ## Boundaries
 
-Aucune API entre apps ou modules n'est créée ni modifiée : le panneau reste dans l'app unique `symetries`, derrière le bouton « Installer l'appli » de l'accueil.
+Aucune API entre apps ou modules n'est créée ni modifiée : le panneau reste dans l'app unique `symetries`, derrière le bouton « Installer l'appli » de l'accueil. Son code vit dans le script du splash (`src/splash.js`, préfixe `sp-`), qui capte déjà `beforeinstallprompt`, le bouton et la détection de l'artefact.
 
 ## Documentation updates
 

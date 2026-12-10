@@ -27,15 +27,15 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 
 ## To do
 
-- [figures-details](figures-details/figures-details.story.md) — Les éléments dessinés (yeux, larmes, graines, étoiles) comptent pour axes, centre, pliage et planche de contrôle — ready
-- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — ready
-- [famille-monstres](famille-monstres/famille-monstres.story.md) — Famille rock Monstres : 6 figures cernées de noir, sang violet ou rouge sans effet — ready
-- [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 — ready
-- [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — ready
-- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — ready
-- [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — ready
-- [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — ready
-- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — ready
+- [figures-details](figures-details/figures-details.story.md) — Les éléments dessinés (yeux, larmes, graines, étoiles) comptent pour axes, centre, pliage et planche de contrôle — brainstorm
+- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — brainstorm
+- [famille-monstres](famille-monstres/famille-monstres.story.md) — Famille rock Monstres : 6 figures cernées de noir, sang violet ou rouge sans effet — brainstorm
+- [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 — brainstorm
+- [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — brainstorm
+- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — brainstorm
+- [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — brainstorm
+- [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — brainstorm
+- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — brainstorm
 
 ## Décisions structurantes
 
@@ -49,6 +49,7 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 - 2026-12-10 — H-002 est déposé : `famille-peluches` n'attend plus que `figures-details`. Pourquoi : le handoff fournit la référence visuelle et la liste des figures. Réf : Gap-PELUCHES-2
 - 2026-12-10 — Tout H-001 (A à H) est dans cette itération, sans découpage : sabre, lance et tuto restent dans l'epic. Pourquoi : décision de Nicolas. Réf : OQ-PELUCHES-3
 - 2026-12-10 — Les propositions « En attente » de H-001 sont adoptées dans `tuto-installation` : onglet Ordinateur (Chrome/Edge, Safari Mac) et panneau à une ligne avec Copier le lien dans l'artefact claude.ai. Pourquoi : elles couvrent l'ordinateur et l'artefact où rien ne s'installe. Réf : OQ-PELUCHES-4
+- 2026-12-10 — La couleur du sang d'un monstre est un champ `blood` : `violet`, `rouge` ou `aucun` explicite (citrouille) ; une valeur absente se lit violet. Porté par `famille-monstres` et `coupe-sabre`. Pourquoi : arbitrage boss atw (Gap-COUPESABRE-3), sans effet sur les axes. Réf : OQ-MONSTRES-3
 
 ## Hors scope
 

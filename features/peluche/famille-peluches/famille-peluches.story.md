@@ -4,6 +4,7 @@ feature: famille-peluches
 infix: VELOURS
 status: ACTIVE
 dependsOn: figures-details
+reintegration: '2026-12-10'
 ---
 
 # Story : Famille kawaii Peluches en velours brodé
@@ -20,6 +21,8 @@ Références visuelles : `canvas/KitVelours.dc.html`, `canvas/assets/velours-*.s
 
 La story attend `figures-details` : yeux, nez, bouche, joues et taches comptent pour les axes, le centre et le pliage. Le déblocage des peluches par scène et par étoiles relève de `progression-familles` ; l'accueil kawaii à 3 têtes en velours n'est pas dessiné (H-002, En attente), l'accueil actuel reste.
 
+La famille a sa propre clé `peluche`, distincte de `kawaii` : une pastille dans la galerie de l'Atelier en thème kawaii, masquée en thème rock, absente du Cahier d'exos. Le Cahier ne pioche que dans les familles qu'il liste déjà, exactement ses figures actuelles : aucune nouvelle famille n'y entre. Réf : OQ-VELOURS-1.
+
 ## Liste des figures
 
 - Symétriques, 1 axe vertical, pas de centre : bubble tea (niveau 1, 6 perles par paires, paille centrée), nounours (1), chat blanc (1, collier et grelot centrés), panda (2), mochi en dôme (2), dumpling avec chignon (2).
@@ -31,12 +34,12 @@ La story attend `figures-details` : yeux, nez, bouche, joues et taches comptent 
 ## Acceptance Criteria
 
 - AC-VELOURS-1 : Étant donné le thème kawaii, Quand l'élève ouvre la famille Peluches, Alors elle voit les 8 figures de la liste, aux niveaux 1, 1, 1, 2, 2, 2, 3, 3, avec leurs noms et leurs notes de correction.
-- AC-VELOURS-2 : Étant donné une peluche symétrique, Quand l'élève cherche ses axes et son centre, Alors elle en trouve exactement un, vertical, et pas de centre ; yeux, nez, bouche, joues et taches comptent dans ce calcul.
-- AC-VELOURS-3 : Étant donné une peluche, Quand elle est affichée, Alors le corps est en velours brodé au contour net, sans poil qui dépasse, avec deux reflets satinés en miroir en haut, et retourner la figure en miroir sur son axe vertical ne change pas le rendu (pièges exceptés).
-- AC-VELOURS-4 : Étant donné le kit de 17 pièces, Quand on change le type d'yeux, de nez ou de bouche d'une peluche, Alors la peluche prend la pièce sans autre modification, nez et bouche restent centrés sur l'axe, et chaque paire d'yeux en miroir sur un corps symétrique garde 1 axe.
-- AC-VELOURS-5 : Étant donné un piège, Quand l'élève plie la figure sur l'axe vertical, Alors le pliage montre ce qui ne se recouvre pas (œil étoile sur œil perle, oreille orange sur oreille grise) et le verdict est « faux ».
-- AC-VELOURS-6 : Étant donné la langue anglaise ou espagnole, Quand l'élève ouvre les peluches, Alors noms, notes de correction et nom de famille sont traduits, et le build ne signale aucune phrase manquante.
-- AC-VELOURS-7 : Étant donné les cas limites, Quand ils sont rejoués, Alors aucune peluche n'apparaît en thème rock ; aucun reflet n'existe d'un seul côté, ni dans les yeux ni sur le corps ; les étincelles et les reflets décoratifs ne changent ni axe ni centre ; les deux pièges donnent 0 axe ; le Cahier d'exos ne contient aucune peluche.
+- AC-VELOURS-2 : Étant donné une peluche symétrique, Quand l'élève cherche ses axes et son centre, Alors elle en trouve exactement un, vertical, et pas de centre ; yeux, nez, bouche, joues et taches comptent dans ce calcul, les coutures pointillées, étincelles et reflets décoratifs non.
+- AC-VELOURS-3 : Étant donné une peluche, Quand elle est affichée, Alors le corps est en velours brodé au contour net, sans poil qui dépasse, avec deux reflets satinés en miroir en haut, et retourner la figure en miroir sur son axe vertical ne change pas le rendu, à une petite tolérance près qui absorbe le crénelage et le grain (pièges exceptés). Réf : OQ-VELOURS-2.
+- AC-VELOURS-4 : Étant donné le kit de 17 pièces, Quand chaque pièce est posée tour à tour sur une figure d'essai hors du jeu, Alors la figure prend la pièce sans autre modification et garde 1 axe, nez et bouche restent centrés sur l'axe, et chaque paire d'yeux en miroir sur un corps symétrique garde 1 axe ; les pièces qu'aucune des 8 figures n'emploie sont couvertes de la même façon.
+- AC-VELOURS-5 : Étant donné un piège, Quand l'élève plie la figure sur l'axe vertical, Alors le pliage montre ce qui ne se recouvre pas (œil étoile sur œil perle, oreille orange sur oreille grise) et le verdict est « faux » ; en Idol Stage, « Aucun axe ! » est la bonne réponse et ne coûte aucune vie.
+- AC-VELOURS-6 : Étant donné la langue anglaise ou espagnole, Quand l'élève ouvre les peluches, Alors noms, notes de correction et nom de famille sont traduits, les notes nomment ce qui donne ou casse l'axe (oreilles de deux couleurs, deux yeux différents), tiennent sur un téléphone, et le build ne signale aucune phrase manquante.
+- AC-VELOURS-7 : Étant donné les cas limites, Quand ils sont rejoués, Alors aucune peluche n'apparaît en thème rock, y compris quand l'élève quitte l'Atelier sur la pastille Peluches en kawaii puis passe en rock (la galerie montre toutes les figures, sans peluche) ; le Cahier d'exos ne contient aucune peluche ; aucune peluche n'est atteignable avant la scène 3, pièges compris ; aucun reflet n'existe d'un seul côté, ni dans les yeux ni sur le corps ; les deux pièges donnent 0 axe ; sur une peluche symétrique, un tracé diagonal ou horizontal échoue visiblement (yeux, nez et bouche ne coïncident pas, même si la silhouette coïncide, comme le dôme du mochi plié à l'horizontale).
 
 ## Boundaries
 
