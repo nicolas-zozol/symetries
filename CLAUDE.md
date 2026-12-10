@@ -2,6 +2,8 @@
 
 Appli web mobile (une seule page HTML autonome) pour qu'une élève de 5e apprenne à trouver les **axes de symétrie** et le **centre de symétrie** de figures planes, au doigt, sur téléphone. L'interface est écrite en français, traduite en anglais et en espagnol (voir Langues).
 
+Handoff symetries : handoff/symetries/ (handoffs du canvas de design, voir JOURNAL.md)
+
 Versions en ligne :
 
 - https://www.robusta.build/math/symetries/ : la PWA, installable, référencée (`www.robusta.build/math` y mène). Le repo est le site `/math` de robusta.build : d'autres activités (matrices, physique) viendront à côté.

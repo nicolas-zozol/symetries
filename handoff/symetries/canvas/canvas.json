@@ -1,0 +1,162 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T19:46:10Z"
+ },
+ "title": "Symétrie Stars",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Kawaii · Les peluches"
+  },
+  "Fruits.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Kawaii · Les fruits"
+  },
+  "Monstres.dc.html": {
+   "x": 0,
+   "y": 1120,
+   "w": 1280,
+   "h": 1060,
+   "title": "Rock · Les monstres"
+  },
+  "Sabre.dc.html": {
+   "x": 1360,
+   "y": 1120,
+   "w": 1280,
+   "h": 1060,
+   "title": "Rock · La coupe au sabre"
+  },
+  "IdolKawaii.dc.html": {
+   "x": 0,
+   "y": 2300,
+   "w": 390,
+   "h": 844,
+   "title": "Idol Stage kawaii · nouvelle peluche"
+  },
+  "IdolRock.dc.html": {
+   "x": 470,
+   "y": 2300,
+   "w": 390,
+   "h": 844,
+   "title": "Idol Stage rock · le sabre"
+  },
+  "Lance.dc.html": {
+   "x": 940,
+   "y": 2300,
+   "w": 390,
+   "h": 844,
+   "title": "Rock · le centre à la lance"
+  },
+  "Progression.dc.html": {
+   "x": 1360,
+   "y": 2300,
+   "w": 1280,
+   "h": 844,
+   "title": "Quand les nouvelles figures arrivent"
+  },
+  "SplashKawaii.dc.html": {
+   "x": 0,
+   "y": 3264,
+   "w": 390,
+   "h": 844,
+   "title": "Accueil kawaii · bouton Start"
+  },
+  "SplashRock.dc.html": {
+   "x": 470,
+   "y": 3264,
+   "w": 390,
+   "h": 844,
+   "title": "Accueil rock · jauge de chargement"
+  },
+  "InstallIOS.dc.html": {
+   "x": 940,
+   "y": 3264,
+   "w": 390,
+   "h": 844,
+   "title": "Tuto d'installation · iPhone"
+  },
+  "InstallAndroid.dc.html": {
+   "x": 1410,
+   "y": 3264,
+   "w": 390,
+   "h": 844,
+   "title": "Tuto d'installation · Android"
+  },
+  "StylesPeluches.dc.html": {
+   "x": 0,
+   "y": 4228,
+   "w": 1280,
+   "h": 1780,
+   "title": "Kawaii · 5 styles de peluches à choisir"
+  },
+  "KitVelours.dc.html": {
+   "x": 1360,
+   "y": 4228,
+   "w": 1280,
+   "h": 1900,
+   "title": "Kawaii · Le kit velours brodé"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Fruits.dc.html",
+  "Monstres.dc.html",
+  "Sabre.dc.html",
+  "IdolKawaii.dc.html",
+  "IdolRock.dc.html",
+  "Lance.dc.html",
+  "Progression.dc.html",
+  "SplashKawaii.dc.html",
+  "SplashRock.dc.html",
+  "InstallIOS.dc.html",
+  "InstallAndroid.dc.html",
+  "StylesPeluches.dc.html",
+  "KitVelours.dc.html"
+ ],
+ "notes": {
+  "app1": {
+   "kind": "link",
+   "x": -760,
+   "y": 0,
+   "href": "https://claude.ai/artifact/1RZYHdQQpjUAjUnCbdbz5o",
+   "title": "Symétrie Stars : l'appli mobile",
+   "linkKind": "design"
+  },
+  "modes": {
+   "x": -760,
+   "y": 200,
+   "w": 640,
+   "fill": "pink",
+   "size": "m",
+   "text": "3 façons de jouer, du plus fun au plus scolaire :\n1. Idol Stage : trancher les axes au doigt, chrono, vies, combos, photocards à collectionner.\n2. Atelier pliage : tracer, plier soi-même en 3D avec un curseur, trouver le centre au papier calque.\n3. Cahier d'exos : fiche de 10 figures notée sur 20, correction animée.\nPlus : Bonus 3D (des axes aux plans de symétrie), thèmes Kawaii et Rock, musique de victoire au choix."
+  },
+  "titre": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "text": "Nouvelles figures : peluches, fruits, monstres",
+   "maxW": 2640
+  },
+  "splash": {
+   "x": 1900,
+   "y": 3264,
+   "w": 560,
+   "fill": "orange",
+   "size": "m",
+   "text": "Accueil : il ne part plus tout seul.\n• Pendant le chargement, le bouton principal est une jauge.\n• Chargé : il devient « C'est parti ! ». Rien ne se passe tant qu'on ne l'a pas touché.\n• « Installer l'appli » ouvre le tuto, sur l'onglet de l'appareil détecté. Caché si l'appli est déjà installée.\n• Android : « Installer maintenant » lance la vraie fenêtre d'installation quand le navigateur le permet. Sinon, seules les étapes manuelles."
+  }
+ },
+ "designSystems": []
+}
