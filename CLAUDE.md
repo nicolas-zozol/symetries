@@ -69,7 +69,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - `velvet.js` : texture de velours brodé (`velvetTexture`) et étincelles décoratives (`sparkles`) de la famille `peluche`.
 - `skins.js` : palettes 3D et noms de scènes par thème, look (contour, lueur) par famille (`FAMILY_LOOKS`).
 - `icons.js` : icônes SVG inline.
-- `splash.js` / `splash.css` : écran de chargement (voir plus bas). Script simple sans import, minifié à part.
+- `splash.js` / `splash.css` : accueil, choix de famille, jauge et « C'est parti ! » (voir plus bas). Script simple sans import, minifié à part.
 - `pwa/` : `manifest.webmanifest`, `sw.js` (gabarit, `__VERSION__` remplacé au build), `icons/` (générées par `tools/icons.mjs`).
 - `index.html` / `style.css` : gabarit et styles ; `tools/build.mjs` y injecte CSS, splash et JS, une page par langue.
 - `lang-redirect.js` : redirection de la page française selon la langue du navigateur (voir Langues).
@@ -100,25 +100,25 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 ## Chargement (splash) et PWA
 
 - Ordre du fichier : CSS, petit script qui pose le thème mémorisé, markup du splash, `splash.js`, markup de l'appli, puis le bundle dans un `<script type="text/plain" id="app-js">`. Le splash s'affiche dès les premiers octets ; il lance le bundle (copie dans un `<script>` injecté) après sa première image, puis `app.prewarm()` crée le `Stage` et compile ses shaders.
-- Le splash reste au moins 3 s (`window.__splashMinMs`, mis à 0 par les tests), plus 1,5 s après chaque toucher, tant que la fiche d'aide est ouverte, et jusqu'à 1,5 s de plus pour les polices. Il disparaît seul ensuite (`window.__splashDone`, événement `splashdone`).
+- L'accueil ne se ferme que par « C'est parti ! » (`#spGo`, premier geste audio) : il pose `window.__splashDone` et émet l'événement `splashdone`. La jauge avance par étapes réelles (page peinte 10 %, bundle lancé 70 %, préchauffage `app.prewarm()` 100 %) ; après 15 s le bouton s'active même si le préchauffage n'aboutit pas. Le choix de famille (tuiles Kawaii / Rock, pré-sélectionné depuis `symstars:skin`, Kawaii au premier lancement) change le thème de l'accueil avant la fin du chargement.
 - Animation de pliage et barre : animations CSS / Web Animations sur `transform`, gérées par le compositeur, donc fluides pendant l'exécution du bundle.
 - Musique : boucle synthétisée par thème, lancée au premier toucher (politique d'autoplay), programmée 1 s en avance pour ne pas couper pendant que le bundle bloque le fil principal. L'`AudioContext` est partagé avec `audio.js` (`window.__symAudioCtx`).
 - Polices Google chargées par le splash sans bloquer le rendu.
-- Contrat splash → appli : `app.applySkin`, `app.setMuted`, `app.prewarm` dans `main.js`. Les classes du splash sont préfixées `sp-` et n'utilisent ni `data-icon` ni `.sound-btn` ni `.skin-switch`, que le boot de l'appli parcourt.
+- Contrat splash → appli : `app.applySkin`, `app.setMuted`, `app.prewarm`, `app.adoptMusic` (boucle de musique du splash, reprise à « C'est parti ! ») dans `main.js`. Les classes du splash sont préfixées `sp-` et n'utilisent ni `data-icon` ni `.sound-btn` ni `.skin-switch`, que le boot de l'appli parcourt.
 - Bouton « Installer l'appli » : absent si l'appli tourne installée (`display-mode: standalone` ou `navigator.standalone`). Il scintille à partir du 5e chargement (`symstars:loads`). Avec `beforeinstallprompt` (Chrome Android) il ouvre l'invite native ; sinon une fiche explique l'ajout à l'écran d'accueil (iPhone : Partager), ou, hors hébergement https (artefact claude.ai, fichier local), renvoie vers l'URL de la PWA (`config.pwaUrl` du `package.json`).
 - Service worker : page et icônes en cache d'abord (démarrage instantané, hors ligne), polices Google mises en cache au premier usage. Le nom du cache contient le hash de la page : une nouvelle version s'installe en arrière-plan et sert au lancement suivant.
 - Artefact claude.ai : la page tourne dans une iframe d'une origine `*.frame.claudeusercontent.com`, servie en `no-cache`, avec `service-worker-allowed: /__no_sw__/` et `Permissions-Policy: autoplay=()`. Pas de service worker ni d'installation possible là : d'où le renvoi vers www.robusta.build.
 
 ## Tests
 
-- `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil, `unlockFamilies(page)` (12 étoiles posées sur six polygones).
+- `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `enterApp(page)` attend que « C'est parti ! » soit actif, le touche et attend les modes ; `unlockFamilies(page)` (12 étoiles posées sur six polygones).
 - `progression.cjs` : déblocage des familles : quotas des scènes d'Idol Stage par thème, bandeau « Nouvelle famille » une seule fois, puces verrouillées de l'Atelier et sabre des monstres, Cahier inchangé, stockage indisponible, textes en et es.
-- `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue ; redirection de la page française selon les langues du navigateur, pas pour un robot, y compris quand son worker la contrôle.
+- `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, accueil (textes, bouton « C'est parti ! »), les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue ; redirection de la page française selon les langues du navigateur, pas pour un robot, y compris quand son worker la contrôle.
 - `fruits.cjs` : famille Fruits : nombre d'axes et centre des six fruits, reflet blanc, visibilité par thème, exclusion du Cahier, tolérance de l'orange, couleur du corps.
 - `peluches.cjs` : famille Peluches (kawaii seulement) : axes et centre des huit peluches, pièges (chat tricolore, mochi clin d'œil), kit de pièces, velours et reflets symétriques, exclusion du Cahier, scène 3 seulement.
 - `monstres.cjs` : famille Monstres : axes et centre des six monstres, pièges (balafre, sourire, hémisphères), données de sang, visibilité rock seulement, exclusion du Cahier, look de scène (contour noir, lueur rouge, pliage).
 - `share.cjs` : bouton Partager : feuille du téléphone (partage, annulation), fiche de secours (WhatsApp, copie, fermeture), adresse de chaque langue, libellés sans débordement sur iPhone SE.
-- `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
+- `splash.cjs` : choix de famille, jauge puis « C'est parti ! » seul passage (accueil intact après 60 s, plafond de 15 s), musique reprise à l'entrée, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
 - Après une modif visuelle, **regarder les captures**, en thème kawaii et rock.
 

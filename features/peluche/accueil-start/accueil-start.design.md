@@ -1,8 +1,9 @@
 ---
 feature: accueil-start
 infix: ACCUEILSTART
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '50fc4d2'
 sources: '[story](accueil-start.story.md), [brainstorm](accueil-start.brainstorm.md), [epic](../peluche.epic.md)'
 ---
 
