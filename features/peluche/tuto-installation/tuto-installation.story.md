@@ -1,10 +1,12 @@
 ---
-lastUpdate: '2026-12-10'
+lastUpdate: '2026-12-11'
 feature: tuto-installation
 infix: TUTOINSTALL
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-11'
+commit: '9dda810'
 dependsOn: accueil-start
-reintegration: '2026-12-10'
+resolved: '2026-12-10'
 ---
 
 # Story : Panneau d'installation de l'appli par plateforme
@@ -15,51 +17,38 @@ En tant qu'élève de 5e, je veux un panneau qui m'explique comment installer l'
 
 ## Contexte & objectif
 
-Aujourd'hui « Installer l'appli » ouvre l'invite native (Chrome Android) ou une fiche générique, ou renvoie vers l'adresse de la PWA hors https. Il n'y a ni étapes illustrées, ni choix par plateforme. H-001 §H dessine un panneau qui monte du bas, par-dessus l'accueil assombri, avec des onglets iPhone / Android / Ordinateur, ouvert sur l'appareil détecté.
+« Installer l'appli » ouvre un panneau qui monte du bas, avec les onglets iPhone, Android et Ordinateur, ouvert sur l'appareil détecté (H-001 §H). Il remplace la fiche générique de l'accueil ; l'onglet Ordinateur et la version artefact claude.ai à une ligne viennent des propositions adoptées d'OQ-PELUCHES-4.
 
-Le panneau s'ouvre depuis le bouton « Installer l'appli » de l'accueil de `accueil-start`, et remplace la fiche actuelle. Les propositions « En attente » de H-001 sont adoptées (OQ-PELUCHES-4 de l'epic) : onglet Ordinateur et version artefact claude.ai. Références : `handoff/symetries/H-001-peluches-monstres-accueil-2026-12-04.md` §H, planches `canvas/InstallIOS.dc.html` et `canvas/InstallAndroid.dc.html`.
+## Livré
 
-## Contenu du panneau
+### Requirements
 
-- En-tête : « Installer Symétrie Stars » et « Elle s'ouvrira comme une vraie appli, en plein écran, même sans réseau. »
-- Onglets iPhone, Android, Ordinateur ; en bas, le bouton « Plus tard ».
-- iPhone : « Partager » (bas de Safari, ou menu ⋯), « Sur l'écran d'accueil », « Ajouter », une flèche pointant vers le bas, une note pour Chrome sur iPhone.
-- Android : bouton « Installer maintenant » si le navigateur propose l'installation directe, puis « Le bouton ne marche pas ? » et les étapes à la main (menu ⋮, « Installer l'application » ou « Ajouter à l'écran d'accueil »), une note pour Samsung Internet.
-- Ordinateur : Chrome et Edge, l'icône d'installation à droite de la barre d'adresse ; Safari sur Mac, Fichier puis « Ajouter au Dock ». Même mise en forme que les autres onglets.
-- Version artefact claude.ai (rien ne s'installe) : le panneau n'a qu'une ligne, « Ouvre www.robusta.build/math/symetries pour l'installer », et un bouton « Copier le lien ».
+- R-TUTOINSTALL-01 : A tap on the install button of the accueil always opens the panel, whatever the place; the tap no longer calls the system dialog directly.
+- R-TUTOINSTALL-02 : The panel rises from the bottom over the dimmed accueil (`.sp-sheet` backdrop, `.sp-card` with `spUp`), inside `#splash`, and replaces the help sheet.
+- R-TUTOINSTALL-03 : In place `browser`, the panel shows the title, the explanation sentence, the tabs iPhone, Android, Ordinateur and « Plus tard »; each opening starts on the session tab, else on the detected tab; a tap on another tab switches.
+- R-TUTOINSTALL-06 : The tab chosen by a tap is remembered for the session: reopening the panel, or opening it on the page of another language in the same browser tab, starts on it; a rotation keeps the open panel on its tab. Storage refused: the detected tab, no error.
+- R-TUTOINSTALL-04 : « Plus tard », a tap on the backdrop and an accepted install close the panel; closing neither finishes the accueil, nor changes theme or music; focus returns to the install button when it still exists.
+- R-TUTOINSTALL-05 : The card height is that of the tallest pane: switching tabs does not move the card. In landscape the card keeps `max-height: 92dvh` and scrolls inside.
+- R-TUTOINSTALL-21 : The iPhone pane shows the three numbered steps of the story with their sub-lines, a down arrow towards the Safari toolbar, and the Chrome-on-iPhone note.
+- R-TUTOINSTALL-22 : The Android pane shows « Installer maintenant », its confirmation line and « Le bouton ne marche pas ? » only when `canPromptNow()` is true at opening; then the two manual steps and the Samsung Internet note.
+- R-TUTOINSTALL-23 : The Ordinateur pane shows the Chrome/Edge line and the Safari-on-Mac line in the step layout; with `firefoxDesktop`, the Firefox line replaces both.
+- R-TUTOINSTALL-24 : The Ordinateur pane also shows « Installer maintenant » when `canPromptNow()` is true, with the rules of the Android pane (R-TUTOINSTALL-43); its two lines stay below.
+- R-TUTOINSTALL-25 : Each step has an inline SVG icon in a square filled with the skin accent (pink in kawaii); no image file, no network call.
+- R-TUTOINSTALL-41 : `installSource()` holds the last `beforeinstallprompt` event (`preventDefault()` kept); `promptNow()` consumes it.
+- R-TUTOINSTALL-42 : Outcome `accepted`, or the `appinstalled` event: the `onInstalled` callbacks run once, the panel closes, the accueil removes its install button, so the panel cannot reopen.
+- R-TUTOINSTALL-43 : Outcome `dismissed` or `unavailable`: the panel stays open, « Installer maintenant » is hidden, « Le bouton ne marche pas ? » and the manual steps stay until the panel closes.
+- R-TUTOINSTALL-44 : `stop()` removes the `beforeinstallprompt` listener when the accueil closes, as the splash does today when it finishes.
+- R-TUTOINSTALL-61 : Place `artifact`: the panel shows only the line « Ouvre www.robusta.build/math/symetries pour l'installer » and « Copier le lien »; it closes on the backdrop.
+- R-TUTOINSTALL-62 : « Copier le lien » copies `PWA_URL`, the page of the current language (`urlOf(code)`, already injected as `__PWA_URL__`); success changes the button label to « Lien copié ! »; when clipboard and fallback both fail, the full address appears in a selectable line (`user-select: all`).
+- R-TUTOINSTALL-63 : Place `inapp`: the panel shows the title, the line « Ouvre cette page dans Safari ou Chrome pour l'installer. » and « Plus tard »; no tab, no step, no direct install.
+- R-TUTOINSTALL-64 : A top-level page outside https (`file://`, `http://`) is place `browser`: tabs and steps, no « Installer maintenant », since no event fires there.
+- R-TUTOINSTALL-81 : Every static text of the panel is a French `[[…]]` sentence in `src/index.html`; the only script text is the copy confirmation, `tr('Lien copié !')` in `src/splash.js`. Each one is translated in `src/i18n/en.json` and `src/i18n/es.json` with the story's translations, except « Copier le lien » and « Lien copié ! », which reuse the sentences and translations of the share sheet (`src/main.js`), unchanged. `tools/build.mjs` does not change.
+- R-TUTOINSTALL-82 : The sentences of the old help sheet that no other file uses are removed from both dictionaries: the five iPhone and Android step sentences, « Ici, l'appli ne peut pas s'installer… », « Ouvrir la version à installer », « Copier », « Copié ! », « Puis, là-bas : ». « Copie impossible » stays, `src/main.js` uses it.
+- R-TUTOINSTALL-83 : DOM only: no `alert`, `confirm`, `window.open`; clipboard calls in `try/catch`; targets of at least 44 px; tab labels and buttons `white-space: nowrap`; tabs with `role=tablist`, `tab`, `tabpanel` and `aria-selected`.
+- R-TUTOINSTALL-84 : Styles in `src/splash.css`, classes prefixed `sp-`, both skins; no `data-icon`, `.sound-btn` or `.skin-switch` in the panel.
+- R-TUTOINSTALL-85 : `window.__splash` gains `installPlace()` and `installTab()`; the help-sheet checks of `tests/splash.cjs` move to `tests/install.cjs`, run by `npm test` (`test:install`).
 
-## Textes et traductions
-
-Les textes sont écrits en français puis traduits dans `src/i18n/en.json` et `src/i18n/es.json` ; le build échoue sinon. Textes repris du canvas, plus les textes nouveaux (Ordinateur, artefact).
-
-- Installer Symétrie Stars : Install Symétrie Stars ; Instalar Symétrie Stars
-- Elle s'ouvrira comme une vraie appli, en plein écran, même sans réseau. : It will open like a real app, full screen, even offline. ; Se abrirá como una app de verdad, a pantalla completa, incluso sin conexión.
-- Ordinateur : Computer ; Ordenador (iPhone et Android restent tels quels)
-- 1. Touche « Partager » : 1. Tap "Share" ; 1. Toca «Compartir»
-- En bas de Safari, le carré avec une flèche. S'il n'y est pas, ouvre d'abord le menu ⋯. : At the bottom of Safari, the square with an arrow. If it is missing, open the ⋯ menu first. ; Abajo en Safari, el cuadrado con una flecha. Si no está, abre antes el menú ⋯.
-- 2. « Sur l'écran d'accueil » : 2. "Add to Home Screen" ; 2. «Añadir a pantalla de inicio»
-- Fais défiler la liste vers le bas et choisis cette ligne. : Scroll down the list and pick this line. ; Baja por la lista y elige esa línea.
-- 3. Touche « Ajouter » : 3. Tap "Add" ; 3. Toca «Añadir»
-- L'étoile apparaît sur ton écran d'accueil : ouvre l'appli depuis là. : The star appears on your home screen: open the app from there. ; La estrella aparece en tu pantalla de inicio: abre la app desde ahí.
-- Dans Chrome sur iPhone : bouton Partager en haut à droite, puis les mêmes étapes. : In Chrome on iPhone: Share button at the top right, then the same steps. ; En Chrome en iPhone: botón Compartir arriba a la derecha y los mismos pasos.
-- Installer maintenant : Install now ; Instalar ahora
-- Le téléphone te demande de confirmer : touche « Installer ». : Your phone asks you to confirm: tap "Install". ; El teléfono te pide confirmar: toca «Instalar».
-- Le bouton ne marche pas ? : Button not working? ; ¿No funciona el botón?
-- 1. Ouvre le menu ⋮ : 1. Open the ⋮ menu ; 1. Abre el menú ⋮
-- En haut à droite de Chrome. : Top right of Chrome. ; Arriba a la derecha de Chrome.
-- 2. « Installer l'application » : 2. "Install app" ; 2. «Instalar aplicación»
-- Ou « Ajouter à l'écran d'accueil », selon la version. : Or "Add to Home screen", depending on the version. ; O «Añadir a la pantalla de inicio», según la versión.
-- Sur Samsung Internet : menu ☰ en bas, puis « Ajouter la page à » → « Écran d'accueil ». : On Samsung Internet: ☰ menu at the bottom, then "Add page to" → "Home screen". ; En Samsung Internet: menú ☰ abajo, luego «Añadir página a» → «Pantalla de inicio».
-- Dans Chrome ou Edge : clique sur l'icône d'installation à droite de la barre d'adresse. : In Chrome or Edge: click the install icon at the right of the address bar. ; En Chrome o Edge: haz clic en el icono de instalación a la derecha de la barra de direcciones.
-- Dans Safari sur Mac : menu Fichier, puis « Ajouter au Dock ». : In Safari on Mac: File menu, then "Add to Dock". ; En Safari en Mac: menú Archivo y luego «Añadir al Dock».
-- Firefox n'installe pas les applis : ouvre cette page dans Chrome, Edge ou Safari. : Firefox cannot install apps: open this page in Chrome, Edge or Safari. ; Firefox no instala apps: abre esta página en Chrome, Edge o Safari.
-- Ouvre cette page dans Safari ou Chrome pour l'installer. : Open this page in Safari or Chrome to install it. ; Abre esta página en Safari o Chrome para instalarla.
-- Ouvre www.robusta.build/math/symetries pour l'installer : Open www.robusta.build/math/symetries to install it ; Abre www.robusta.build/math/symetries para instalarla
-- Copier le lien : Copy link ; Copiar enlace
-- Lien copié : Link copied ; Enlace copiado
-- Plus tard : Later ; Más tarde
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-TUTOINSTALL-1 : Given l'accueil affiche « Installer l'appli », When l'élève le touche, Then le panneau monte du bas par-dessus l'accueil assombri, avec le titre, la phrase d'explication, les trois onglets et « Plus tard ».
 - AC-TUTOINSTALL-2 : Given le panneau s'ouvre, When l'appareil est un iPhone ou un iPad (Safari), un téléphone Android ou un ordinateur, Then l'onglet correspondant est ouvert par défaut (iPhone pour un iPad, les étapes sont les mêmes) et l'élève peut passer à un autre onglet.
@@ -71,14 +60,18 @@ Les textes sont écrits en français puis traduits dans `src/i18n/en.json` et `s
 
 ## Boundaries
 
-Aucune API entre apps ou modules n'est créée ni modifiée : le panneau reste dans l'app unique `symetries`, derrière le bouton « Installer l'appli » de l'accueil. Son code vit dans le script du splash (`src/splash.js`, préfixe `sp-`), qui capte déjà `beforeinstallprompt`, le bouton et la détection de l'artefact.
+Aucune API entre apps ou modules n'est créée ni modifiée : le panneau reste dans l'app unique `symetries`, derrière le bouton « Installer l'appli » de l'accueil. Son code vit dans le script du splash (`src/splash.js`, préfixe `sp-`) ; `window.__splash` gagne `installPlace()` et `installTab()`, lus par les tests.
+
+## Décisions
+
+- 2026-12-11 — Le panneau remplace la fiche `#spSheet` ; l'onglet choisi est gardé pour la session (`symstars:installTab`). Why: rouvrir ou changer de langue ne doit pas faire perdre l'onglet.
 
 ## Documentation updates
 
-- change la section « Chargement (splash) et PWA », bouton « Installer l'appli » (panneau par plateforme, onglet Ordinateur, version artefact) in CLAUDE.md — why: la fiche générique est remplacée.
-- change les textes du panneau (en, es) in src/i18n/en.json et src/i18n/es.json — why: le build échoue sur une phrase manquante.
-- change la liste des parcours de tests in CLAUDE.md §Tests — why: le panneau a son propre parcours (`splash.cjs` ou nouveau).
+- changed la section « Chargement (splash) et PWA », bouton « Installer l'appli » in CLAUDE.md
+- changed la liste des parcours de tests in CLAUDE.md §Tests (`tests/install.cjs`)
+- changed les textes du panneau (en, es) in src/i18n/en.json et src/i18n/es.json (livré avec le code)
 
 ## Dependencies
 
-- Dep 1: accueil-start — le panneau s'ouvre depuis son bouton « Installer l'appli ».
+- Dep 1: accueil-start — le panneau s'ouvre depuis son bouton « Installer l'appli » (livré).

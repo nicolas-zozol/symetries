@@ -1,8 +1,9 @@
 ---
 feature: tuto-installation
 infix: TUTOINSTALL
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '9dda810'
 sources: '[story](tuto-installation.story.md), [brainstorm](tuto-installation.brainstorm.md), [epic](../peluche.epic.md)'
 ---
 

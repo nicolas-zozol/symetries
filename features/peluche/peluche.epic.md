@@ -33,10 +33,9 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 - [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — submitted
 - [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — submitted
 - [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — submitted
+- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — submitted
 
 ## To do
-
-- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — design-file
 
 ## Décisions structurantes
 
