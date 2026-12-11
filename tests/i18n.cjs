@@ -6,14 +6,14 @@ const { chromium, devices } = require('playwright');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
-const { fastSplash, splashGone } = require('./lib.cjs');
+const { enterApp } = require('./lib.cjs');
 const DIST = path.resolve(__dirname, '../dist');
 const BASE = '/math/symetries/';
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.xml': 'application/xml' };
 const EXPECT = {
-  en: { title: 'Symmetry Stars', ask: 'Pick your style', home: 'Workbook', cahier: 'Exercise 1/10', q1: '1. How many axes of symmetry does this shape have?', atelier: 'Draw an axis by swiping.', all: 'All', setlist: 'Swipe to slice the shape' },
-  es: { title: 'Simetría Stars', ask: 'Elige tu estilo', home: 'Cuaderno de ejercicios', cahier: 'Ejercicio 1/10', q1: '1. ¿Cuántos ejes de simetría tiene esta figura?', atelier: 'Traza un eje deslizando el dedo.', all: 'Todas', setlist: 'Desliza el dedo para cortar la figura' },
+  en: { title: 'Symmetry Stars', ask: 'Pick your family', home: 'Workbook', cahier: 'Exercise 1/10', q1: '1. How many axes of symmetry does this shape have?', atelier: 'Draw an axis by swiping.', all: 'All', setlist: 'Swipe to slice the shape' },
+  es: { title: 'Simetría Stars', ask: 'Elige tu familia', home: 'Cuaderno de ejercicios', cahier: 'Ejercicio 1/10', q1: '1. ¿Cuántos ejes de simetría tiene esta figura?', atelier: 'Traza un eje deslizando el dedo.', all: 'Todas', setlist: 'Desliza el dedo para cortar la figura' },
 };
 
 const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
@@ -60,7 +60,7 @@ async function noFrench(p, code, where) {
     // splash at its normal pace, for its picture
     const s = await ctx.newPage(); watch(s);
     await s.goto(URL);
-    await s.waitForSelector('#splash .sp-bar');
+    await s.waitForSelector('#splash #spGo');
     check(await s.evaluate(() => document.documentElement.lang) === code, `${code}: html lang`);
     check((await s.title()).startsWith(E.title), `${code}: title ${await s.title()}`);
     check(await s.textContent('.sp-ask') === E.ask, `${code}: splash question`);
@@ -68,11 +68,29 @@ async function noFrench(p, code, where) {
     const alt = await s.$$eval('link[rel=alternate]', (ls) => ls.map((l) => l.hreflang));
     check(['fr', 'en', 'es', 'x-default'].every((h) => alt.includes(h)), `${code}: hreflang ${alt}`);
     await s.waitForTimeout(700); await shot(s, `i18n-${code}-splash`);
-    await splashGone(s); await s.close();
+    await enterApp(s); await s.close();
+
+    // the home fits an iPhone SE in both themes, labels on one line, no French left
+    const se = await b.newContext({ ...devices['iPhone SE'], locale: 'fr-FR' });
+    const q = await se.newPage(); watch(q);
+    await q.goto(URL); await q.waitForSelector('#splash #spGo');
+    for (const sk of ['kawaii', 'rock']) {
+      await q.click(`[data-sp-skin=${sk}]`); await q.waitForTimeout(300);
+      const bad = await q.evaluate(() => {
+        const vw = innerWidth, vh = innerHeight;
+        return [...document.querySelectorAll('#splash .sp-skins button, #spGo, #spInstall, #spSound, .sp-ask')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return e.scrollWidth > e.clientWidth + 1 || r.left < 0 || r.right > vw || r.bottom > vh || (e.matches('button') && r.height < 44);
+        }).map((e) => e.id || e.className || e.textContent);
+      });
+      check(bad.length === 0, `${code} ${sk}: splash overflow on iPhone SE: ${bad}`);
+      await shot(q, `i18n-${code}-splash-se-${sk}`);
+    }
+    check(!/Choisis|Chargement|Installer l/.test(await q.textContent('#splash')), `${code}: no French on the splash`);
+    await se.close();
 
     const p = await ctx.newPage(); watch(p);
-    await fastSplash(p);
-    await p.goto(URL); await splashGone(p);
+    await p.goto(URL); await enterApp(p);
     check((await p.textContent('#home')).includes(E.home), `${code}: home`);
     await noFrench(p, code, 'home');
     await shot(p, `i18n-${code}-home`);
@@ -124,8 +142,7 @@ async function noFrench(p, code, where) {
     const c = await b.newContext({ ...devices['iPhone SE'], locale: langs[0] });
     await c.addInitScript((ls) => Object.defineProperty(Navigator.prototype, 'languages', { get: () => ls }), langs);
     const p = await c.newPage(); watch(p);
-    await fastSplash(p);
-    await p.goto(ROOT + '?from=test#x'); await splashGone(p);
+    await p.goto(ROOT + '?from=test#x'); await enterApp(p);
     check(p.url() === ROOT + page + '?from=test#x', `${langs}: ${p.url()}, expected ${ROOT + page}`);
     check(await p.evaluate(() => document.documentElement.lang) === (page ? page.slice(0, 2) : 'fr'), `${langs}: page language`);
     if (langs[0] === 'es-ES') await shot(p, 'i18n-es-home-se');
@@ -134,20 +151,18 @@ async function noFrench(p, code, where) {
   // a crawler indexes the French page whatever its language
   const bot = await b.newContext({ ...devices['iPhone SE'], locale: 'en-US', userAgent: devices['iPhone SE'].userAgent + ' (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' });
   const g = await bot.newPage(); watch(g);
-  await fastSplash(g);
-  await g.goto(ROOT); await splashGone(g);
+  await g.goto(ROOT); await enterApp(g);
   check(g.url() === ROOT, `crawler stays on the French page: ${g.url()}`);
   await bot.close();
   // the French worker in place: an English browser still reaches the English page
   const ctx = await b.newContext({ ...devices['iPhone SE'], locale: 'fr-FR' });
   const p = await ctx.newPage(); watch(p);
-  await fastSplash(p);
-  await p.goto(ROOT); await splashGone(p);
+  await p.goto(ROOT); await enterApp(p);
   await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.reload(); await splashGone(p);
+  await p.reload(); await enterApp(p);
   check(await p.evaluate(() => !!navigator.serviceWorker.controller), 'fr: controlled by its worker');
   await p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'languages', { get: () => ['en-US'] }));
-  await p.reload(); await p.waitForURL(ROOT + 'en/'); await splashGone(p);
+  await p.reload(); await p.waitForURL(ROOT + 'en/'); await enterApp(p);
   check(await p.evaluate(() => document.documentElement.lang) === 'en', 'fr worker → en: the English page, not the cached French one');
   console.log('browser language ok');
 

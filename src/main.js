@@ -5,6 +5,8 @@
  * Requirements: R-COUPESABRE-63
  * Design: ./features/peluche/progression-familles/progression-familles.design.md
  * Requirements: R-PROGRESSION-24, R-PROGRESSION-64
+ * Design: ./features/peluche/accueil-start/accueil-start.design.md
+ * Requirements: R-ACCUEILSTART-42, R-ACCUEILSTART-43, R-ACCUEILSTART-61
  */
 import { Stage } from './stage.js';
 import { ALL, fig, matchAxis } from './geom.js';
@@ -34,6 +36,7 @@ const app = {
   vibrate(p) { try { navigator.vibrate?.(p); } catch (e) { /* no haptics */ } },
 };
 window.__app = app;
+let loop = null, loopUsed = false; // the splash's music loop, see app.adoptMusic
 
 // ───────────────────────── screens
 function show(id) {
@@ -119,7 +122,7 @@ function applySkin(sk) {
   app.stage?.abort();
   app.skin = sk; store.set('skin', sk);
   document.body.dataset.skin = sk;
-  A.setSkin(sk); setFxSkin(sk);
+  A.setSkin(sk); setFxSkin(sk); loop?.setSkin(sk);
   if (app.stage) app.stage.setPalette(SKINS[sk].stage);
   document.querySelectorAll('.skin-switch button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.skin === sk)));
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = sk === 'rock' ? '#0b0b10' : '#ffd6ea';
@@ -207,7 +210,7 @@ function boot() {
   // static icons
   document.querySelectorAll('[data-icon]').forEach((el) => { el.insertAdjacentHTML('afterbegin', I[el.dataset.icon] || ''); });
   setSoundIcons();
-  document.querySelectorAll('.sound-btn').forEach((b) => b.addEventListener('click', () => { A.setMuted(!A.isMuted()); store.set('muted', A.isMuted()); setSoundIcons(); A.sfx('tap'); }));
+  document.querySelectorAll('.sound-btn').forEach((b) => b.addEventListener('click', () => { app.setMuted(!A.isMuted()); A.sfx('tap'); }));
   document.querySelectorAll('.skin-switch button').forEach((b) => b.addEventListener('click', () => { A.unlock(); applySkin(b.dataset.skin); A.sfx('perfect'); }));
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
   document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', () => { A.sfx('tap'); app.goHome(); }));
@@ -226,7 +229,10 @@ function boot() {
 
 // ───────────────────────── called by the splash (src/splash.js)
 app.applySkin = applySkin;
-app.setMuted = (m) => { A.setMuted(m); store.set('muted', m); setSoundIcons(); };
+app.setMuted = (m) => { A.setMuted(m); store.set('muted', m); setSoundIcons(); if (m) loop?.stop(); else loop?.start(); };
+// The splash's loop plays on the modes home until the first app.go; muted, it is kept stopped.
+app.adoptMusic = (l) => { if (loopUsed) return; loopUsed = true; loop = l; };
+const dropLoop = () => { if (!loop) return; loop.stop(1.4); loop = null; };
 // Creates the Three.js stage and compiles its shaders while the splash is still up,
 // so that the first game opens without a freeze.
 app.prewarm = () => {
@@ -237,6 +243,7 @@ app.prewarm = () => {
 };
 
 function go(where) {
+  dropLoop();
   A.unlock(); A.sfx('tap');
   if (where === 'idol') { show('game'); app.ensureStage(); idolMode(app); }
   else if (where === 'atelier') { atelierGallery(app); }

@@ -1,5 +1,13 @@
-// Splash: shown from the first bytes, before the app bundle runs. Theme choice, loading music,
-// install button (PWA), loading bar; then it starts the bundle kept in <script type="text/plain" id="app-js">.
+/**
+ * Package splash: the home screen, shown from the first bytes, before the app bundle runs. It stays until the
+ * "C'est parti !" tap: family choice, loading gauge in the main button, install button (PWA), music loop handed to the app.
+ *
+ * Design: ./features/peluche/accueil-start/accueil-start.design.md
+ * Requirements: R-ACCUEILSTART-01, R-ACCUEILSTART-02, R-ACCUEILSTART-04, R-ACCUEILSTART-21, R-ACCUEILSTART-22, R-ACCUEILSTART-23,
+ * R-ACCUEILSTART-24, R-ACCUEILSTART-25, R-ACCUEILSTART-41, R-ACCUEILSTART-42, R-ACCUEILSTART-44, R-ACCUEILSTART-61,
+ * R-ACCUEILSTART-62, R-ACCUEILSTART-63
+ */
+// It starts the bundle kept in <script type="text/plain" id="app-js">.
 // Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__ and __DICT__ (its strings in the
 // locale of the page, empty in French).
 (() => {
@@ -8,30 +16,23 @@
   const $ = (s) => el.querySelector(s);
   const get = (k, d) => { try { const v = localStorage.getItem('symstars:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem('symstars:' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  const now = () => performance.now();
-  const t0 = now();
-  const MIN = typeof W.__splashMinMs === 'number' ? W.__splashMinMs : 3000; // tests set 0
-  const HOLD = 1500; // after a tap on the splash, time left to see its effect
-  const FONT_CAP = 1500; // longest wait for the fonts after MIN
+  const CAP = 15000; // the home never keeps the button locked longer
   const PWA_URL = __PWA_URL__;
   const DICT = __DICT__;
   const tr = (s) => DICT[s] ?? s;
   let skin = get('skin', 'kawaii') === 'rock' ? 'rock' : 'kawaii';
-  let lastTap = -Infinity, ready = false, finished = false, sheetOpen = false, fontsDone = false;
+  let entered = false;
 
-  // ── fonts: loaded without blocking the first paint
-  const fontsReady = new Promise((res) => {
-    const l = D.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Metal+Mania&family=Oswald:wght@400;500;600&family=Patrick+Hand&display=swap';
-    l.onload = () => {
-      const faces = skin === 'rock' ? ['40px "Metal Mania"', '500 16px Oswald'] : ['700 40px Fredoka', '500 16px Fredoka'];
-      try { Promise.all(faces.map((f) => D.fonts.load(f))).then(res, res); } catch (e) { res(); }
-    };
-    l.onerror = res;
-    D.head.appendChild(l);
-  }).then(() => { fontsDone = true; });
+  // ── fonts: loaded without blocking the first paint, nothing waits for them
+  const fonts = D.createElement('link'); fonts.rel = 'stylesheet';
+  fonts.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Metal+Mania&family=Oswald:wght@400;500;600&family=Patrick+Hand&display=swap';
+  fonts.onload = () => {
+    const faces = skin === 'rock' ? ['40px "Metal Mania"', '500 16px Oswald'] : ['700 40px Fredoka', '500 16px Fredoka'];
+    try { Promise.all(faces.map((f) => D.fonts.load(f))).catch(() => {}); } catch (e) { /* no font API */ }
+  };
+  D.head.appendChild(fonts);
 
-  // ── music: synthesized loop (no file), starts on the first tap
+  // ── music: synthesized loop (no file), starts on the first tap; handed to the app at "C'est parti !" (ThemeLoop)
   const music = (() => {
     let ac = null, out = null, timer = 0, next = 0, step = 0, noiseBuf = null, curve = null, on = false;
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -87,7 +88,7 @@
       timer = setTimeout(pump, 150);
     }
     function start() {
-      if (on || finished || get('muted', false)) return;
+      if (on || get('muted', false)) return;
       try {
         if (!ac) { const AC = W.AudioContext || W.webkitAudioContext; if (!AC) return; ac = W.__symAudioCtx || new AC(); W.__symAudioCtx = ac; }
         if (ac.state === 'suspended') ac.resume();
@@ -105,7 +106,11 @@
       try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0.0001, ac.currentTime, fade / 3); } catch (e) { /* closed */ }
       setTimeout(() => { try { g.disconnect(); } catch (e) { /* gone */ } }, fade * 1000 + 1500);
     }
-    return { start, stop, restart() { if (on) { stop(); start(); } }, get on() { return on; } };
+    return {
+      start, stop,
+      setSkin(sk) { skin = sk === 'rock' ? 'rock' : 'kawaii'; if (on) { stop(); start(); } },
+      isOn: () => on,
+    };
   })();
 
   // ── theme
@@ -119,7 +124,7 @@
   paintSkin();
   skinBtns.forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.spSkin === skin) return;
-    skin = b.dataset.spSkin; set('skin', skin); paintSkin(); say(); music.restart();
+    skin = b.dataset.spSkin; set('skin', skin); paintSkin(); music.setSkin(skin);
     try { W.__app && W.__app.applySkin && W.__app.applySkin(skin); } catch (e) { /* app not booted */ }
   }));
 
@@ -132,8 +137,7 @@
     if (m) music.stop(); else music.start();
     try { W.__app && W.__app.setMuted && W.__app.setMuted(m); } catch (e) { /* app not booted */ }
   });
-  el.addEventListener('pointerdown', () => { lastTap = now(); }, true);
-  el.addEventListener('click', (e) => { lastTap = now(); if (!e.target.closest('#spSound')) music.start(); }, true);
+  el.addEventListener('click', (e) => { if (!entered && !e.target.closest('#spSound')) music.start(); }, true);
 
   // ── install (PWA): only from a real https origin, never inside the claude.ai frame
   const mq = (q) => { try { return W.matchMedia(q).matches; } catch (e) { return false; } };
@@ -181,23 +185,31 @@
         try { navigator.clipboard.writeText(PWA_URL).then(() => { cp.textContent = tr('Copié !'); }, () => { cp.textContent = tr('Copie impossible'); }); } catch (e) { cp.textContent = tr('Copie impossible'); }
       });
     }
-    sheetOpen = true; sheet.hidden = false; $('#spSheetOk').focus({ preventScroll: true });
+    sheet.hidden = false; $('#spSheetOk').focus({ preventScroll: true });
   }
-  function closeHelp() { sheetOpen = false; sheet.hidden = true; lastTap = now(); if (inst.isConnected) inst.focus({ preventScroll: true }); maybeFinish(); }
+  function closeHelp() { sheet.hidden = true; if (inst.isConnected) inst.focus({ preventScroll: true }); }
   $('#spSheetOk').addEventListener('click', closeHelp);
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeHelp(); });
 
-  // ── loading bar and messages
-  const MSG = {
-    kawaii: [tr('On colle les paillettes…'), tr('On plie les cœurs en deux…'), tr('Échauffement des voix…'), tr('On cherche les axes…')],
-    rock: [tr('Accordage des guitares…'), tr('Branchement des amplis…'), tr('Balance son…'), tr('On cherche les axes…')],
-  };
-  const msg = $('#spMsg'); let mi = 0;
-  function say() { msg.textContent = MSG[skin][mi++ % 4]; }
-  say(); const msgTimer = setInterval(say, 900);
-  const bar = $('.sp-bar i');
-  let anim = null;
-  try { anim = bar.animate([{ transform: 'scaleX(.04)' }, { transform: 'scaleX(.9)' }], { duration: Math.max(MIN, 1500), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }); } catch (e) { bar.style.transform = 'scaleX(.6)'; }
+  // ── main button: gauge fed by real steps (page painted 10, bundle run 70, warm-up over 100), then "C'est parti !"
+  const go = $('#spGo'), fill = $('.sp-fill'), label = $('.sp-label');
+  let n = 0;
+  function setN(v) {
+    if (v <= n || entered || !go.disabled) return;
+    n = v;
+    fill.style.transform = `scaleX(${n / 100})`;
+    label.textContent = tr('Chargement · {n} %').replace('{n}', n);
+    go.setAttribute('aria-valuenow', String(n));
+  }
+  label.textContent = tr('Chargement · {n} %').replace('{n}', 0);
+  function unlockGo() {
+    if (!go.disabled) return;
+    n = 100; fill.style.transform = 'scaleX(1)';
+    go.disabled = false;
+    ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow'].forEach((a) => go.removeAttribute(a));
+    label.textContent = tr("C'est parti !");
+  }
+  setTimeout(unlockGo, CAP);
 
   // ── start the app bundle once the splash has painted
   let started = false;
@@ -205,28 +217,24 @@
     if (started) return; started = true;
     const code = D.getElementById('app-js');
     if (code) { const s = D.createElement('script'); s.text = code.textContent; code.remove(); D.body.appendChild(s); }
+    if (!W.__app) return;
+    setN(70);
     let warm = null;
-    try { warm = W.__app && W.__app.prewarm ? W.__app.prewarm() : null; } catch (e) { /* no warm-up */ }
-    Promise.race([Promise.resolve(warm), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}).then(() => { ready = true; maybeFinish(); });
+    try { warm = W.__app.prewarm ? W.__app.prewarm() : null; } catch (e) { /* no warm-up */ }
+    Promise.resolve(warm).catch(() => {}).then(unlockGo);
   }
-  const afterPaint = () => { requestAnimationFrame(() => setTimeout(boot, 0)); setTimeout(boot, 400); };
+  const afterPaint = () => { requestAnimationFrame(() => { setN(10); setTimeout(boot, 0); }); setTimeout(boot, 400); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', afterPaint); else afterPaint();
-  setTimeout(() => { ready = true; maybeFinish(); }, 15000); // the splash never stays forever
 
-  function maybeFinish() {
-    if (finished || !ready || sheetOpen) return;
-    const t = now(), wait = Math.max(t0 + MIN, lastTap + HOLD) - t;
-    if (wait > 0) { setTimeout(maybeFinish, wait + 20); return; }
-    if (!fontsDone && t < t0 + MIN + FONT_CAP) { fontsReady.then(maybeFinish); setTimeout(maybeFinish, t0 + MIN + FONT_CAP - t + 20); return; }
-    finished = true; clearInterval(msgTimer);
-    try { const cur = getComputedStyle(bar).transform; if (anim) anim.cancel(); bar.animate([{ transform: cur === 'none' ? 'scaleX(.9)' : cur }, { transform: 'scaleX(1)' }], { duration: 250, fill: 'forwards' }); } catch (e) { bar.style.transform = 'none'; }
-    $('.sp-bar').setAttribute('aria-valuenow', '100');
-    msg.textContent = tr("C'est parti !");
-    music.stop(1.4);
+  // ── "C'est parti !": the first audio gesture; the music goes to the app, the splash fades and leaves
+  go.addEventListener('click', () => {
+    if (entered || go.disabled) return; entered = true;
+    try { W.__app?.adoptMusic?.(music); } catch (e) { /* app not booted */ }
+    W.__splashDone = true; W.dispatchEvent(new Event('splashdone'));
     W.removeEventListener('beforeinstallprompt', onBip);
-    setTimeout(() => { el.classList.add('out'); D.documentElement.classList.remove('sp-on'); }, 320);
-    setTimeout(() => { el.remove(); W.__splashDoneAt = now(); W.__splashDone = true; W.dispatchEvent(new Event('splashdone')); }, 800);
-  }
+    el.classList.add('out'); D.documentElement.classList.remove('sp-on');
+    setTimeout(() => el.remove(), 500);
+  });
 
-  W.__splash = { music: () => music.on, loads, hosted, standalone };
+  W.__splash = { music: () => music.isOn(), loads, hosted, standalone };
 })();

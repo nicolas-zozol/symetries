@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert');
-const { fastSplash, splashGone, unlockFamilies } = require('./lib.cjs');
+const { enterApp, unlockFamilies } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const PAGE_ES = 'file://' + path.resolve(__dirname, '../dist/es/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -42,7 +42,7 @@ async function toStep2(p) {
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(p); await p.goto(PAGE); await splashGone(p); await unlockFamilies(p);
+  await p.goto(PAGE); await enterApp(p); await unlockFamilies(p);
 
   const { SKINS } = await import('../src/skins.js');
   assert.strictEqual(SKINS.rock.stage.pinStyle, 'spear'); assert.strictEqual(SKINS.kawaii.stage.pinStyle, 'pin');
@@ -228,7 +228,7 @@ async function toStep2(p) {
   const se = await b.newContext({ ...devices['iPhone SE'] });
   const q2 = await se.newPage();
   q2.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(q2); await q2.goto(PAGE_ES); await splashGone(q2);
+  await q2.goto(PAGE_ES); await enterApp(q2);
   await q2.click('.skin-switch [data-skin=rock]'); await q2.waitForTimeout(300);
   await toStep2(q2);
   const spTxt = await q2.evaluate(() => document.querySelector('#prompt').textContent);
@@ -249,7 +249,7 @@ async function toStep2(p) {
   // ── French, iPhone SE, rock: « Tourne : 180° » on one row, stage steady
   const q3 = await se.newPage();
   q3.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(q3); await q3.goto(PAGE); await splashGone(q3);
+  await q3.goto(PAGE); await enterApp(q3);
   await q3.click('.skin-switch [data-skin=rock]'); await q3.waitForTimeout(300);
   await toStep2(q3);
   const tf = await screenOf(q3, [0.3, 0.1]); await q3.mouse.click(tf.x, tf.y); await q3.waitForTimeout(500);

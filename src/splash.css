@@ -1,12 +1,9 @@
 /* ───────── splash : affiché dès les premiers octets, avant le bundle (src/splash.js) */
 html.sp-on, html.sp-on body { overflow: hidden; }
-#splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 22px); background: var(--bg); transition: opacity .45s ease, visibility 0s linear .45s; overflow: hidden; }
-#splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+#splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 22px); background: var(--bg); transition: opacity .45s ease; overflow: hidden; }
+#splash.out { opacity: 0; }
 #splash > * { width: 100%; max-width: 440px; }
-.sp-top { display: flex; justify-content: flex-end; }
-.sp-sound .off, .sp-sound[aria-pressed=false] .on { display: none; }
-.sp-sound[aria-pressed=false] .off { display: block; }
-.sp-logo { text-align: center; margin-top: -30px; }
+.sp-logo { text-align: center; }
 
 /* figure qui se plie sur son axe, en boucle (animation compositeur : tourne même si le JS est occupé) */
 .sp-fold { position: relative; flex: 1 1 auto; min-height: 110px; max-height: 280px; perspective: 700px; }
@@ -55,15 +52,26 @@ body[data-skin=rock] .sp-install.sparkle { background-image: linear-gradient(110
 @keyframes spPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @keyframes spTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(90deg); } }
 
-/* barre de chargement */
-.sp-load { display: grid; gap: 8px; }
-.sp-bar { height: 14px; overflow: hidden; }
-.sp-bar i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(.04); }
-body[data-skin=kawaii] .sp-bar { border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 2px var(--line); }
-body[data-skin=kawaii] .sp-bar i { background: linear-gradient(90deg, #ff3d9a, #8b5cf6); }
-body[data-skin=rock] .sp-bar { border-radius: 3px; background: #1d1d26; box-shadow: inset 0 0 0 1px #3b3b4a; }
-body[data-skin=rock] .sp-bar i { background: linear-gradient(90deg, #ff2a3c, #ffd23f); }
-.sp-msg { margin: 0; text-align: center; font-size: 15px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.45em; }
+/* bouton principal : jauge de chargement, puis « C'est parti ! » */
+.sp-start { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 62px; padding: 8px 16px; border: 0; cursor: pointer; font-family: var(--font-title); font-weight: 600; font-size: 22px; white-space: nowrap; touch-action: manipulation; color: var(--ink); }
+.sp-start:disabled { cursor: default; }
+.sp-start .sp-label { position: relative; }
+.sp-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s ease-out; }
+body[data-skin=kawaii] .sp-start { border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 2px var(--line); }
+body[data-skin=kawaii] .sp-fill { background: linear-gradient(90deg, #ffb3d9, #c4b0ff); }
+body[data-skin=kawaii] .sp-start:not(:disabled) { color: #fff; background: var(--accent); box-shadow: 0 5px 0 var(--accent-dark); }
+body[data-skin=kawaii] .sp-start:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+body[data-skin=rock] .sp-start { font-weight: 400; font-size: 25px; text-transform: uppercase; letter-spacing: .04em; background: #1d1d26; box-shadow: inset 0 0 0 1px #3b3b4a; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+body[data-skin=rock] .sp-fill { background: linear-gradient(90deg, #7a0f1a, #ff2a3c); }
+body[data-skin=rock] .sp-start:not(:disabled) { color: #fff; background: linear-gradient(#ff3c4d, #b8101e); box-shadow: none; }
+body[data-skin=rock] .sp-start:not(:disabled):active { filter: brightness(1.25); }
+.sp-start:not(:disabled) .sp-fill { display: none; }
+
+.sp-foot { display: flex; align-items: center; gap: 10px; }
+.sp-foot .sp-install { flex: 1; min-width: 0; }
+.sp-sound { flex: none; width: 50px; height: 50px; }
+.sp-sound .off, .sp-sound[aria-pressed=false] .on { display: none; }
+.sp-sound[aria-pressed=false] .off { display: block; }
 
 /* fiche d'aide à l'installation */
 #splash > .sp-sheet { position: absolute; inset: 0; z-index: 2; max-width: none; display: flex; align-items: flex-end; justify-content: center; background: rgba(40, 10, 35, .35); }
@@ -83,14 +91,16 @@ body[data-skin=rock] .sp-go { background: linear-gradient(#ff3c4d, #b8101e); tex
 .sp-url { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--chip); }
 .sp-url span { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
 .sp-copy { min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-.sp-skins button:focus-visible, .sp-install:focus-visible, .sp-go:focus-visible, .sp-ok:focus-visible, .sp-copy:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 3px; }
+.sp-start:focus-visible, .sp-skins button:focus-visible, .sp-install:focus-visible, .sp-go:focus-visible, .sp-ok:focus-visible, .sp-copy:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 3px; }
 @keyframes spUp { from { transform: translateY(30px); } to { transform: none; } }
 
 @media (max-height: 620px) {
   #splash { gap: 10px; }
   .sp-logo .a { font-size: 30px !important; } .sp-logo .b { font-size: 44px !important; }
   .sp-skins button { min-height: 50px; }
+  .sp-start { min-height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sp-flap, .sp-axis, .sp-install.sparkle, .sp-install.sparkle::before, .sp-install.sparkle::after, .sp-card { animation: none; }
+  .sp-fill { transition: none; }
 }

@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert');
-const { fastSplash, splashGone, unlockFamilies } = require('./lib.cjs');
+const { enterApp, unlockFamilies } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
@@ -55,7 +55,7 @@ const playSequence = (p, id, verdict, blood) => p.evaluate(async ([id, verdict, 
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(p); await p.goto(PAGE); await splashGone(p); await unlockFamilies(p);
+  await p.goto(PAGE); await enterApp(p); await unlockFamilies(p);
   await p.click('.skin-switch [data-skin=rock]'); await p.waitForTimeout(300);
   await p.click('[data-go=idol]'); await p.waitForTimeout(400);
   await p.click('.track[data-t="0"]'); await p.waitForTimeout(900);
@@ -123,7 +123,7 @@ const playSequence = (p, id, verdict, blood) => p.evaluate(async ([id, verdict, 
   }
   await p.evaluate(() => window.__app.goHome()); await p.waitForTimeout(300);
   await p.evaluate(() => { localStorage.setItem('symstars:idolUnlocked:rock', '3'); });
-  await p.reload(); await splashGone(p);
+  await p.reload(); await enterApp(p);
   await p.click('[data-go=idol]'); await p.waitForTimeout(400);
   await playSequence(p, 'm-bat', 'ok', '#9b30ff'); await playSequence(p, 'm-bat', 'wrong', '#9b30ff');
 

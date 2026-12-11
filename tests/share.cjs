@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const { fastSplash, splashGone } = require('./lib.cjs');
+const { enterApp } = require('./lib.cjs');
 const PAGE = (dir) => 'file://' + path.resolve(__dirname, '../dist', dir, 'index.html');
 const URL = require('../package.json').config.pwaUrl;
 const TEXT = 'Trace les axes au doigt, plie la figure, trouve le centre de symétrie. Un jeu de maths pour téléphone.';
@@ -24,8 +24,7 @@ const stubShare = (answer) => { window.__shared = []; if (answer === null) { del
     const p = await ctx.newPage();
     p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
     await p.addInitScript(stubShare, answer);
-    await fastSplash(p);
-    await p.goto(PAGE(dir)); await splashGone(p);
+    await p.goto(PAGE(dir)); await enterApp(p);
     return { ctx, p };
   }
   const sheetShown = (p) => p.evaluate(() => !!document.querySelector('.sheet .share-url'));

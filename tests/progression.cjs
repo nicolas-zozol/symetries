@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert');
-const { fastSplash, splashGone } = require('./lib.cjs');
+const { enterApp } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const PAGE_EN = 'file://' + path.resolve(__dirname, '../dist/en/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -18,7 +18,7 @@ const GATED = ['fruits', 'peluche', 'monstres'];
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
+  await p.goto(PAGE); await enterApp(p);
   const skin = async (s) => { await p.evaluate((s) => document.querySelector(`.skin-switch [data-skin=${s}]`)?.click(), s); await p.waitForTimeout(300); };
   const scenes = (n) => p.evaluate((n) => { const a = window.__app; return Array.from({ length: n }, () => [0, 1, 2].map((t) => a.progression.idolScene(a.pool(), a.skin, t).map((f) => ({ id: f.id, fam: f.fam, lvl: f.lvl })))); }, n);
 
@@ -90,7 +90,7 @@ const GATED = ['fruits', 'peluche', 'monstres'];
   await p.evaluate(() => { localStorage.removeItem('symstars:familySeen'); });
   await p.evaluate(() => window.__app.goHome());
   await p.evaluate(() => { localStorage.setItem('symstars:idolUnlocked:kawaii', '3'); });
-  await p.reload(); await splashGone(p);
+  await p.reload(); await enterApp(p);
   await p.click('[data-go=idol]'); await p.waitForTimeout(300);
   await fruitFirst();
   await p.click('.track[data-t="2"]');
@@ -122,7 +122,7 @@ const GATED = ['fruits', 'peluche', 'monstres'];
   await replayNoBanner('replay');
   await skin('rock'); await skin('kawaii'); await fruitFirst();
   await replayNoBanner('theme change');
-  await p.reload(); await splashGone(p); await fruitFirst();
+  await p.reload(); await enterApp(p); await fruitFirst();
   assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('symstars:familySeen'))), mem);
   await replayNoBanner('relaunch');
 
@@ -142,7 +142,7 @@ const GATED = ['fruits', 'peluche', 'monstres'];
 
   // R-PROGRESSION-63: en
   const pe = await ctx.newPage();
-  await fastSplash(pe); await pe.goto(PAGE_EN); await splashGone(pe);
+  await pe.goto(PAGE_EN); await enterApp(pe);
   await pe.evaluate(() => { localStorage.clear(); });
   await pe.click('[data-go=atelier]'); await pe.waitForSelector('#famChips .chip.locked');
   const en = await pe.evaluate(() => [...document.querySelectorAll('#famChips .chip.locked')].map((c) => c.textContent.trim()));
