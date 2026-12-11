@@ -1,8 +1,9 @@
 ---
 feature: lance-centre
 infix: LANCECENTRE
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: 'a451ea4'
 sources: '[story](lance-centre.story.md), [brainstorm](lance-centre.brainstorm.md), [epic](../peluche.epic.md)'
 ---
 

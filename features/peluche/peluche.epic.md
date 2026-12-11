@@ -31,10 +31,10 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 - [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 : 8 figures dont 2 pièges — submitted
 - [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — submitted
 - [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — submitted
+- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — submitted
 
 ## To do
 
-- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — design-file
 - [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — design-file
 - [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — design-file
 

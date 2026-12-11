@@ -1,9 +1,10 @@
 ---
-lastUpdate: '2026-12-10'
 feature: lance-centre
 infix: LANCECENTRE
-status: ACTIVE
-reintegration: '2026-12-10'
+status: SUBMITTED
+statusDate: '2026-12-11'
+commit: 'a451ea4'
+resolved: '2026-12-10'
 ---
 
 # Story : La lance remplace la punaise en rock
@@ -14,25 +15,27 @@ En tant qu'élève de 5e en thème rock, je veux planter une lance au centre de 
 
 ## Contexte & objectif
 
-Source : H-001 §E, planche `Lance.dc.html`, dessin `assets/lance-centre.svg`. Aujourd'hui, le papier calque de l'Atelier (étape 2) et le choix du centre d'Idol Stage utilisent une punaise dans les deux thèmes.
+En rock, la punaise du papier calque (Atelier, étape 2) et du choix du centre d'Idol Stage devient une lance, traduite en anglais et en espagnol. Seuls le rendu et les textes changent : le geste, la tolérance du demi-tour et la logique des modes restent ceux d'avant. Le kawaii garde sa punaise.
 
-En rock, la punaise devient une lance. Seul le rendu et les textes changent : le geste, la tolérance du demi-tour (≈ 180° ± 17°) et la logique des modes restent ceux d'aujourd'hui. Story indépendante des familles de figures.
+## Livré
 
-- Atelier (étape 2) : la lance remplace la punaise en rock ; en kawaii la punaise reste, sans le badge de rotation (rock seulement).
-- Idol Stage : la lance est nouvelle et seulement en rock (elle se plante au point touché avant le verdict) ; aujourd'hui le jeu n'y pose qu'un point, et en kawaii ce point reste, sans punaise ajoutée.
-- Le badge « Tourne : N° » est la pastille de degrés existante (`.deg`) avec le texte rock, sans nouvel élément ; en kawaii elle reste identique.
-- Passer de rock à kawaii pendant l'étape 2 recrée la marque au même point avec le style du thème (la lance devient punaise), sans repartir de zéro.
+### Requirements
 
-## Textes rock
+- R-LANCECENTRE-01 : `SKINS.rock.stage` carries `pinStyle: 'spear'` and a `shaft` colour; `SKINS.kawaii.stage` and the default palette of `Stage` carry `pinStyle: 'pin'`.
+- R-LANCECENTRE-02 : in spear style, `addMark(pt, 'pin')` draws a wooden shaft, a metal tip, a shadow at the impact point and a yellow dot (`pal.ok`) on the rotation centre.
+- R-LANCECENTRE-03 : the spear plants in 300 ms; `plantPin` resolves at the end of that animation, or at once when `setFigure` runs meanwhile.
+- R-LANCECENTRE-04 : `setPalette` rebuilds each `pin` mark in the new style at the same point, keeping the same `Mark` object. The theme switch exists only on the home screen, which ends step 2: the re-skin is reached through `app.applySkin` (`window.__app.applySkin` in tests), and no theme switch is added to the game screen.
+- R-LANCECENTRE-05 : in pin style, the mark, its animation and its colours are identical to today.
+- R-LANCECENTRE-21 : `atelierPlay` keeps `addMark(pt, 'pin')`, drag radius 0.16, rotation, tolerance 0.3 rad around π, centre radius 0.13 and the snap of the mark on `f.c`: the spear follows them unchanged.
+- R-LANCECENTRE-22 : during a rotation, the `.deg` pill shows `Tourne : N°` in rock and `N°` in kawaii; no new element.
+- R-LANCECENTRE-23 : the five pin texts of step 2 show their rock variant when `app.skin` is `rock`.
+- R-LANCECENTRE-41 : in rock, a tap in the centre phase awaits `st.plantPin(pt)` before any verdict; the verdict branches, scores, lives and marks that follow are unchanged.
+- R-LANCECENTRE-42 : in kawaii, `idolMode` adds no mark and no delay to today's centre tap.
+- R-LANCECENTRE-43 : the flow checks `app.alive(mt)` right after the plant; a back press during the plant shows no verdict and leaves no spear on the next figure.
+- R-LANCECENTRE-44 : during the plant, no button exists and no second tap is taken (`ui.actions([])` and `S.busy` set at the tap, as today); the `S.pendingClaim` queue of « C'est tout ! » keeps working unchanged in the axes phase.
+- R-LANCECENTRE-61 : each rock key has its English and Spanish entry in `src/i18n/en.json` and `src/i18n/es.json`, as listed in Boundaries.
 
-Les textes de punaise ont une variante rock avec « lance ». Chacun est traduit en anglais et en espagnol dans `src/i18n/en.json` et `src/i18n/es.json`.
-
-- Badge de rotation : « Tourne : {deg}° » — en : « Turn: {deg}° » — es : « Gira: {deg}° »
-- Consigne de l'étape 2 : « Plante la lance au centre, puis fais tourner la figure d'un demi-tour. » — en : « Plant the spear in the center, then turn the figure a half-turn. » — es : « Clava la lanza en el centro y gira la figura media vuelta. »
-- Bouton « Enlever la lance » — en : « Remove the spear » — es : « Quitar la lanza »
-- Les autres phrases qui nomment la punaise (consigne de départ, « lance plantée », centre raté) reçoivent la même variante, traduite de la même façon.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-LANCECENTRE-1 : Given le thème rock et l'étape 2 de l'Atelier, When l'élève touche la figure, Then une lance à hampe de bois se plante à cet endroit avec une ombre au point d'impact, et un point jaune marque le centre de rotation
 - AC-LANCECENTRE-2 : Given une lance plantée dans l'Atelier rock, When l'élève fait tourner le calque au doigt, Then le calque pivote autour de la lance comme il le fait aujourd'hui autour de la punaise, et la pastille de degrés existante affiche « Tourne : N° » en direct
@@ -46,6 +49,10 @@ Les textes de punaise ont une variante rock avec « lance ». Chacun est traduit
 
 Aucune API entre apps ou modules n'est touchée : tout se passe dans l'app unique `symetries` (`src/`).
 
+## Décisions
+
+- 2026-12-11 — Soumise avec l'implémentation a451ea4 et la correction 1183408 (FIX-PELUCHES-1). Pourquoi : suite complète verte, revue sans objection.
+
 ## Documentation updates
 
-- change la description de l'Atelier pliage (étape 2) et d'Idol Stage dans `CLAUDE.md` — why: la punaise y devient une lance en rock
+- changé la description de l'Atelier pliage (étape 2) et d'Idol Stage dans `CLAUDE.md`
