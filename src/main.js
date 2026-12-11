@@ -4,7 +4,7 @@ import { FAMILIES, ELEMENT_STROKE } from './figures.js';
 import * as A from './audio.js';
 import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast } from './fx.js';
 import { I } from './icons.js';
-import { idolMode, atelierGallery, cahierMode, pool, cahierPool } from './modes.js';
+import { idolMode, atelierGallery, cahierMode, pool, cahierPool, idolPool } from './modes.js';
 import { openBonus, closeBonus } from './bonus.js';
 import { tr, plural, num } from './i18n.js';
 
@@ -141,7 +141,7 @@ function renderHome() {
   $('#idolMeta').textContent = best.some((x) => x) ? tr('Meilleur score : {n}', { n: Math.max(...best) }) : tr('3 scènes · vies · combos');
   const stars = store.get('atelierStars', {});
   const nb = Object.values(stars).filter((v) => v === 3).length;
-  $('#atelierMeta').textContent = nb ? plural(nb, tr('{n} figure à 3 étoiles', { n: nb }), tr('{n} figures à 3 étoiles', { n: nb })) : tr('{n} figures à plier', { n: ALL.length });
+  $('#atelierMeta').textContent = nb ? plural(nb, tr('{n} figure à 3 étoiles', { n: nb }), tr('{n} figures à 3 étoiles', { n: nb })) : tr('{n} figures à plier', { n: pool(app).length });
   const bn = store.get('cahierBest', null);
   $('#cahierMeta').textContent = bn != null ? tr('Meilleure note : {n}/20', { n: num(bn) }) : tr('10 exercices · note sur 20');
   $('#musicState').textContent = A.hasCustom(sk) ? tr('Ta musique est enregistrée pour ce thème.') : tr('Par défaut : un jingle composé ici, libre de droits.');
@@ -238,6 +238,7 @@ app.go = go;
 app.FAMILIES = FAMILIES;
 app.pool = () => pool(app);
 app.cahierPool = () => cahierPool(app);
+app.idolPool = (t) => idolPool(app, t);
 app.geom = { fig, matchAxis };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -7,12 +7,16 @@
  * Requirements: R-FRUITS-01, R-FRUITS-02, R-FRUITS-04, R-FRUITS-05, R-FRUITS-06, R-FRUITS-07, R-FRUITS-21, R-FRUITS-41
  * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
  * Requirements: R-MONSTRES-01, R-MONSTRES-02, R-MONSTRES-03, R-MONSTRES-04, R-MONSTRES-21, R-MONSTRES-22, R-MONSTRES-23, R-MONSTRES-24, R-MONSTRES-25, R-MONSTRES-61
+ * Design: ./features/peluche/famille-peluches/famille-peluches.design.md
+ * Requirements: R-VELOURS-01, R-VELOURS-23, R-VELOURS-61
  */
 // Figures for the symmetry game. Coordinates: y up, figure fits roughly in [-1,1].
 // An element: { pts, color (a name of the figure's palette), closed = true, w = ELEMENT_STROKE }; figure: { palette, elements }.
 // Each figure: { id, name, fam, lvl, parts:[{outer:[[x,y]...], holes:[[...]...]}], note }
-// fam: poly | lettre | kawaii | rock | rosace | fruits | monstres   ·  blood: violet | rouge | aucun (absent reads violet)  ·  fill: palette name of the body (else theme colour)  ·  tolDeg: own angular tolerance
+// fam: poly | lettre | kawaii | rock | rosace | fruits | monstres | peluche   ·  blood: violet | rouge | aucun (absent reads violet)  ·  fill: palette name of the body (else theme colour)  ·  tolDeg: own angular tolerance
 //   lvl: 1 easy, 2 medium, 3 hard
+
+import { PLUSH_FIGURES, plushTrials } from './plush.js';
 
 const D = Math.PI / 180;
 const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
@@ -444,6 +448,7 @@ export const FIGURES = [
 
   ...FRUITS,
   ...MONSTRES,
+  ...PLUSH_FIGURES,
 ];
 
 export const FAMILIES = {
@@ -454,10 +459,11 @@ export const FAMILIES = {
   rosace: 'Rosaces et frises',
   fruits: 'Fruits',
   monstres: 'Monstres',
+  peluche: 'Peluches',
 };
 
 /** Family tied to one theme; a family absent here shows in both themes. */
-export const FAMILY_SKIN = { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock' };
+export const FAMILY_SKIN = { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock', peluche: 'kawaii' };
 
 /** Default stroke width of an open element. */
 export const ELEMENT_STROKE = 0.03;
@@ -498,4 +504,5 @@ export const TRIAL_FIGURES = [
     elements: [whisker(-1), whisker(1)], expect: { axes: [90], hasCenter: false } },
   { id: 'essai-moustaches-epaisseurs', name: 'Essai : moustaches d\'épaisseurs différentes', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
     elements: [whisker(-1, 0.03), whisker(1, 0.05)], expect: { axes: [], hasCenter: false } },
+  ...plushTrials(),
 ];

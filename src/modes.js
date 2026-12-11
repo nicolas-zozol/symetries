@@ -16,6 +16,8 @@ export const pool = (app) => ALL.filter((f) => visible(app, f.fam));
 export const CAHIER_FAMILIES = ['poly', 'lettre', 'kawaii', 'rock', 'rosace'];
 /** Figures the Cahier may draw: the theme pool restricted to the Cahier families. */
 export const cahierPool = (app) => pool(app).filter((f) => CAHIER_FAMILIES.includes(f.fam));
+/** Idol Stage figures of scene t (0, 1, 2): the theme pool, peluches only in scene 3. */
+export const idolPool = (app, t) => pool(app).filter((f) => f.fam !== 'peluche' || t === 2);
 
 function setupStage(app, { paper = null, mode = '' } = {}) {
   document.querySelector('#game').dataset.mode = mode;
@@ -63,7 +65,7 @@ export function idolMode(app) {
   }
 
   function pickFigs(t) {
-    const P = pool(app); const lv = TR[t].lvl;
+    const P = idolPool(app, t); const lv = TR[t].lvl;
     let a = shuffle(P.filter((f) => f.lvl === lv[0]));
     if (t === 2) a = a.slice(0, 4).concat(shuffle(P.filter((f) => f.lvl === 2 && f.axes.length === 0)).slice(0, 2));
     if (a.length < 6) a = a.concat(shuffle(P.filter((f) => f.lvl === (lv[1] || lv[0] - 1) && !a.includes(f))));

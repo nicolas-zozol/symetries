@@ -5,10 +5,13 @@
  * Requirements: R-FIGDETAILS-41, R-FIGDETAILS-42, R-FIGDETAILS-43
  * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
  * Requirements: R-MONSTRES-41
+ * Design: ./features/peluche/famille-peluches/famille-peluches.design.md
+ * Requirements: R-VELOURS-41, R-VELOURS-43, R-VELOURS-44, R-VELOURS-46
  */
 import * as THREE from 'three';
 import { ELEMENT_STROKE } from './figures.js';
 import { FAMILY_LOOKS } from './skins.js';
+import { velvetTexture, sparkles } from './velvet.js';
 
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -138,6 +141,21 @@ export class Stage {
   /** Outline colour of the current figure: its family look, else the theme stroke. */
   strokeColor() { return this.look()?.outline ?? this.pal.stroke; }
 
+  /** Unlit material carrying the velvet texture; texture and sparkles are temporaries disposed at the next setFigure. */
+  _velvetMaterial(f) {
+    const tex = velvetTexture(f), group = sparkles(f);
+    this.velvetSparkles = group;
+    const T = {
+      gone: false,
+      dispose: () => {
+        if (T.gone) return; T.gone = true; this.temps.delete(T); tex.dispose();
+        group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      },
+    };
+    this.temps.add(T);
+    return new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  }
+
   /** Soft halo of the family look: three wide strokes along the outline, behind the fill, in the figure group only; the stencil draws each pixel of a layer once. */
   _glow(g) {
     const look = this.look(); this.glows = [];
@@ -154,7 +172,7 @@ export class Stage {
 
   setPalette(p) {
     Object.assign(this.pal, p);
-    if (this.fillMat) { this.fillMat.color.set(this.bodyColor()); this.fillMat.metalness = this.pal.metal || 0; this.fillMat.emissive.set(this.pal.emissive || '#000'); }
+    if (this.fillMat && !this.f?.velvet) { this.fillMat.color.set(this.bodyColor()); this.fillMat.metalness = this.pal.metal || 0; this.fillMat.emissive.set(this.pal.emissive || '#000'); }
     if (this.strokeMat) this.strokeMat.color.set(this.strokeColor());
     for (const l of this.lines) this.styleLine(l, l.userData.style);
     if (this.paperMesh) this.setPaper(this.paperKind);
@@ -184,13 +202,15 @@ export class Stage {
     this.f = f;
     this.fillGeo = new THREE.ShapeGeometry(figureShapes(f), 18);
     this.strokeGeo = strokeGeometry(f.parts.flatMap((p) => [p.outer, ...p.holes]), 0.045);
-    this.fillMat = new THREE.MeshStandardMaterial({ color: this.bodyColor(), roughness: 0.5, metalness: this.pal.metal || 0, emissive: this.pal.emissive || '#000', side: THREE.DoubleSide });
+    this.fillMat = f.velvet ? this._velvetMaterial(f)
+      : new THREE.MeshStandardMaterial({ color: this.bodyColor(), roughness: 0.5, metalness: this.pal.metal || 0, emissive: this.pal.emissive || '#000', side: THREE.DoubleSide });
     this.strokeMat = new THREE.MeshBasicMaterial({ color: this.strokeColor(), side: THREE.DoubleSide });
     const g = new THREE.Group();
     const fill = new THREE.Mesh(this.fillGeo, this.fillMat);
     const st = new THREE.Mesh(this.strokeGeo, this.strokeMat); st.position.z = 0.002;
     g.add(fill, st);
     this._glow(g);
+    if (f.velvet) g.add(this.velvetSparkles);
     this.elems = elementGeometries(f);
     for (const e of this.elems) {
       const m = new THREE.Mesh(e.geo, e.mat); m.position.z = e.z; g.add(m);

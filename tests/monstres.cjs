@@ -27,8 +27,8 @@ const IDS = Object.keys(EXPECT);
   // R-MONSTRES-01..04, 21..25, 61, 82 (node only)
   const mons = FIGURES.filter((f) => f.fam === 'monstres');
   assert.deepStrictEqual(mons.map((f) => f.id), IDS, 'six monsters in order');
-  assert.strictEqual(Object.keys(FAMILIES).pop(), 'monstres'); assert.strictEqual(FAMILIES.monstres, 'Monstres');
-  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock' });
+  assert.deepStrictEqual(Object.keys(FAMILIES).slice(-2), ['monstres', 'peluche']); assert.strictEqual(FAMILIES.monstres, 'Monstres');
+  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock', peluche: 'kawaii' });
   assert.deepStrictEqual(FAMILY_LOOKS, { monstres: { outline: '#0b0b10', glow: '#ff2a3c' } });
   assert.ok(FIGURES.indexOf(mons[0]) > FIGURES.findIndex((f) => f.fam === 'rock'), 'monsters come after the rock forms');
   const sym = {};

@@ -24,7 +24,7 @@ const EXPECT = {
   const { symmetryOf } = await import('../tools/symmetry.mjs');
 
   assert.strictEqual(FAMILIES.fruits, 'Fruits');
-  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock' });
+  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock', peluche: 'kawaii' });
   for (const id of IDS) {
     const f = FIGURES.find((x) => x.id === id);
     assert.ok(f, `${id} exists`); assert.strictEqual(f.fam, 'fruits'); assert.strictEqual(f.lvl, EXPECT[id].lvl);
@@ -57,7 +57,7 @@ const EXPECT = {
   await p.evaluate(() => window.__app.store.set('atelierFam', 'tout'));
   await p.click('[data-go=atelier]'); await p.waitForTimeout(400);
   const chips = await p.evaluate(() => [...document.querySelectorAll('#famChips .chip')].map((c) => c.dataset.f));
-  assert.deepStrictEqual(chips, ['tout', 'poly', 'lettre', 'kawaii', 'rosace', 'fruits'], 'kawaii chips');
+  assert.deepStrictEqual(chips, ['tout', 'poly', 'lettre', 'kawaii', 'rosace', 'fruits', 'peluche'], 'kawaii chips');
   await p.click('#famChips .chip[data-f=fruits]'); await p.waitForTimeout(300);
   const tiles = await p.evaluate(() => [...document.querySelectorAll('.fig-tile')].map((e) => e.dataset.id));
   assert.deepStrictEqual(tiles.sort(), [...IDS].sort(), 'fruits chip shows the six fruits');

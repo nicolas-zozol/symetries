@@ -1,5 +1,6 @@
 // Control sheet: the figures (from src/figdata.json) then the trials (computed), elements in their colours, family outline and glow.
 // Design: ./features/peluche/famille-monstres/famille-monstres.design.md (R-MONSTRES-42)
+// Design: ./features/peluche/famille-peluches/famille-peluches.design.md (R-VELOURS-47)
 import { FIGURES, TRIAL_FIGURES, ELEMENT_STROKE } from '../src/figures.js';
 import { FAMILY_LOOKS } from '../src/skins.js';
 import { symmetryOf } from './symmetry.mjs';
