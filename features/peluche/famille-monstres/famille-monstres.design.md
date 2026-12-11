@@ -1,8 +1,9 @@
 ---
 feature: famille-monstres
 infix: MONSTRES
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '1f63712'
 sources: '[story](famille-monstres.story.md), [brainstorm](famille-monstres.brainstorm.md), [epic](../peluche.epic.md), [figures-details story](../figures-details/figures-details.story.md)'
 ---
 

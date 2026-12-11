@@ -29,6 +29,7 @@ Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : 
 - `body[data-skin="kawaii"]` : pastel rose/lilas/menthe, police Fredoka, groupe fictif **MIRRORZ**, jingle « K-pop » synthétisé.
 - `body[data-skin="rock"]` : scène noire, cramoisi + jaune électrique, Metal Mania + Oswald, groupe fictif **THUNDERFOLD**, riff de guitare saturée synthétisé.
 - Côté CSS : variables par skin dans `src/style.css`. Côté 3D : palettes dans `src/skins.js` (`SKINS[skin].stage`), appliquées par `Stage.setPalette`.
+- Look par famille : `FAMILY_LOOKS` dans `src/skins.js` (contour et lueur). La famille `monstres` est cernée de noir `#0b0b10` avec une lueur rouge `#ff2a3c`, et n'apparaît qu'en rock.
 - Les mascottes sont des SVG **originaux** générés par `mascot()` dans `src/fx.js` (aucun personnage, artiste ou logo existant). Garder ce principe.
 
 ## Stack et contrainte n°1 : un seul fichier HTML
@@ -53,7 +54,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 
 ## Architecture (src/)
 
-- `figures.js` : les 50 figures `FIGURES`, `{id, name, fam, lvl, parts:[{outer, holes}], palette, elements, note, fill?, tolDeg?}`, et `TRIAL_FIGURES`, figures d'essai hors jeu de même forme, lues par `tools/` et les tests, jamais par `geom.js`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`, `fruits`. `FAMILY_SKIN` : famille réservée à un thème (`fruits` et `kawaii` en kawaii, `rock` en rock) ; une famille absente de `FAMILY_SKIN` s'affiche dans les deux thèmes. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `palette` : nom de couleur → hex. `fill` : nom de la couleur du corps de la figure (sinon couleur du thème). `tolDeg` : tolérance angulaire propre à la figure, remplace celle de l'appel. `elements` (optionnel) : `{pts, color, closed, w}`, tracés fermés ou ouverts posés sur le contour. `note` = explication affichée à la correction.
+- `figures.js` : les 56 figures `FIGURES`, `{id, name, fam, lvl, parts:[{outer, holes}], palette, elements, note, fill?, tolDeg?, blood?}`, et `TRIAL_FIGURES`, figures d'essai hors jeu de même forme, lues par `tools/` et les tests, jamais par `geom.js`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`, `fruits`, `monstres`. `blood` : `violet`, `rouge` ou `aucun` (absent : violet) ; seule la famille `monstres` le porte. `FAMILY_SKIN` : famille réservée à un thème (`fruits` et `kawaii` en kawaii, `rock` et `monstres` en rock) ; une famille absente de `FAMILY_SKIN` s'affiche dans les deux thèmes. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `palette` : nom de couleur → hex. `fill` : nom de la couleur du corps de la figure (sinon couleur du thème). `tolDeg` : tolérance angulaire propre à la figure, remplace celle de l'appel. `elements` (optionnel) : `{pts, color, closed, w}`, tracés fermés ou ouverts posés sur le contour. `note` = explication affichée à la correction.
 - `figdata.json` : **généré** par `tools/compute.mjs` pour `FIGURES`, `{id, c, axes:[degrés], hasCenter, bb}`. Ne pas éditer à la main.
 - `tools/symmetry.mjs` : `symmetryOf(f)`, axes, centre et cadre d'une figure, contour et éléments ensemble. Lève un refus nommant figure, élément et raison.
 - `geom.js` : fusionne figures + données (`ALL`), lignes `{p, u}`, `matchAxis(f, line, tolDeg, tolDist)`, `axisLine(f, k)`, `shuffle`.
@@ -63,7 +64,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - `fx.js` : confettis canvas 2D, toasts, mots flottants, mascottes SVG, photocards, overlay de célébration.
 - `audio.js` : synthé Web Audio, effets (`sfx`), jingles (`victory`), musique perso (IndexedDB).
 - `main.js` : shell. Écrans, thème, accueil, stockage `localStorage` (préfixe `symstars:`), attribution des photocards. Expose `window.__app` (tests et splash).
-- `skins.js` : palettes 3D et noms de scènes par thème.
+- `skins.js` : palettes 3D et noms de scènes par thème, look (contour, lueur) par famille (`FAMILY_LOOKS`).
 - `icons.js` : icônes SVG inline.
 - `splash.js` / `splash.css` : écran de chargement (voir plus bas). Script simple sans import, minifié à part.
 - `pwa/` : `manifest.webmanifest`, `sw.js` (gabarit, `__VERSION__` remplacé au build), `icons/` (générées par `tools/icons.mjs`).
@@ -110,6 +111,7 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 - `tests/*.cjs` : Playwright, émulation iPhone 13 et iPhone SE, WebGL via SwiftShader. `tests/lib.cjs` : `fastSplash(page)` avant `goto`, `splashGone(page)` après, pour tout parcours qui commence à l'accueil.
 - `i18n.cjs` : pages anglaise et espagnole sous `/math/symetries/en/` et `/es/` : `lang`, head, splash, accueil, les trois modes, aucune phrase française à l'écran, PWA propre à chaque langue ; redirection de la page française selon les langues du navigateur, pas pour un robot, y compris quand son worker la contrôle.
 - `fruits.cjs` : famille Fruits : nombre d'axes et centre des six fruits, reflet blanc, visibilité par thème, exclusion du Cahier, tolérance de l'orange, couleur du corps.
+- `monstres.cjs` : famille Monstres : axes et centre des six monstres, pièges (balafre, sourire, hémisphères), données de sang, visibilité rock seulement, exclusion du Cahier, look de scène (contour noir, lueur rouge, pliage).
 - `share.cjs` : bouton Partager : feuille du téléphone (partage, annulation), fiche de secours (WhatsApp, copie, fermeture), adresse de chaque langue, libellés sans débordement sur iPhone SE.
 - `splash.cjs` : choix du thème, musique au toucher, durée ≥ 3 s, scintillement au 5e chargement, fiche d'aide, bouton absent en mode installé. `pwa.cjs` : sert `dist/` sur localhost sous `/math/symetries/`, son chemin en ligne, vérifie manifeste, service worker, critères d'installation de Chrome et démarrage hors ligne. Ils jouent réellement (glissés sur les vrais axes calculés via `window.__app.stage`, rotation du calque, fiche complète du Cahier à 20/20) et écrivent des captures dans `tests/out/`.
 - Les attentes reposent sur l'état de l'UI (`waitForFunction` sur le texte des boutons et du prompt), pas sur des délais fixes : garder cette approche, les animations ont des durées variables.
