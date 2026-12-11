@@ -1,10 +1,12 @@
 ---
-lastUpdate: '2026-12-10'
+lastUpdate: '2026-12-11'
 feature: famille-peluches
 infix: VELOURS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-11'
+commit: 'dc3cd5b'
 dependsOn: figures-details
-reintegration: '2026-12-10'
+resolved: '2026-12-10'
 ---
 
 # Story : Famille kawaii Peluches en velours brodé
@@ -15,23 +17,38 @@ En tant qu'élève de 5e en thème kawaii, je veux une famille de peluches en ve
 
 ## Contexte & objectif
 
-La famille Peluches est la seule du thème kawaii qui reprend le style retenu du canvas : velours brodé, reflet satiné en miroir, yeux, nez et bouches pris dans un kit de pièces. La source est H-002 (`handoff/symetries/H-002-peluches-velours-brode-2026-12-06.md`), qui remplace H-001 §A en entier : rendu, liste et critères. Le poil et les six peluches de H-001 ne sont pas faits. Réf : Gap-PELUCHES-1, Gap-PELUCHES-2.
+Huit peluches (six symétriques, deux pièges) forment la famille `peluche`, propre au thème kawaii, absente du Cahier d'exos et atteignable en Idol Stage à partir de la scène 3. Elles sont assemblées depuis un kit de 17 pièces (yeux, nez, bouches) et rendues en velours brodé généré par le code, d'après H-002 qui remplace H-001 §A. Le déblocage par scène et par étoiles relève de `progression-familles`, l'accueil kawaii à 3 têtes n'est pas dessiné.
 
-Références visuelles : `canvas/KitVelours.dc.html`, `canvas/assets/velours-*.svg`, `kit-oeil-*`, `kit-nez-*`, `kit-bouche-*`. Ce sont des dessins, pas les figures du jeu : chaque figure est redéfinie avec une géométrie exactement symétrique. `StylesPeluches.dc.html` est du contexte : seul le style 1 est retenu, rien des styles 2 à 5. Tout est fait dans cette itération, sans découpage. Réf : OQ-PELUCHES-3.
+## Delivered
 
-La story attend `figures-details` : yeux, nez, bouche, joues et taches comptent pour les axes, le centre et le pliage. Le déblocage des peluches par scène et par étoiles relève de `progression-familles` ; l'accueil kawaii à 3 têtes en velours n'est pas dessiné (H-002, En attente), l'accueil actuel reste.
+### Requirements
 
-La famille a sa propre clé `peluche`, distincte de `kawaii` : une pastille dans la galerie de l'Atelier en thème kawaii, masquée en thème rock, absente du Cahier d'exos. Le Cahier ne pioche que dans les familles qu'il liste déjà, exactement ses figures actuelles : aucune nouvelle famille n'y entre. Réf : OQ-VELOURS-1.
+- R-VELOURS-01: `PLUSH_FIGURES` holds the 8 figures `p-boba`, `p-ours`, `p-chat`, `p-panda`, `p-mochi`, `p-dumpling`, `p-chat-tricolore`, `p-mochi-clin`, family `peluche`, levels 1, 1, 1, 2, 2, 2, 3, 3, with the eye, nose and mouth combinations of the H-002 §C table and their French names and correction notes.
+- R-VELOURS-02: `KIT` holds the 17 pieces of H-002 §B, each exactly symmetric about its own vertical axis, eye highlights centred; chevron, point, bec and o exist though no figure uses them.
+- R-VELOURS-03: one `PlushSpec` declares a peluche; nose and mouth sit on x = 0, the left eye is the exact mirror of the right one.
+- R-VELOURS-04: a trap is its base spec plus the single difference of H-002 §C (ear and spot colours, or the two eye kinds).
+- R-VELOURS-05: boba has 6 pearls in mirrored pairs and a centred straw; the white cat has a centred collar and bell; the dumpling's bun and the boba's lid carry a dotted seam.
+- R-VELOURS-21: `npm run figures` gives axes `[90]` and no centre for the 6 symmetric peluches, axes `[]` and no centre for the 2 traps.
+- R-VELOURS-22: eyes, nose, mouth, cheeks, spots, coloured ears, pearls, collar and bell are elements; seams, satin highlights, sparkles, grain, gradient and inner shadow are `velvet` decoration, never read by `tools/compute.mjs`.
+- R-VELOURS-23: `plushTrials()` gives 17 `TrialFigure`s on one trial body (the mochi dome with eyes `brode`, nose `point`, mouth `fil`), each differing from it by one piece, appended to `TRIAL_FIGURES`; each expects axes `[90]` and no centre, checked by `tests/symmetry.cjs` of figures-details.
+- R-VELOURS-24: the 44 existing entries of `src/figdata.json` stay byte-identical; the 8 peluches are appended after them.
+- R-VELOURS-25: `tests/peluches.cjs`, Playwright on `dist/index.html`, plays the edge cases below through the game and `window.__app.stage`, captures in kawaii under `tests/out/`; `npm test` runs it.
+- R-VELOURS-41: a peluche body is drawn with `velvetTexture`: top-centred radial gradient, fine grain, inner shadow, net outline, no fur.
+- R-VELOURS-42: `Velvet` declares highlights, seams and sparkles for x >= 0 only; the painter draws each and its mirror; `plush` throws on a point with x < 0.
+- R-VELOURS-43: the texture is mirror-symmetric pixel for pixel and the body material is unlit, so flipping the stage on the vertical axis changes no pixel beyond anti-aliasing.
+- R-VELOURS-44: the texture is generated once per `setFigure`, shared by the fold rig, disposed at the next `setFigure`.
+- R-VELOURS-45: cheeks follow the canvas example of each figure, `brode` or `floue`, always a mirrored pair.
+- R-VELOURS-46: `setPalette` keeps the velvet body; theme colours apply to outline, lines and verso only.
+- R-VELOURS-47: gallery thumbnail and control sheet show a peluche in its body colour with its elements.
+- R-VELOURS-61: `FAMILIES.peluche` is `'Peluches'`; `FAMILY_SKIN.peluche` is `'kawaii'`.
+- R-VELOURS-62: `pool(app)` holds no peluche in rock; `peluche` stays out of `CAHIER_FAMILIES`, so the Cahier draws exactly today's figures in both themes.
+- R-VELOURS-63: `idolPool(app, t)` holds peluches only for scene 3 (`t === 2`), traps included; the scene 3 draw keeps its current rule (4 figures of level 3, 2 of level 2 with 0 axis), so a trap may come up there.
+- R-VELOURS-64: in kawaii the gallery shows a `Peluches` chip, and `Toutes` includes the peluches; in rock no chip and no peluche, a stored `peluche` filter falls back to `Toutes`.
+- R-VELOURS-65: the home counter « {n} figures à plier » shows `pool(app).length`, so it equals the `Toutes` gallery count in each theme; `pool` is exported by `modes.js`.
+- R-VELOURS-81: the 8 names, 8 notes and `Peluches` are in `src/i18n/en.json` and `src/i18n/es.json`; the build reads them through `FIGURES` and `FAMILIES`, nothing is added to `tr(...)` calls.
+- R-VELOURS-82: each note names what gives or breaks the axis (two ear colours, two different eyes) and fits the correction panel of an iPhone SE in Spanish, checked on the `tests/out/i18n-*` captures in kawaii.
 
-## Liste des figures
-
-- Symétriques, 1 axe vertical, pas de centre : bubble tea (niveau 1, 6 perles par paires, paille centrée), nounours (1), chat blanc (1, collier et grelot centrés), panda (2), mochi en dôme (2), dumpling avec chignon (2).
-- Piège chat tricolore (niveau 3, 0 axe, pas de centre) : le chat blanc avec une oreille et une tache orange à gauche, une oreille et une tache grise à droite.
-- Piège mochi clin d'œil (niveau 3, 0 axe, pas de centre) : le mochi avec un œil perle et un œil étoile.
-- Combinaisons yeux / nez / bouche : voir le tableau de H-002 §C, repris tel quel.
-- Kit : 6 yeux (brodé, perle, étoile, rieur, chevron, panda), 5 nez (truffe, chat, ours, point, bec), 6 bouches (fil, ouverte, w, ours, oméga, o). Chevron, point, bec et o ne servent à aucune des 8 figures et existent quand même.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-VELOURS-1 : Étant donné le thème kawaii, Quand l'élève ouvre la famille Peluches, Alors elle voit les 8 figures de la liste, aux niveaux 1, 1, 1, 2, 2, 2, 3, 3, avec leurs noms et leurs notes de correction.
 - AC-VELOURS-2 : Étant donné une peluche symétrique, Quand l'élève cherche ses axes et son centre, Alors elle en trouve exactement un, vertical, et pas de centre ; yeux, nez, bouche, joues et taches comptent dans ce calcul, les coutures pointillées, étincelles et reflets décoratifs non.
@@ -43,14 +60,18 @@ La famille a sa propre clé `peluche`, distincte de `kawaii` : une pastille dans
 
 ## Boundaries
 
-Aucune API entre apps ou modules créée, modifiée ou supprimée : tout reste dans l'app unique `symetries` (`src/`, `tools/`). Le rendu est généré par le code, sans image ni fichier externe.
+Aucune API entre apps ou modules créée, modifiée ou supprimée : tout reste dans l'app unique `symetries` (`src/`, `tools/`). Le rendu est généré par le code, sans image ni fichier externe. Le package `src` gagne `plush.js` (kit et 8 peluches, module pur sans DOM ni `three`) et `velvet.js` (texture de velours).
+
+## Decisions
+
+- 2026-12-11 — Soumise sur validation utilisateur accordée par la demande boss atw. Why: implémentation commitée (dc3cd5b), checkbot vert.
 
 ## Documentation updates
 
-- change le nombre de figures et la liste des familles dans CLAUDE.md — why: la famille Peluches et le kit de pièces s'ajoutent aux 44 figures.
-- change le rendu des peluches dans handoff/symetries/JOURNAL.md — why: H-002 est porté dans le code, à noter dans « Changements venus du code ».
+- changed le nombre de figures (64), la famille `peluche` réservée au kawaii, `src/plush.js`, `src/velvet.js` et `tests/peluches.cjs` dans `CLAUDE.md`
+- changed le rendu des peluches (H-002 porté dans le code) dans `handoff/symetries/JOURNAL.md`
 
 ## Dependencies
 
-- Dep 1: figures-details (calcul de symétrie et pliage des éléments dessinés).
-- Dep 2: progression-familles gère le déblocage par scène et par étoiles, hors de cette story.
+- Dep 1: `figures-details` SUBMITTED — lifted
+- Dep 2: `progression-familles` gère le déblocage par scène et par étoiles, hors de cette story.

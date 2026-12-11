@@ -39,6 +39,7 @@
 
 | Date | Source | Changement | Suite |
 |---|---|---|---|
+| 2026-12-11 | dc3cd5b | Peluches en velours brodé (H-002) portées dans le code : famille `peluche`, kit de 17 pièces (`src/plush.js`, `src/velvet.js`), huit figures et deux pièges | Accueil kawaii à 3 têtes en velours : pas encore dessiné |
 
 ## RFI
 

@@ -1,8 +1,9 @@
 ---
 feature: famille-peluches
 infix: VELOURS
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: 'dc3cd5b'
 sources: 'famille-peluches.story.md, famille-peluches.brainstorm.md, ../peluche.epic.md, ../figures-details/figures-details.story.md'
 ---
 
