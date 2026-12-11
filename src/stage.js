@@ -1,5 +1,11 @@
-// Three.js stage: a flat figure seen from the front, axis drawing, 3D folds and half-turns.
+/**
+ * Package stage — Three.js stage: a flat figure seen from the front, axis drawing, 3D folds and half-turns.
+ *
+ * Design: ./features/peluche/figures-details/figures-details.design.md
+ * Requirements: R-FIGDETAILS-41, R-FIGDETAILS-42, R-FIGDETAILS-43
+ */
 import * as THREE from 'three';
+import { ELEMENT_STROKE } from './figures.js';
 
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -19,26 +25,44 @@ function gridTexture(line, bg) {
   return t;
 }
 
-export function strokeGeometry(rings, w) {
+/** Triangles of a stroke of width w along each polyline; closed=false leaves the last point open, with round caps. */
+export function strokeGeometry(rings, w, closed = true) {
   const pos = []; const h = w / 2; const seg = 10;
+  const cap = (a) => {
+    for (let k = 0; k < seg; k++) {
+      const t1 = (k / seg) * 2 * Math.PI, t2 = ((k + 1) / seg) * 2 * Math.PI;
+      pos.push(a[0], a[1], 0, a[0] + h * Math.cos(t1), a[1] + h * Math.sin(t1), 0, a[0] + h * Math.cos(t2), a[1] + h * Math.sin(t2), 0);
+    }
+  };
   for (const r of rings) {
     const n = r.length;
-    for (let i = 0; i < n; i++) {
+    const count = closed ? n : n - 1;
+    for (let i = 0; i < count; i++) {
       const a = r[i], b = r[(i + 1) % n];
       const dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1;
       const nx = (-dy / L) * h, ny = (dx / L) * h;
       pos.push(a[0] + nx, a[1] + ny, 0, a[0] - nx, a[1] - ny, 0, b[0] + nx, b[1] + ny, 0, b[0] + nx, b[1] + ny, 0, a[0] - nx, a[1] - ny, 0, b[0] - nx, b[1] - ny, 0);
-      for (let k = 0; k < seg; k++) {
-        const t1 = (k / seg) * 2 * Math.PI, t2 = ((k + 1) / seg) * 2 * Math.PI;
-        pos.push(a[0], a[1], 0, a[0] + h * Math.cos(t1), a[1] + h * Math.sin(t1), 0, a[0] + h * Math.cos(t2), a[1] + h * Math.sin(t2), 0);
-      }
+      cap(a);
     }
+    if (!closed) cap(r[n - 1]);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   const nor = new Float32Array(pos.length); for (let i = 2; i < nor.length; i += 3) nor[i] = 1;
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   return g;
+}
+
+/** One geometry and material per element of f, in list order, with its palette colour and its height above the outline. */
+export function elementGeometries(f) {
+  return (f.elements || []).map((el, i) => {
+    const closed = el.closed !== false;
+    const geo = closed
+      ? new THREE.ShapeGeometry(new THREE.Shape(el.pts.map(([x, y]) => new THREE.Vector2(x, y))))
+      : strokeGeometry([el.pts], el.w ?? ELEMENT_STROKE, false);
+    const color = f.palette[el.color];
+    return { geo, color, mat: new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }), z: 0.004 + i * 0.0005 };
+  });
 }
 
 export function figureShapes(f) {
@@ -133,7 +157,7 @@ export class Stage {
     this.world.rotation.set(0, 0, 0);
     this.clearLines(); this.clearMarks();
     if (this.figGroup) { this.root.remove(this.figGroup); }
-    this.fillGeo?.dispose(); this.strokeGeo?.dispose();
+    this.fillGeo?.dispose(); this.strokeGeo?.dispose(); this.elems?.forEach((e) => { e.geo.dispose(); e.mat.dispose(); });
     this.f = f;
     this.fillGeo = new THREE.ShapeGeometry(figureShapes(f), 18);
     this.strokeGeo = strokeGeometry(f.parts.flatMap((p) => [p.outer, ...p.holes]), 0.045);
@@ -142,7 +166,12 @@ export class Stage {
     const g = new THREE.Group();
     const fill = new THREE.Mesh(this.fillGeo, this.fillMat);
     const st = new THREE.Mesh(this.strokeGeo, this.strokeMat); st.position.z = 0.002;
-    g.add(fill, st); this.root.add(g); this.figGroup = g;
+    g.add(fill, st);
+    this.elems = elementGeometries(f);
+    for (const e of this.elems) {
+      const m = new THREE.Mesh(e.geo, e.mat); m.position.z = e.z; g.add(m);
+    }
+    this.root.add(g); this.figGroup = g;
     const [x0, y0, x1, y1] = f.bb;
     this.root.position.set(-(x0 + x1) / 2, -(y0 + y1) / 2, 0);
     this.R = Math.max(1.05, Math.max(x1 - x0, y1 - y0) / 2) + 0.32; this._frame();
@@ -237,7 +266,17 @@ export class Stage {
     const u = new THREE.Vector3(line.u[0], line.u[1], 0);
     const crossZ = line.u[0] * -n[1] - line.u[1] * -n[0];
     const sign = crossZ > 0 ? 1 : -1;
+    if (this.elems.length) bBack.material.depthWrite = false;
     const meshes = [aFill, aSt, bFront, bBack, bSt, bSt2];
+    for (const e of this.elems) {
+      const basic = (side, transparent) => new THREE.MeshBasicMaterial({ color: e.color, side, transparent });
+      const a = mk(e.geo, basic(THREE.DoubleSide, true), e.z); a.renderOrder = 5;
+      const bf = mk(e.geo, basic(THREE.FrontSide, false), e.z);
+      const bb = mk(e.geo, basic(THREE.BackSide, false), -e.z);
+      rig.add(a); holder.add(bf, bb);
+      this._clip(a, planeA); this._clip(bf, planeB); this._clip(bb, planeB);
+      meshes.push(a, bf, bb);
+    }
     const F = {
       rig, bBack, bFront, t: 0,
       set: (t) => { F.t = t; pivot.quaternion.setFromAxisAngle(u, sign * Math.PI * t); pivot.position.z = 0.014 * Math.min(1, t * 1.3); },
@@ -287,14 +326,18 @@ export class Stage {
     const fm = new THREE.MeshBasicMaterial({ color: this.pal.calque, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
     const sm = new THREE.MeshBasicMaterial({ color: this.pal.calque, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
     holder.add(new THREE.Mesh(this.fillGeo, fm)); const s = new THREE.Mesh(this.strokeGeo, sm); s.position.z = 0.002; holder.add(s);
+    const ems = (this.elems || []).map((e) => {
+      const m = new THREE.Mesh(e.geo, new THREE.MeshBasicMaterial({ color: e.color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+      m.position.z = 0.004 + e.z; holder.add(m); return m.material;
+    });
     pivot.renderOrder = 15; this.root.add(pivot);
     const C = {
       gone: false,
       a: 0, pivot,
       set: (a) => { C.a = a; pivot.rotation.z = a; const k = Math.sin(Math.min(Math.PI, Math.abs(a))); pivot.position.z = 0.03 + 0.22 * k; },
       color: (c) => { fm.color.set(c); sm.color.set(c); },
-      dispose: () => { if (C.gone) return; C.gone = true; this.temps.delete(C); this.root.remove(pivot); fm.dispose(); sm.dispose(); },
-      fade: async () => { if (C.gone) return; await this.tween(0.35, (t) => { fm.opacity = 0.32 * (1 - t); sm.opacity = 0.95 * (1 - t); }); C.dispose(); },
+      dispose: () => { if (C.gone) return; C.gone = true; this.temps.delete(C); this.root.remove(pivot); fm.dispose(); sm.dispose(); ems.forEach((m) => m.dispose()); },
+      fade: async () => { if (C.gone) return; await this.tween(0.35, (t) => { fm.opacity = 0.32 * (1 - t); sm.opacity = 0.95 * (1 - t); ems.forEach((m) => { m.opacity = 0.9 * (1 - t); }); }); C.dispose(); },
     };
     this.temps.add(C);
     return C;

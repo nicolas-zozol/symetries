@@ -1,4 +1,11 @@
+/**
+ * Package figures — the 44 figures of the symmetry game and the trial figures, with their drawn elements.
+ *
+ * Design: ./features/peluche/figures-details/figures-details.design.md
+ * Requirements: R-FIGDETAILS-01, R-FIGDETAILS-02, R-FIGDETAILS-03, R-FIGDETAILS-04, R-FIGDETAILS-61
+ */
 // Figures for the symmetry game. Coordinates: y up, figure fits roughly in [-1,1].
+// An element: { pts, color (a name of the figure's palette), closed = true, w = ELEMENT_STROKE }; figure: { palette, elements }.
 // Each figure: { id, name, fam, lvl, parts:[{outer:[[x,y]...], holes:[[...]...]}], note }
 // fam: poly | lettre | kawaii | rock | rosace   ·   lvl: 1 easy, 2 medium, 3 hard
 
@@ -183,3 +190,44 @@ export const FAMILIES = {
   rock: 'Formes rock',
   rosace: 'Rosaces et frises',
 };
+
+/** Default stroke width of an open element. */
+export const ELEMENT_STROKE = 0.03;
+
+// ───── Figures d'essai : hors jeu, lues par tools/ et tests/ seulement (jamais par geom.js ni les modes).
+const egg = (a, b, n = 64) => Array.from({ length: n }, (_, k) => { const t = (2 * Math.PI * k) / n; return [a * Math.cos(t) * (1 + 0.2 * Math.sin(t)), b * Math.sin(t)]; });
+const EPAL = { eye: '#2b1b2e', tear: '#4da3ff', seed: '#6b3f1d', orange: '#ff8a3d', grey: '#9aa0a6', pink: '#ff4f9a' };
+const eyes = (r1, r2, color = 'eye') => [{ pts: circle(-0.35, 0.1, r1, 24), color }, { pts: circle(0.35, 0.1, r2, 24), color }];
+const smile = { pts: arc(0, -0.1, 0.3, 200, 340, 12), color: 'eye', closed: false };
+const bean = [[-0.2, 0], [-0.05, 0.12], [0.15, 0.1], [0.22, -0.03], [0.05, -0.08], [-0.1, -0.02]];
+const diamond = (cx, cy, r) => [[cx, cy + r], [cx + r, cy], [cx, cy - r], [cx - r, cy]];
+const drop = (cx, cy) => [[cx, cy + 0.12], [cx + 0.06, cy], [cx, cy - 0.06], [cx - 0.06, cy]];
+const whisker = (sx, w) => ({ pts: [[sx * 0.5, -0.05], [sx * 0.8, -0.12]], color: 'eye', closed: false, w });
+
+/** Out-of-game figures with their expected axes and centre, read by tools/ and tests/ only. */
+export const TRIAL_FIGURES = [
+  { id: 'essai-mochi-yeux', name: 'Essai : mochi, yeux et bouche', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [...eyes(0.1, 0.1), smile], expect: { axes: [90], hasCenter: false } },
+  { id: 'essai-yeux-types', name: 'Essai : deux types d\'yeux', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [{ pts: circle(-0.35, 0.1, 0.1, 24), color: 'eye' }, { pts: diamond(0.35, 0.1, 0.1), color: 'eye' }], expect: { axes: [], hasCenter: false } },
+  { id: 'essai-yeux-inegaux', name: 'Essai : un œil un peu plus grand', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: eyes(0.1, 0.105), expect: { axes: [], hasCenter: false } },
+  { id: 'essai-larme', name: 'Essai : une seule larme', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [...eyes(0.1, 0.1), { pts: drop(-0.35, -0.12), color: 'tear' }], expect: { axes: [], hasCenter: false } },
+  { id: 'essai-graine', name: 'Essai : graine haricot centrée', parts: [P(egg(0.8, 0.6))], palette: EPAL,
+    elements: [{ pts: bean, color: 'seed' }], expect: { axes: [], hasCenter: false } },
+  { id: 'essai-taches-couleurs', name: 'Essai : taches orange et grise', parts: [P(egg(0.8, 0.6))], palette: EPAL,
+    elements: [{ pts: circle(-0.35, 0.2, 0.12, 24), color: 'orange' }, { pts: circle(0.35, 0.2, 0.12, 24), color: 'grey' }], expect: { axes: [], hasCenter: false } },
+  { id: 'essai-taches-memes', name: 'Essai : deux taches orange', parts: [P(egg(0.8, 0.6))], palette: EPAL,
+    elements: [{ pts: circle(-0.35, 0.2, 0.12, 24), color: 'orange' }, { pts: circle(0.35, 0.2, 0.12, 24), color: 'orange' }], expect: { axes: [90], hasCenter: false } },
+  { id: 'essai-teintes-egales', name: 'Essai : deux noms, même couleur', parts: [P(egg(0.8, 0.6))], palette: { a: '#FF8A3D', b: '#ff8a3d' },
+    elements: [{ pts: circle(-0.35, 0.2, 0.12, 24), color: 'a' }, { pts: circle(0.35, 0.2, 0.12, 24), color: 'b' }], expect: { axes: [90], hasCenter: false } },
+  { id: 'essai-centre-garde', name: 'Essai : taches opposées', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [{ pts: circle(0.4, 0.2, 0.1, 24), color: 'pink' }, { pts: circle(-0.4, -0.2, 0.1, 24), color: 'pink' }], expect: { axes: [], hasCenter: true } },
+  { id: 'essai-etoile-seule', name: 'Essai : une étoile sur l\'axe', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [{ pts: shift(star(5, 0.15, 0.07), 0, 0.3), color: 'tear' }], expect: { axes: [90], hasCenter: false } },
+  { id: 'essai-moustaches', name: 'Essai : moustaches en miroir', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [whisker(-1), whisker(1)], expect: { axes: [90], hasCenter: false } },
+  { id: 'essai-moustaches-epaisseurs', name: 'Essai : moustaches d\'épaisseurs différentes', parts: [P(ellipse(0.9, 0.6))], palette: EPAL,
+    elements: [whisker(-1, 0.03), whisker(1, 0.05)], expect: { axes: [], hasCenter: false } },
+];

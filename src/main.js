@@ -1,6 +1,6 @@
 import { Stage } from './stage.js';
 import { ALL } from './geom.js';
-import { FAMILIES } from './figures.js';
+import { FAMILIES, ELEMENT_STROKE } from './figures.js';
 import * as A from './audio.js';
 import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast } from './fx.js';
 import { I } from './icons.js';
@@ -93,11 +93,16 @@ app.awardCard = () => {
 app.cardReveal = (i) => i == null ? '' : `<div class="cel-unlock"><p>${tr('Nouvelle photocard !')}</p>${cardHTML(app.skin, i, true)}</div>`;
 
 // ───────────────────────── figure thumbnail (SVG)
+/** SVG thumbnail of a figure: outline, then its elements in their palette colours. */
 app.thumb = (f) => {
   const [x0, y0, x1, y1] = f.bb; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; const s = 40 / Math.max(x1 - x0, y1 - y0, 1.4);
+  const P = (pts) => pts.map(([x, y]) => `${(50 + (x - cx) * s).toFixed(1)},${(50 - (y - cy) * s).toFixed(1)}`).join('L');
   let d = '';
-  for (const p of f.parts) for (const r of [p.outer, ...p.holes]) d += 'M' + r.map(([x, y]) => `${(50 + (x - cx) * s).toFixed(1)},${(50 - (y - cy) * s).toFixed(1)}`).join('L') + 'Z';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill-rule="evenodd" class="thumb-fill"/></svg>`;
+  for (const p of f.parts) for (const r of [p.outer, ...p.holes]) d += 'M' + P(r) + 'Z';
+  const els = (f.elements || []).map((el) => el.closed === false
+    ? `<path d="M${P(el.pts)}" fill="none" stroke="${f.palette[el.color]}" stroke-width="${((el.w ?? ELEMENT_STROKE) * s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M${P(el.pts)}Z" fill="${f.palette[el.color]}"/>`).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill-rule="evenodd" class="thumb-fill"/>${els}</svg>`;
 };
 
 // ───────────────────────── theme switching
