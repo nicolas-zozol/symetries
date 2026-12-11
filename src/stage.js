@@ -129,9 +129,11 @@ export class Stage {
   }
   flushTweens() { const t = this.tweens; this.tweens = []; t.forEach((tw) => { try { tw.fn(1); } catch (e) {} tw.res(); }); }
 
+  bodyColor() { return this.f?.fill ? this.f.palette[this.f.fill] : this.pal.fill; }
+
   setPalette(p) {
     Object.assign(this.pal, p);
-    if (this.fillMat) { this.fillMat.color.set(this.pal.fill); this.fillMat.metalness = this.pal.metal || 0; this.fillMat.emissive.set(this.pal.emissive || '#000'); }
+    if (this.fillMat) { this.fillMat.color.set(this.bodyColor()); this.fillMat.metalness = this.pal.metal || 0; this.fillMat.emissive.set(this.pal.emissive || '#000'); }
     if (this.strokeMat) this.strokeMat.color.set(this.pal.stroke);
     for (const l of this.lines) this.styleLine(l, l.userData.style);
     if (this.paperMesh) this.setPaper(this.paperKind);
@@ -161,7 +163,7 @@ export class Stage {
     this.f = f;
     this.fillGeo = new THREE.ShapeGeometry(figureShapes(f), 18);
     this.strokeGeo = strokeGeometry(f.parts.flatMap((p) => [p.outer, ...p.holes]), 0.045);
-    this.fillMat = new THREE.MeshStandardMaterial({ color: this.pal.fill, roughness: 0.5, metalness: this.pal.metal || 0, emissive: this.pal.emissive || '#000', side: THREE.DoubleSide });
+    this.fillMat = new THREE.MeshStandardMaterial({ color: this.bodyColor(), roughness: 0.5, metalness: this.pal.metal || 0, emissive: this.pal.emissive || '#000', side: THREE.DoubleSide });
     this.strokeMat = new THREE.MeshBasicMaterial({ color: this.pal.stroke, side: THREE.DoubleSide });
     const g = new THREE.Group();
     const fill = new THREE.Mesh(this.fillGeo, this.fillMat);

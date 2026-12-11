@@ -323,5 +323,18 @@
  "Partager le jeu": "Compartir el juego",
  "Copier le lien": "Copiar el enlace",
  "Lien copié !": "¡Enlace copiado!",
- "Fermer": "Cerrar"
+ "Fermer": "Cerrar",
+ "Fruits": "Frutas",
+ "Fraise": "Fresa",
+ "Cerises": "Cerezas",
+ "Pastèque (demi-tranche)": "Sandía (media rodaja)",
+ "Kiwi (tranche)": "Kiwi (rodaja)",
+ "Tranche d'orange": "Rodaja de naranja",
+ "Banane": "Plátano",
+ "Les graines sont en miroir de part et d'autre de l'axe vertical.": "Las semillas son un espejo a cada lado del eje vertical.",
+ "Deux cerises, deux queues qui se rejoignent : l'axe passe par le point d'attache.": "Dos cerezas, dos rabillos que se juntan: el eje pasa por el punto de unión.",
+ "Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même.": "Media rodaja: solo el eje vertical. Sin centro, la rodaja al revés ya no es la misma.",
+ "Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit.": "Como un óvalo: un eje horizontal, uno vertical y el centro en el corazón de la fruta.",
+ "10 quartiers : 10 axes, et un centre car 10 est pair.": "10 gajos: 10 ejes y un centro porque 10 es par.",
+ "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trampa: parece regular, pero ningún pliegue funciona."
 }

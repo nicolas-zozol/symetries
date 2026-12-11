@@ -6,10 +6,16 @@ import { I } from './icons.js';
 import { wait, easeInOut } from './stage.js';
 import { SKINS } from './skins.js';
 import { tr, plural, num } from './i18n.js';
+import { FAMILIES, FAMILY_SKIN } from './figures.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const nAxes = (n) => (n === 0 ? tr('aucun axe') : `${n} ${plural(n, tr('axe'), tr('axes'))}`);
-const pool = (app) => ALL.filter((f) => f.fam !== (app.skin === 'rock' ? 'kawaii' : 'rock'));
+const visible = (app, fam) => (FAMILY_SKIN[fam] ?? app.skin) === app.skin;
+/** Figures of the current theme: families shown in both themes or tied to app.skin. */
+export const pool = (app) => ALL.filter((f) => visible(app, f.fam));
+export const CAHIER_FAMILIES = ['poly', 'lettre', 'kawaii', 'rock', 'rosace'];
+/** Figures the Cahier may draw: the theme pool restricted to the Cahier families. */
+export const cahierPool = (app) => pool(app).filter((f) => CAHIER_FAMILIES.includes(f.fam));
 
 function setupStage(app, { paper = null, mode = '' } = {}) {
   document.querySelector('#game').dataset.mode = mode;
@@ -231,7 +237,7 @@ export function idolMode(app) {
 export function atelierGallery(app, famSel) {
   app.newToken();
   app.show('gallery');
-  const fams = ['tout', 'poly', 'lettre', app.skin === 'rock' ? 'rock' : 'kawaii', 'rosace'];
+  const fams = ['tout', ...Object.keys(FAMILIES).filter((k) => visible(app, k))];
   let cur = famSel || app.store.get('atelierFam', 'tout');
   if (!fams.includes(cur)) cur = 'tout';
   const stars = app.store.get('atelierStars', {});
@@ -454,7 +460,7 @@ export function cahierMode(app) {
   const st = setupStage(app, { paper: 'grid', mode: 'cahier' });
   const ui = app.ui; let tok = app.newToken();
   backTo(app, () => app.goHome());
-  const P = pool(app);
+  const P = cahierPool(app);
   const take = (lv, n) => shuffle(P.filter((f) => f.lvl === lv)).slice(0, n);
   const list = [...take(1, 3), ...take(2, 4), ...take(3, 3)];
   const res = [];

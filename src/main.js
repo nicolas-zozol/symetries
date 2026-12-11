@@ -1,10 +1,10 @@
 import { Stage } from './stage.js';
-import { ALL } from './geom.js';
+import { ALL, fig, matchAxis } from './geom.js';
 import { FAMILIES, ELEMENT_STROKE } from './figures.js';
 import * as A from './audio.js';
 import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast } from './fx.js';
 import { I } from './icons.js';
-import { idolMode, atelierGallery, cahierMode } from './modes.js';
+import { idolMode, atelierGallery, cahierMode, pool, cahierPool } from './modes.js';
 import { openBonus, closeBonus } from './bonus.js';
 import { tr, plural, num } from './i18n.js';
 
@@ -102,7 +102,7 @@ app.thumb = (f) => {
   const els = (f.elements || []).map((el) => el.closed === false
     ? `<path d="M${P(el.pts)}" fill="none" stroke="${f.palette[el.color]}" stroke-width="${((el.w ?? ELEMENT_STROKE) * s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`
     : `<path d="M${P(el.pts)}Z" fill="${f.palette[el.color]}"/>`).join('');
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill-rule="evenodd" class="thumb-fill"/>${els}</svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill-rule="evenodd" class="thumb-fill"${f.fill ? ` style="fill:${f.palette[f.fill]}"` : ''}/>${els}</svg>`;
 };
 
 // ───────────────────────── theme switching
@@ -236,5 +236,8 @@ function go(where) {
 }
 app.go = go;
 app.FAMILIES = FAMILIES;
+app.pool = () => pool(app);
+app.cahierPool = () => cahierPool(app);
+app.geom = { fig, matchAxis };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -1,13 +1,16 @@
 /**
- * Package figures — the 44 figures of the symmetry game and the trial figures, with their drawn elements.
+ * Package figures — the 50 figures of the symmetry game and the trial figures, with their drawn elements.
  *
  * Design: ./features/peluche/figures-details/figures-details.design.md
  * Requirements: R-FIGDETAILS-01, R-FIGDETAILS-02, R-FIGDETAILS-03, R-FIGDETAILS-04, R-FIGDETAILS-61
+ * Design: ./features/peluche/famille-fruits/famille-fruits.design.md
+ * Requirements: R-FRUITS-01, R-FRUITS-02, R-FRUITS-04, R-FRUITS-05, R-FRUITS-06, R-FRUITS-07, R-FRUITS-21, R-FRUITS-41
  */
 // Figures for the symmetry game. Coordinates: y up, figure fits roughly in [-1,1].
 // An element: { pts, color (a name of the figure's palette), closed = true, w = ELEMENT_STROKE }; figure: { palette, elements }.
 // Each figure: { id, name, fam, lvl, parts:[{outer:[[x,y]...], holes:[[...]...]}], note }
-// fam: poly | lettre | kawaii | rock | rosace   ·   lvl: 1 easy, 2 medium, 3 hard
+// fam: poly | lettre | kawaii | rock | rosace | fruits   ·  fill: palette name of the body (else theme colour)  ·  tolDeg: own angular tolerance
+//   lvl: 1 easy, 2 medium, 3 hard
 
 const D = Math.PI / 180;
 const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
@@ -76,6 +79,128 @@ function skull() {
   const holes = [circle(-0.3, 0.12, 0.19, 32), circle(0.3, 0.12, 0.19, 32), [[0, -0.1], [-0.09, -0.3], [0.09, -0.3]]];
   return [P(outer, holes)];
 }
+
+// ───── Fruits: built in the coordinates of the reference SVGs (400 x 400, y down), brought back to [-1, 1] by px.
+const px = (x, y) => [(x - 200) / 190, (215 - y) / 190];
+const mx = ([x, y]) => [400 - x, y];
+const bez2 = (a, b, c, n) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; });
+const bez3 = (a, b, c, d, n) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; });
+const ell = (cx, cy, rx, ry, n = 12, rotDeg = 0) => Array.from({ length: n }, (_, k) => {
+  const t = (2 * Math.PI * k) / n, a = rotDeg * D;
+  const x = rx * Math.cos(t), y = ry * Math.sin(t);
+  return [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)];
+});
+/** Polygon moved inward by d along its edges (mitred corners), whatever its winding. */
+function inset(pts, d) {
+  const area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  const sgn = area > 0 ? 1 : -1;
+  const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  return pts.map((p, i) => {
+    const e1 = unit(pts[(i + pts.length - 1) % pts.length], p), e2 = unit(p, pts[(i + 1) % pts.length]);
+    const n1 = [-e1[1] * sgn, e1[0] * sgn], n2 = [-e2[1] * sgn, e2[0] * sgn];
+    const k = d / (1 + n1[0] * n2[0] + n1[1] * n2[1]);
+    return [p[0] + (n1[0] + n2[0]) * k, p[1] + (n1[1] + n2[1]) * k];
+  });
+}
+
+function fraise() {
+  const right = [...bez3([200, 385], [280, 350], [342, 250], [330, 175], 16), ...bez3([330, 175], [320, 120], [260, 115], [200, 128], 16).slice(1).filter((p) => p[0] >= 284)];
+  const tips = [[280, 118], [240, 80], [210, 92], [200, 45]];
+  const outline = [...right, ...tips, ...tips.slice(0, 3).reverse().map(mx), ...right.slice(1).reverse().map(mx)].map(([x, y]) => px(x, y));
+  const star = [[200, 140], [150, 128], [120, 118], [160, 80], [190, 92], [200, 45], [210, 92], [240, 80], [280, 118], [250, 128]].map(([x, y]) => px(x, y));
+  const seed = ([x, y]) => { const [a, b] = px(x, y); return { pts: ell(a, b, 6 / 190, 9 / 190), color: 'seed' }; };
+  const seeds = [[200, 150], [160, 175], [240, 175], [130, 210], [200, 205], [270, 210], [165, 245], [235, 245], [140, 280], [200, 280], [260, 280], [175, 320], [225, 320], [200, 355]].map(seed);
+  const [sx, sy] = px(200, 175);
+  return { parts: [P(outline)], elements: [{ pts: inset(star, 0.03), color: 'leaf' }, ...seeds, { pts: ell(sx, sy, 31.9 / 190, 10 / 190, 24), color: 'shine' }] };
+}
+
+function cerises() {
+  const w = 22, J = [200, 70], P1 = [230, 160], P2 = [272, 262], D_ = [272, 292];
+  const stem = bez2(J, P1, P2, 40);
+  const at = (t) => [2 * (1 - t) * (P1[0] - J[0]) + 2 * t * (P2[0] - P1[0]), 2 * (1 - t) * (P1[1] - J[1]) + 2 * t * (P2[1] - P1[1])];
+  const side = (k, s) => { const [tx, ty] = at(k / 40); const L = Math.hypot(tx, ty); return [stem[k][0] + (-ty / L) * s, stem[k][1] + (tx / L) * s]; };
+  const end = stem.findIndex((p) => Math.hypot(p[0] - D_[0], p[1] - D_[1]) <= 72) - 1;
+  const inner = Array.from({ length: end + 1 }, (_, k) => side(k, w / 2));
+  const outer = Array.from({ length: end + 1 }, (_, k) => side(k, -w / 2));
+  const i = inner.findIndex((p) => p[0] >= 200);
+  const f = (200 - inner[i - 1][0]) / (inner[i][0] - inner[i - 1][0]);
+  const I = [200, inner[i - 1][1] + f * (inner[i][1] - inner[i - 1][1])];
+  const chain = [I, ...inner.slice(i), ...outer.slice(6).reverse(), ...bez2(outer[6], [236, 92], [270, 70], 10).slice(1), ...bez2([270, 70], [240, 40], J, 10).slice(1)];
+  const crown = [...chain, ...chain.slice(1, -1).reverse().map(mx)].map(([x, y]) => px(x, y));
+  const last = stem.map((p, k) => k).filter((k) => Math.hypot(stem[k][0] - D_[0], stem[k][1] - D_[1]) >= 78).pop();
+  const stemLine = stem.slice(3, last + 1).map(([x, y]) => px(x, y));
+  const mirror = stemLine.map(([x, y]) => [-x, y]);
+  const [rx, ry] = px(272, 292), [lx] = px(128, 292);
+  return {
+    parts: [P(crown), P(circle(rx, ry, 72 / 190, 48)), P(circle(lx, ry, 72 / 190, 48))],
+    elements: [{ pts: inset(crown, 0.03), color: 'leaf' }, { pts: stemLine, color: 'stem', closed: false, w: 0.05 }, { pts: mirror, color: 'stem', closed: false, w: 0.05 }],
+  };
+}
+
+function pasteque() {
+  const R = 180 / 190, y0 = -0.03;
+  const seeds = [[200, 175], [150, 160], [250, 160], [105, 145], [295, 145], [175, 210], [225, 210], [130, 195], [270, 195]].map(([x, y]) => ({ pts: ell((x - 200) / 190, (120 - y) / 190, 7 / 190, 12 / 190), color: 'seed' }));
+  return {
+    parts: [P(arc(0, 0, R, 180, 360, 60))],
+    elements: [{ pts: arc(0, y0, 166 / 190, 180, 360, 60), color: 'band' }, { pts: arc(0, y0, 152 / 190, 180, 360, 60), color: 'flesh' }, ...seeds, { pts: ell(0, (120 - 148) / 190, 49.5 / 190, 6 / 190, 24), color: 'shine' }],
+  };
+}
+
+function kiwi() {
+  const A = 70 / 180, B = 52 / 180;
+  const seeds = Array.from({ length: 20 }, (_, k) => {
+    const t = (2 * Math.PI * k) / 20, x = A * Math.cos(t), y = B * Math.sin(t);
+    return { pts: ell(x, y, 8 / 180, 4 / 180, 12, (Math.atan2(y, x) * 180) / Math.PI), color: 'seed' };
+  });
+  return {
+    parts: [P(ellipse(172 / 180, 132 / 180, 64))],
+    elements: [{ pts: ellipse(160 / 180, 120 / 180, 64), color: 'flesh' }, { pts: ellipse(48 / 180, 34 / 180, 48), color: 'core' }, ...seeds, { pts: ell(0, 0, 0.13, 0.035, 24), color: 'shine' }],
+  };
+}
+
+function orange() {
+  const seg = (k) => {
+    const b = 90 + 36 * k;
+    const arcPts = Array.from({ length: 9 }, (_, j) => { const a = (b - 15 + (30 * j) / 8) * D; return [(128 / 190) * Math.cos(a), (128 / 190) * Math.sin(a)]; });
+    return { pts: [[0.084 * Math.cos(b * D), 0.084 * Math.sin(b * D)], ...arcPts], color: 'segment' };
+  };
+  return {
+    parts: [P(circle(0, 0, 168 / 190, 120))],
+    elements: [{ pts: circle(0, 0, 154 / 190, 120), color: 'pith' }, { pts: circle(0, 0, 138 / 190, 120), color: 'pith2' }, ...Array.from({ length: 10 }, (_, k) => seg(k)), { pts: circle(0, 0, 0.05, 20), color: 'shine' }],
+  };
+}
+
+function banane() {
+  const OUTER = [[70, 120], [60, 250], [180, 350], [330, 300]], INNER = [[336, 276], [220, 290], [120, 230], [104, 110]];
+  const A = bez3(...OUTER, 32);
+  const tip = bez3([330, 300], [350, 292], [352, 276], [336, 276], 8).slice(1);
+  const B = bez3(...INNER, 32);
+  const outline = [...A, ...tip, ...B.slice(1), [100, 66], [72, 60], [66, 100]].map(([x, y]) => px(x, y));
+  const fineA = bez3(...OUTER, 1000), fineB = bez3(...INNER, 1000);
+  const shine = Array.from({ length: 11 }, (_, k) => { const s = 0.12 + (0.5 * k) / 10; const a = fineA[Math.round(s * 1000)], b = fineB[Math.round((1 - s) * 1000)]; return px(a[0] * 0.35 + b[0] * 0.65, a[1] * 0.35 + b[1] * 0.65); });
+  return {
+    parts: [P(outline)],
+    elements: [{ pts: [[80, 72], [94, 76], [94, 104], [80, 104]].map(([x, y]) => px(x, y)), color: 'stalk' }, { pts: circle(px(335, 288)[0], px(335, 288)[1], 0.03, 16), color: 'stalk' }, { pts: shine, color: 'shine', closed: false, w: 0.04 }],
+  };
+}
+
+const FRUIT_NOTES = {
+  fraise: "Les graines sont en miroir de part et d'autre de l'axe vertical.",
+  cerises: "Deux cerises, deux queues qui se rejoignent : l'axe passe par le point d'attache.",
+  pasteque: "Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même.",
+  kiwi: "Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit.",
+  orange: "10 quartiers : 10 axes, et un centre car 10 est pair.",
+  banane: "Piège : elle a l'air régulière, mais aucun pliage ne marche.",
+};
+const white = '#ffffff';
+const FRUITS = [
+  { id: 'f-fraise', name: 'Fraise', lvl: 1, fill: 'body', palette: { body: '#f2223f', leaf: '#3fbf5f', seed: '#ffe27a', shine: white }, ...fraise(), note: FRUIT_NOTES.fraise },
+  { id: 'f-cerises', name: 'Cerises', lvl: 1, fill: 'body', palette: { body: '#d3002c', leaf: '#4fc45f', stem: '#5c8f2a' }, ...cerises(), note: FRUIT_NOTES.cerises },
+  { id: 'f-pasteque', name: 'Pastèque (demi-tranche)', lvl: 1, fill: 'rind', palette: { rind: '#2f9e44', band: '#c8f2b0', flesh: '#ff3b5c', seed: '#2b1a12', shine: white }, ...pasteque(), note: FRUIT_NOTES.pasteque },
+  { id: 'f-kiwi', name: 'Kiwi (tranche)', lvl: 2, fill: 'skin', palette: { skin: '#7a5a2b', flesh: '#8ccf2a', core: '#f4f7d2', seed: '#1d1408', shine: white }, ...kiwi(), note: FRUIT_NOTES.kiwi },
+  { id: 'f-banane', name: 'Banane', lvl: 2, fill: 'body', palette: { body: '#ffd21f', stalk: '#5a3b12', shine: white }, ...banane(), note: FRUIT_NOTES.banane },
+  { id: 'f-orange', name: "Tranche d'orange", lvl: 3, fill: 'peel', tolDeg: 4, palette: { peel: '#ff8a00', pith: '#ffe9c2', pith2: '#fff6e3', segment: '#ffa21f', shine: white }, ...orange(), note: FRUIT_NOTES.orange },
+].map((f) => ({ fam: 'fruits', ...f }));
 
 export const FIGURES = [
   // ───── Polygones
@@ -181,6 +306,8 @@ export const FIGURES = [
   { id: 'frise-losanges', name: 'Frise de losanges', fam: 'rosace', lvl: 2,
     parts: [-0.64, 0, 0.64].map((dx) => P(shift([[0, -0.45], [0.3, 0], [0, 0.45], [-0.3, 0]], dx, 0))),
     note: "2 axes et un centre : le losange du milieu sert de pivot." },
+
+  ...FRUITS,
 ];
 
 export const FAMILIES = {
@@ -189,7 +316,11 @@ export const FAMILIES = {
   kawaii: 'Formes kawaii',
   rock: 'Formes rock',
   rosace: 'Rosaces et frises',
+  fruits: 'Fruits',
 };
+
+/** Family tied to one theme; a family absent here shows in both themes. */
+export const FAMILY_SKIN = { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock' };
 
 /** Default stroke width of an open element. */
 export const ELEMENT_STROKE = 0.03;

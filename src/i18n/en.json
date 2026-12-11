@@ -323,5 +323,18 @@
  "Partager le jeu": "Share the game",
  "Copier le lien": "Copy the link",
  "Lien copié !": "Link copied!",
- "Fermer": "Close"
+ "Fermer": "Close",
+ "Fruits": "Fruits",
+ "Fraise": "Strawberry",
+ "Cerises": "Cherries",
+ "Pastèque (demi-tranche)": "Watermelon (half slice)",
+ "Kiwi (tranche)": "Kiwi (slice)",
+ "Tranche d'orange": "Orange slice",
+ "Banane": "Banana",
+ "Les graines sont en miroir de part et d'autre de l'axe vertical.": "The seeds mirror each other across the vertical axis.",
+ "Deux cerises, deux queues qui se rejoignent : l'axe passe par le point d'attache.": "Two cherries, two stems that meet: the axis goes through the joint.",
+ "Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même.": "A half slice: the vertical axis only. No centre, the upside-down slice is not the same.",
+ "Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit.": "Like an oval: one horizontal axis, one vertical, and the centre in the heart of the fruit.",
+ "10 quartiers : 10 axes, et un centre car 10 est pair.": "10 segments: 10 axes, and a centre because 10 is even.",
+ "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trap: it looks regular, but no fold works."
 }

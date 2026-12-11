@@ -31,8 +31,9 @@ export function angDiff(a, b) {
   const d = Math.abs(a - b) % 180;
   return Math.min(d, 180 - d);
 }
-// returns index of matching true axis, or -1
+/** Index of the matched axis or -1; the figure's own tolDeg, when set, replaces the caller's. */
 export function matchAxis(f, l, tolDeg = 8, tolDist = 0.11) {
+  tolDeg = f.tolDeg ?? tolDeg;
   const a = lineAngleDeg(l);
   const d = distPointLine(f.c, l);
   let best = -1, bestScore = Infinity;
