@@ -1,7 +1,7 @@
 ---
 owner: peluche.epic.md
 infix: PELUCHES
-status: OPEN
+status: CLOSED
 ---
 
 # Fix : Peluche
@@ -33,4 +33,4 @@ Lancer checkbot sur l'arbre final en l'attendant, puis corriger ce qui reste rou
 - Écarté : relancer sabre.cjs jusqu'au vert, car cela masque la fragilité sous charge.
 - Contrainte : les assertions de durée gardent une borne basse, aucun AC n'est relâché.
 
-- Fixed:
+- Fixed: 2026-12-11
