@@ -3,6 +3,8 @@
  *
  * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
  * Requirements: R-COUPESABRE-01, R-COUPESABRE-02, R-COUPESABRE-03, R-COUPESABRE-04, R-COUPESABRE-61, R-COUPESABRE-62
+ * Design: ./features/peluche/lance-centre/lance-centre.design.md
+ * Requirements: R-LANCECENTRE-21, R-LANCECENTRE-22, R-LANCECENTRE-23, R-LANCECENTRE-41, R-LANCECENTRE-42, R-LANCECENTRE-43, R-LANCECENTRE-44, R-LANCECENTRE-61
  */
 import { ALL, lineFromPoints, axisLine, matchAxis, centredLine, shuffle } from './geom.js';
 import { sfx } from './audio.js';
@@ -189,6 +191,7 @@ export function idolMode(app) {
   async function onTap(pt) {
     if (!app.alive(tok) || S.phase !== 'centre' || S.busy) return;
     const f = S.f, mt = tok; S.busy = true; S.phase = 'done'; ui.actions([]);
+    if (app.skin === 'rock') { await st.plantPin(pt); if (!app.alive(mt)) return; }
     if (f.hasCenter && dist(pt, f.c) < 0.17) {
       S.score += 150; hud(); sfx('ok', 2); st.addMark(f.c, 'dot', st.pal.ok);
       ui.prompt(tr('Oui ! Un demi-tour autour de ce point redonne la même figure. +150'), 'good');
@@ -402,9 +405,10 @@ function atelierPlay(app, id, order) {
   }
 
   // ── step 2: tracing paper
+  const rock = () => app.skin === 'rock';
   function centrePhase() {
     S.phase = 'centre'; st.input = 'custom'; hud();
-    ui.prompt(tr('Papier calque : touche pour planter la punaise sur le centre, puis tourne ton doigt autour pour faire un demi-tour.'));
+    ui.prompt(rock() ? tr("Plante la lance au centre, puis fais tourner la figure d'un demi-tour.") : tr('Papier calque : touche pour planter la punaise sur le centre, puis tourne ton doigt autour pour faire un demi-tour.'));
     cActions();
     let drag = null;
     st.onPointer = (ph, pt) => {
@@ -412,7 +416,7 @@ function atelierPlay(app, id, order) {
       if (ph === 'down') {
         if (!S.pin) {
           S.pin = pt; S.pinMark = st.addMark(pt, 'pin'); S.C = st.makeCalque(pt); sfx('tap'); app.vibrate(15);
-          ui.prompt(tr('Punaise plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la punaise).')); cActions(); drag = null; return;
+          ui.prompt(rock() ? tr('Lance plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la lance).') : tr('Punaise plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la punaise).')); cActions(); drag = null; return;
         }
         if (dist(pt, S.pin) < 0.16) { drag = { kind: 'pin' }; return; }
         const a = Math.atan2(pt[1] - S.pin[1], pt[0] - S.pin[0]);
@@ -422,7 +426,8 @@ function atelierPlay(app, id, order) {
         const a = Math.atan2(pt[1] - S.pin[1], pt[0] - S.pin[0]);
         let d = a - drag.prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
         drag.prev = a; drag.acc += d; S.C.set(drag.acc);
-        ui.hud(`<div class="chipline"><span>${tr('Étape 2 · le centre')}</span><span class="deg">${Math.round(Math.abs(drag.acc) * 180 / Math.PI)}°</span></div>`);
+        const deg = Math.round(Math.abs(drag.acc) * 180 / Math.PI);
+        ui.hud(`<div class="chipline"><span>${tr('Étape 2 · le centre')}</span><span class="deg">${rock() ? tr('Tourne : {deg}°', { deg }) : deg + '°'}</span></div>`);
       } else if ((ph === 'up' || ph === 'cancel') && drag) {
         const k = drag.kind; drag = null;
         if (k === 'rot') checkTurn();
@@ -432,10 +437,10 @@ function atelierPlay(app, id, order) {
   function cActions() {
     ui.actions([
       { label: tr('Pas de centre'), kind: 'primary', onClick: noCentre },
-      S.pin ? { label: tr('Enlever la punaise'), kind: 'ghost', icon: I.pin, onClick: unpin } : null,
+      S.pin ? { label: rock() ? tr('Enlever la lance') : tr('Enlever la punaise'), kind: 'ghost', icon: I.pin, onClick: unpin } : null,
     ]);
   }
-  function unpin() { if (S.C) S.C.dispose(); st.removeMark(S.pinMark); S.pin = null; S.C = null; S.pinMark = null; cActions(); ui.prompt(tr('Touche pour planter la punaise sur le centre de symétrie.')); }
+  function unpin() { if (S.C) S.C.dispose(); st.removeMark(S.pinMark); S.pin = null; S.C = null; S.pinMark = null; cActions(); ui.prompt(rock() ? tr('Touche pour planter la lance sur le centre de symétrie.') : tr('Touche pour planter la punaise sur le centre de symétrie.')); }
   async function checkTurn() {
     const a = Math.abs(S.C.a) % (2 * Math.PI); const off = Math.abs(a - Math.PI);
     if (off > 0.3) { if (a > 0.2) ui.prompt(tr('Demi-tour = 180°. Tu en es à {deg}°.', { deg: Math.round((a * 180) / Math.PI) })); return; }
@@ -449,7 +454,7 @@ function atelierPlay(app, id, order) {
       if (!app.alive(mt)) return; return done();
     }
     S.wrongC++; S.C.set(Math.PI); S.C.color(st.pal.wrong); sfx('wrong'); await st.shake();
-    ui.prompt(f.hasCenter ? tr("Ça ne se superpose pas : la punaise n'est pas au centre. Déplace-la (glisse-la) et réessaie.") : tr("Ça ne se superpose pas… Et si cette figure n'avait aucun centre ?"), 'bad');
+    ui.prompt(f.hasCenter ? (rock() ? tr("Ça ne se superpose pas : la lance n'est pas au centre. Déplace-la (glisse-la) et réessaie.") : tr("Ça ne se superpose pas : la punaise n'est pas au centre. Déplace-la (glisse-la) et réessaie.")) : tr("Ça ne se superpose pas… Et si cette figure n'avait aucun centre ?"), 'bad');
     await wait(0.9); if (!app.alive(mt)) return;
     const C = S.C; await st.tween(0.4, (t) => C.set(Math.PI * (1 - t))); C.color(st.pal.calque); S.cBusy = false;
   }

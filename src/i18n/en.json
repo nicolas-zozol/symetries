@@ -366,5 +366,11 @@
  "Un dôme : l'axe horizontal ne marche pas, les yeux et la bouche ne se recouvrent pas. Un seul axe, vertical. Pas de centre.": "A dome: the horizontal axis fails, eyes and mouth do not overlap. One vertical axis. No centre.",
  "Chignon, yeux et joues sont en miroir : un seul axe, vertical. Pas de centre.": "Bun, eyes and cheeks mirror each other: one vertical axis. No centre.",
  "Piège : les oreilles ne sont pas de la même couleur, orange à gauche, grise à droite. Aucun pli ne marche : zéro axe, pas de centre.": "Trap: the ears differ in colour, orange on the left, grey on the right. No fold works: no axis, no centre.",
- "Piège : un œil perle et un œil étoile ne se recouvrent pas. Aucun pli ne marche : zéro axe, pas de centre.": "Trap: a pearl eye and a star eye do not overlap. No fold works: no axis, no centre."
+ "Piège : un œil perle et un œil étoile ne se recouvrent pas. Aucun pli ne marche : zéro axe, pas de centre.": "Trap: a pearl eye and a star eye do not overlap. No fold works: no axis, no centre.",
+ "Tourne : {deg}°": "Turn: {deg}°",
+ "Plante la lance au centre, puis fais tourner la figure d'un demi-tour.": "Plant the spear in the center, then turn the figure a half-turn.",
+ "Lance plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la lance).": "Spear in place. Now turn the tracing paper with your finger (start far from the spear).",
+ "Enlever la lance": "Remove the spear",
+ "Touche pour planter la lance sur le centre de symétrie.": "Tap to plant the spear on the center of symmetry.",
+ "Ça ne se superpose pas : la lance n'est pas au centre. Déplace-la (glisse-la) et réessaie.": "It doesn't match: the spear isn't at the center. Move it (drag it) and try again."
 }

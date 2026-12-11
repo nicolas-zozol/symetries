@@ -366,5 +366,11 @@
  "Un dôme : l'axe horizontal ne marche pas, les yeux et la bouche ne se recouvrent pas. Un seul axe, vertical. Pas de centre.": "Una cúpula: el eje horizontal falla, ojos y boca no coinciden. Un solo eje, vertical. Sin centro.",
  "Chignon, yeux et joues sont en miroir : un seul axe, vertical. Pas de centre.": "Moño, ojos y mejillas son espejo: un solo eje, vertical. Sin centro.",
  "Piège : les oreilles ne sont pas de la même couleur, orange à gauche, grise à droite. Aucun pli ne marche : zéro axe, pas de centre.": "Trampa: las orejas no tienen el mismo color, naranja a la izquierda, gris a la derecha. Ningún pliegue funciona: cero ejes, sin centro.",
- "Piège : un œil perle et un œil étoile ne se recouvrent pas. Aucun pli ne marche : zéro axe, pas de centre.": "Trampa: un ojo perla y un ojo estrella no coinciden. Ningún pliegue funciona: cero ejes, sin centro."
+ "Piège : un œil perle et un œil étoile ne se recouvrent pas. Aucun pli ne marche : zéro axe, pas de centre.": "Trampa: un ojo perla y un ojo estrella no coinciden. Ningún pliegue funciona: cero ejes, sin centro.",
+ "Tourne : {deg}°": "Gira: {deg}°",
+ "Plante la lance au centre, puis fais tourner la figure d'un demi-tour.": "Clava la lanza en el centro y gira la figura media vuelta.",
+ "Lance plantée. Maintenant, fais tourner le calque avec ton doigt (pose-le loin de la lance).": "Lanza clavada. Ahora gira el papel de calco con el dedo (empieza lejos de la lanza).",
+ "Enlever la lance": "Quitar la lanza",
+ "Touche pour planter la lance sur le centre de symétrie.": "Toca para clavar la lanza en el centro de simetría.",
+ "Ça ne se superpose pas : la lance n'est pas au centre. Déplace-la (glisse-la) et réessaie.": "No coincide: la lanza no está en el centro. Muévela (deslízala) y vuelve a intentarlo."
 }

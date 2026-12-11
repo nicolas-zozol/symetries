@@ -9,6 +9,8 @@
  * Requirements: R-VELOURS-41, R-VELOURS-43, R-VELOURS-44, R-VELOURS-46
  * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
  * Requirements: R-COUPESABRE-21, R-COUPESABRE-22, R-COUPESABRE-23, R-COUPESABRE-24, R-COUPESABRE-42, R-COUPESABRE-43, R-COUPESABRE-63
+ * Design: ./features/peluche/lance-centre/lance-centre.design.md
+ * Requirements: R-LANCECENTRE-01, R-LANCECENTRE-02, R-LANCECENTRE-03, R-LANCECENTRE-04, R-LANCECENTRE-05
  */
 import * as THREE from 'three';
 import { ELEMENT_STROKE } from './figures.js';
@@ -102,7 +104,7 @@ export class Stage {
     this.tweens = []; this.clips = []; this.lines = new Set(); this.marks = new Set(); this.temps = new Set();
     this.dashTex = dashTexture();
     this.R = 1.3; this.input = 'none'; this.gen = 0; this.slash = 'line'; this.onSabre = null; this._sabre = null;
-    this.pal = { fill: '#ff7ab8', verso: '#c9b6ff', stroke: '#4a2342', user: '#4a2342', sel: '#8b5cf6', ok: '#13b88e', wrong: '#ff3355', reveal: '#ffae00', calque: '#7c5cff', pin: '#ff2e88', trail: '#ff4fa3', metal: 0 };
+    this.pal = { fill: '#ff7ab8', verso: '#c9b6ff', stroke: '#4a2342', user: '#4a2342', sel: '#8b5cf6', ok: '#13b88e', wrong: '#ff3355', reveal: '#ffae00', calque: '#7c5cff', pin: '#ff2e88', pinStyle: 'pin', shaft: '#8a5a2b', tip: '#d9dde6', shade: '#000000', trail: '#ff4fa3', metal: 0 };
     this.ray = new THREE.Raycaster(); this.zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     this._bindInput();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
@@ -180,6 +182,7 @@ export class Stage {
     if (this.strokeMat) this.strokeMat.color.set(this.strokeColor());
     for (const l of this.lines) this.styleLine(l, l.userData.style);
     if (this.paperMesh) this.setPaper(this.paperKind);
+    for (const g of this.marks) if (g.userData.kind === 'pin') this._buildPin(g);
   }
 
   setPaper(kind) {
@@ -271,13 +274,12 @@ export class Stage {
   }
 
   // ───────────────────────── marks
+  /** A mark at a point; kind 'pin' is a pin or a spear per the palette (colour from the palette, ignoring color), a spear plants in 300 ms, a pin pops in 350 ms. */
   addMark(pt, kind = 'dot', color) {
     const g = new THREE.Group(); g.position.set(pt[0], pt[1], 0.03);
-    const col = color || (kind === 'pin' ? this.pal.pin : this.pal.reveal);
+    const col = color || this.pal.reveal;
     if (kind === 'pin') {
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), new THREE.MeshStandardMaterial({ color: col, roughness: 0.3 }));
-      head.position.z = 0.12; g.add(head);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.035, 24), new THREE.MeshBasicMaterial({ color: '#222' })); g.add(ring);
+      g.userData.kind = 'pin'; this._buildPin(g);
     } else {
       g.add(new THREE.Mesh(new THREE.CircleGeometry(0.075, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })));
       g.add(new THREE.Mesh(new THREE.CircleGeometry(0.05, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true })));
@@ -285,8 +287,43 @@ export class Stage {
       g.add(ring); g.userData.ring = ring;
     }
     g.renderOrder = 20; this.root.add(g); this.marks.add(g);
-    g.scale.setScalar(0.01); this.tween(0.35, (t) => g.scale.setScalar(Math.max(0.01, easeOutBack(t))));
+    if (kind === 'pin' && this.pal.pinStyle === 'spear') {
+      this._plantSpear(g, 0);
+      g.userData.anim = this.tween(0.3, (t) => this._plantSpear(g, t));
+    } else {
+      g.scale.setScalar(0.01); g.userData.anim = this.tween(0.35, (t) => g.scale.setScalar(Math.max(0.01, easeOutBack(t))));
+    }
     return g;
+  }
+  /** A pin mark at a point, resolved when its plant or pop animation ends. */
+  async plantPin(pt) { const g = this.addMark(pt, 'pin'); await g.userData.anim; return g; }
+  /** Draws the pin or the spear of a pin mark in the current palette, replacing its children. */
+  _buildPin(g) {
+    for (const c of [...g.children]) { g.remove(c); c.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+    g.userData.spear = null; g.scale.setScalar(1);
+    if (this.pal.pinStyle !== 'spear') {
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), new THREE.MeshStandardMaterial({ color: this.pal.pin, roughness: 0.3 }));
+      head.position.z = 0.12; g.add(head);
+      g.add(new THREE.Mesh(new THREE.RingGeometry(0.02, 0.035, 24), new THREE.MeshBasicMaterial({ color: '#222' })));
+      return;
+    }
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), new THREE.MeshBasicMaterial({ color: this.pal.shade, transparent: true, opacity: 0.4, depthWrite: false }));
+    shadow.scale.set(1, 0.55, 1); shadow.position.z = -0.005; g.add(shadow);
+    const spear = new THREE.Group(); spear.userData.dir = new THREE.Vector3(0.45, 0.8, 0.4).normalize();
+    spear.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), spear.userData.dir);
+    const metal = new THREE.MeshStandardMaterial({ color: this.pal.tip, metalness: 0.8, roughness: 0.25 });
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 20), metal); tip.rotation.z = Math.PI; tip.position.y = 0.1;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.62, 14), new THREE.MeshStandardMaterial({ color: this.pal.shaft, roughness: 0.7 })); shaft.position.y = 0.2 + 0.31;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 14), new THREE.MeshStandardMaterial({ color: this.pal.pin, roughness: 0.4 })); collar.position.y = 0.21;
+    spear.add(tip, shaft, collar); g.add(spear); g.userData.spear = spear;
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 20), new THREE.MeshBasicMaterial({ color: this.pal.ok })); dot.position.z = 0.002; g.add(dot);
+    g.userData.shadow = shadow; this._plantSpear(g, 1);
+  }
+  /** The spear of a mark at progress t of its plant: it comes down its own axis onto the impact point. */
+  _plantSpear(g, t) {
+    const sp = g.userData.spear; if (!sp) return;
+    const k = 1 - easeOut(t); sp.position.copy(sp.userData.dir).multiplyScalar(0.6 * k);
+    if (g.userData.shadow) g.userData.shadow.material.opacity = 0.4 * easeOut(t);
   }
   removeMark(g) { if (!g) return; this.root.remove(g); this.marks.delete(g); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
   clearMarks() { for (const g of [...this.marks]) this.removeMark(g); }
