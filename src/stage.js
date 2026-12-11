@@ -3,9 +3,12 @@
  *
  * Design: ./features/peluche/figures-details/figures-details.design.md
  * Requirements: R-FIGDETAILS-41, R-FIGDETAILS-42, R-FIGDETAILS-43
+ * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
+ * Requirements: R-MONSTRES-41
  */
 import * as THREE from 'three';
 import { ELEMENT_STROKE } from './figures.js';
+import { FAMILY_LOOKS } from './skins.js';
 
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -76,7 +79,7 @@ export function figureShapes(f) {
 export class Stage {
   constructor(host) {
     this.host = host;
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }));
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.localClippingEnabled = true;
     r.setClearColor(0x000000, 0);
@@ -130,11 +133,29 @@ export class Stage {
   flushTweens() { const t = this.tweens; this.tweens = []; t.forEach((tw) => { try { tw.fn(1); } catch (e) {} tw.res(); }); }
 
   bodyColor() { return this.f?.fill ? this.f.palette[this.f.fill] : this.pal.fill; }
+  /** The own look of the current figure's family, undefined when it keeps the theme look. */
+  look() { return this.f ? FAMILY_LOOKS[this.f.fam] : undefined; }
+  /** Outline colour of the current figure: its family look, else the theme stroke. */
+  strokeColor() { return this.look()?.outline ?? this.pal.stroke; }
+
+  /** Soft halo of the family look: three wide strokes along the outline, behind the fill, in the figure group only; the stencil draws each pixel of a layer once. */
+  _glow(g) {
+    const look = this.look(); this.glows = [];
+    if (!look?.glow) return;
+    const rings = this.f.parts.flatMap((p) => [p.outer, ...p.holes]);
+    [[0.34, 0.18], [0.22, 0.3], [0.12, 0.5]].forEach(([w, opacity], i) => {
+      const geo = strokeGeometry(rings, w);
+      const mat = new THREE.MeshBasicMaterial({ color: look.glow, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+        stencilWrite: true, stencilRef: i + 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+      const m = new THREE.Mesh(geo, mat); m.position.z = -0.01; m.renderOrder = i - 3; g.add(m);
+      this.glows.push({ geo, mat });
+    });
+  }
 
   setPalette(p) {
     Object.assign(this.pal, p);
     if (this.fillMat) { this.fillMat.color.set(this.bodyColor()); this.fillMat.metalness = this.pal.metal || 0; this.fillMat.emissive.set(this.pal.emissive || '#000'); }
-    if (this.strokeMat) this.strokeMat.color.set(this.pal.stroke);
+    if (this.strokeMat) this.strokeMat.color.set(this.strokeColor());
     for (const l of this.lines) this.styleLine(l, l.userData.style);
     if (this.paperMesh) this.setPaper(this.paperKind);
   }
@@ -159,16 +180,17 @@ export class Stage {
     this.world.rotation.set(0, 0, 0);
     this.clearLines(); this.clearMarks();
     if (this.figGroup) { this.root.remove(this.figGroup); }
-    this.fillGeo?.dispose(); this.strokeGeo?.dispose(); this.elems?.forEach((e) => { e.geo.dispose(); e.mat.dispose(); });
+    this.fillGeo?.dispose(); this.strokeGeo?.dispose(); this.elems?.forEach((e) => { e.geo.dispose(); e.mat.dispose(); }); this.glows?.forEach((e) => { e.geo.dispose(); e.mat.dispose(); });
     this.f = f;
     this.fillGeo = new THREE.ShapeGeometry(figureShapes(f), 18);
     this.strokeGeo = strokeGeometry(f.parts.flatMap((p) => [p.outer, ...p.holes]), 0.045);
     this.fillMat = new THREE.MeshStandardMaterial({ color: this.bodyColor(), roughness: 0.5, metalness: this.pal.metal || 0, emissive: this.pal.emissive || '#000', side: THREE.DoubleSide });
-    this.strokeMat = new THREE.MeshBasicMaterial({ color: this.pal.stroke, side: THREE.DoubleSide });
+    this.strokeMat = new THREE.MeshBasicMaterial({ color: this.strokeColor(), side: THREE.DoubleSide });
     const g = new THREE.Group();
     const fill = new THREE.Mesh(this.fillGeo, this.fillMat);
     const st = new THREE.Mesh(this.strokeGeo, this.strokeMat); st.position.z = 0.002;
     g.add(fill, st);
+    this._glow(g);
     this.elems = elementGeometries(f);
     for (const e of this.elems) {
       const m = new THREE.Mesh(e.geo, e.mat); m.position.z = e.z; g.add(m);

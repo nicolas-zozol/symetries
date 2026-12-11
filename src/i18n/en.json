@@ -336,5 +336,18 @@
  "Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même.": "A half slice: the vertical axis only. No centre, the upside-down slice is not the same.",
  "Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit.": "Like an oval: one horizontal axis, one vertical, and the centre in the heart of the fruit.",
  "10 quartiers : 10 axes, et un centre car 10 est pair.": "10 segments: 10 axes, and a centre because 10 is even.",
- "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trap: it looks regular, but no fold works."
+ "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trap: it looks regular, but no fold works.",
+ "Monstres": "Monsters",
+ "Chauve-souris": "Bat",
+ "Citrouille tordue": "Crooked pumpkin",
+ "Le rapiécé": "The patchwork",
+ "Le rapiécé balafré": "The scarred patchwork",
+ "Valet de crocs": "Jack of Fangs",
+ "Le cerveau": "The brain",
+ "Ailes, yeux et crocs sont en miroir : un seul axe, vertical. Pas de centre, la tête en bas n'est plus la même.": "Wings, eyes and fangs mirror each other: one axis, vertical. No centre, upside down it is no longer the same.",
+ "Piège : la tige et les yeux sont en miroir, mais le sourire est de travers. Zéro axe, pas de centre.": "Trap: the stem and the eyes mirror each other, but the smile is crooked. No axis, no centre.",
+ "Tête, coutures, antennes et yeux sont en miroir : un seul axe vertical. Pas de centre.": "Head, stitches, antennas and eyes mirror each other: one vertical axis. No centre.",
+ "Même silhouette que le rapiécé, mais la balafre n'est que sur une joue : plus aucun axe. Pas de centre.": "Same outline as the patchwork, but the scar is on one cheek only: no axis left. No centre.",
+ "Comme une carte : une tête en haut, la même à l'envers en bas. Aucun axe, mais le demi-tour la laisse identique : un centre.": "Like a card: one head on top, the same upside down below. No axis, but a half-turn leaves it identical: a centre.",
+ "Les deux hémisphères sont en miroir : un axe vertical. Le haut et le bas diffèrent : pas d'axe horizontal, pas de centre.": "The two hemispheres mirror each other: one vertical axis. Top and bottom differ: no horizontal axis, no centre."
 }

@@ -1,3 +1,9 @@
+/**
+ * Package skins — the two themes' stage palettes and the own look of a family.
+ *
+ * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
+ * Requirements: R-MONSTRES-41
+ */
 // ───────────────────────── themes
 export const SKINS = {
   kawaii: {
@@ -10,3 +16,8 @@ export const SKINS = {
   },
 };
 
+
+/** Own look of a family on stage and on the sheet: outline replaces the theme stroke, glow is the halo around the silhouette. A family absent keeps the theme look. */
+export const FAMILY_LOOKS = {
+  monstres: { outline: '#0b0b10', glow: '#ff2a3c' },
+};

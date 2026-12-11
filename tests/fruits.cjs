@@ -24,7 +24,7 @@ const EXPECT = {
   const { symmetryOf } = await import('../tools/symmetry.mjs');
 
   assert.strictEqual(FAMILIES.fruits, 'Fruits');
-  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock' });
+  assert.deepStrictEqual(FAMILY_SKIN, { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock' });
   for (const id of IDS) {
     const f = FIGURES.find((x) => x.id === id);
     assert.ok(f, `${id} exists`); assert.strictEqual(f.fam, 'fruits'); assert.strictEqual(f.lvl, EXPECT[id].lvl);

@@ -336,5 +336,18 @@
  "Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même.": "Media rodaja: solo el eje vertical. Sin centro, la rodaja al revés ya no es la misma.",
  "Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit.": "Como un óvalo: un eje horizontal, uno vertical y el centro en el corazón de la fruta.",
  "10 quartiers : 10 axes, et un centre car 10 est pair.": "10 gajos: 10 ejes y un centro porque 10 es par.",
- "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trampa: parece regular, pero ningún pliegue funciona."
+ "Piège : elle a l'air régulière, mais aucun pliage ne marche.": "Trampa: parece regular, pero ningún pliegue funciona.",
+ "Monstres": "Monstruos",
+ "Chauve-souris": "Murciélago",
+ "Citrouille tordue": "Calabaza torcida",
+ "Le rapiécé": "El remendado",
+ "Le rapiécé balafré": "El remendado con cicatriz",
+ "Valet de crocs": "Sota de colmillos",
+ "Le cerveau": "El cerebro",
+ "Ailes, yeux et crocs sont en miroir : un seul axe, vertical. Pas de centre, la tête en bas n'est plus la même.": "Alas, ojos y colmillos son simétricos: un solo eje, vertical. Sin centro, boca abajo ya no es igual.",
+ "Piège : la tige et les yeux sont en miroir, mais le sourire est de travers. Zéro axe, pas de centre.": "Trampa: el tallo y los ojos son simétricos, pero la sonrisa está torcida. Ningún eje, sin centro.",
+ "Tête, coutures, antennes et yeux sont en miroir : un seul axe vertical. Pas de centre.": "Cabeza, costuras, antenas y ojos son simétricos: un solo eje vertical. Sin centro.",
+ "Même silhouette que le rapiécé, mais la balafre n'est que sur une joue : plus aucun axe. Pas de centre.": "Misma silueta que el remendado, pero la cicatriz solo está en una mejilla: ningún eje. Sin centro.",
+ "Comme une carte : une tête en haut, la même à l'envers en bas. Aucun axe, mais le demi-tour la laisse identique : un centre.": "Como una carta: una cabeza arriba y la misma al revés abajo. Ningún eje, pero el medio giro la deja idéntica: un centro.",
+ "Les deux hémisphères sont en miroir : un axe vertical. Le haut et le bas diffèrent : pas d'axe horizontal, pas de centre.": "Los dos hemisferios son simétricos: un eje vertical. Arriba y abajo difieren: ningún eje horizontal, sin centro."
 }

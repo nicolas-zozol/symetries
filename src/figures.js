@@ -1,15 +1,17 @@
 /**
- * Package figures — the 50 figures of the symmetry game and the trial figures, with their drawn elements.
+ * Package figures — the 56 figures of the symmetry game and the trial figures, with their drawn elements.
  *
  * Design: ./features/peluche/figures-details/figures-details.design.md
  * Requirements: R-FIGDETAILS-01, R-FIGDETAILS-02, R-FIGDETAILS-03, R-FIGDETAILS-04, R-FIGDETAILS-61
  * Design: ./features/peluche/famille-fruits/famille-fruits.design.md
  * Requirements: R-FRUITS-01, R-FRUITS-02, R-FRUITS-04, R-FRUITS-05, R-FRUITS-06, R-FRUITS-07, R-FRUITS-21, R-FRUITS-41
+ * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
+ * Requirements: R-MONSTRES-01, R-MONSTRES-02, R-MONSTRES-03, R-MONSTRES-04, R-MONSTRES-21, R-MONSTRES-22, R-MONSTRES-23, R-MONSTRES-24, R-MONSTRES-25, R-MONSTRES-61
  */
 // Figures for the symmetry game. Coordinates: y up, figure fits roughly in [-1,1].
 // An element: { pts, color (a name of the figure's palette), closed = true, w = ELEMENT_STROKE }; figure: { palette, elements }.
 // Each figure: { id, name, fam, lvl, parts:[{outer:[[x,y]...], holes:[[...]...]}], note }
-// fam: poly | lettre | kawaii | rock | rosace | fruits   ·  fill: palette name of the body (else theme colour)  ·  tolDeg: own angular tolerance
+// fam: poly | lettre | kawaii | rock | rosace | fruits | monstres   ·  blood: violet | rouge | aucun (absent reads violet)  ·  fill: palette name of the body (else theme colour)  ·  tolDeg: own angular tolerance
 //   lvl: 1 easy, 2 medium, 3 hard
 
 const D = Math.PI / 180;
@@ -202,6 +204,139 @@ const FRUITS = [
   { id: 'f-orange', name: "Tranche d'orange", lvl: 3, fill: 'peel', tolDeg: 4, palette: { peel: '#ff8a00', pith: '#ffe9c2', pith2: '#fff6e3', segment: '#ffa21f', shine: white }, ...orange(), note: FRUIT_NOTES.orange },
 ].map((f) => ({ fam: 'fruits', ...f }));
 
+// Monsters are drawn in the 400 x 400 coordinates of the fruits (y down), mirrored by mx or turned by turn.
+const px2 = (pts) => pts.map(([x, y]) => px(x, y));
+const turn = ([x, y]) => [400 - x, 400 - y];
+const pcircle = (cx, cy, r, n = 24) => px2(circle(cx, cy, r, n));
+const pell = (cx, cy, rx, ry, n = 12) => px2(ell(cx, cy, rx, ry, n));
+const line = (pts, color, w) => ({ pts: px2(pts), color, closed: false, w: w / 190 });
+const shape = (pts, color) => ({ pts: px2(pts), color });
+/** Right half of an outline (from the axis, top, to the axis or beside it, bottom) closed with its exact mirror. */
+function mirrorClose(chain) {
+  const m = chain.slice().reverse().map(mx);
+  if (chain[chain.length - 1][0] === 200) m.shift();
+  if (chain[0][0] === 200) m.pop();
+  return [...chain, ...m];
+}
+/** Rounded rectangle, corners sampled alike so the four quarters mirror each other. */
+const roundRect = (x0, y0, x1, y1, r, n) => [[x1 - r, y0 + r, 270, 360], [x1 - r, y1 - r, 0, 90], [x0 + r, y1 - r, 90, 180], [x0 + r, y0 + r, 180, 270]]
+  .flatMap(([cx, cy, a1, a2]) => Array.from({ length: n + 1 }, (_, k) => { const a = (a1 + ((a2 - a1) * k) / n) * D; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }));
+
+function chauveSouris() {
+  const chain = [[200, 146], [212, 130], [236, 102], [238, 140],
+    ...bez2([238, 140], [300, 100], [380, 130], 10).slice(1), ...bez2([380, 130], [340, 160], [350, 210], 8).slice(1),
+    ...bez2([350, 210], [310, 190], [290, 230], 8).slice(1), ...bez2([290, 230], [260, 200], [230, 250], 8).slice(1),
+    ...bez2([230, 250], [215, 230], [200, 262], 8).slice(1)];
+  const fang = [[188, 192], [193, 204], [198, 192]];
+  return {
+    parts: [P(px2(mirrorClose(chain)))],
+    elements: [{ pts: pell(184, 168, 9, 7), color: 'eye' }, { pts: pell(216, 168, 9, 7), color: 'eye' }, shape(fang, 'fang'), shape(fang.map(mx), 'fang')],
+  };
+}
+
+function citrouille() {
+  const N = 60;
+  const body = Array.from({ length: N }, (_, k) => {
+    if (k === N - 1) return [200, 347];
+    const th = 0.12 + ((Math.PI - 0.12) * k) / (N - 1), r = 1 - 0.06 * (1 - Math.cos(8 * th)) / 2;
+    return [200 + Math.sin(th) * 165 * r, 222 - Math.cos(th) * 125 * r];
+  });
+  const eye = [[120, 180], [170, 160], [160, 206]];
+  const smile = [...bez2([110, 262], [150, 250], [190, 262], 8), [205, 248], [220, 268], ...bez2([220, 268], [262, 250], [300, 232], 8).slice(1),
+    ...bez2([300, 232], [296, 300], [200, 316], 10).slice(1), ...bez2([200, 316], [120, 312], [110, 262], 10).slice(1, -1)];
+  return {
+    parts: [P(px2(mirrorClose([[200, 48], [210, 50], [214, 92], ...body])))],
+    elements: [shape([[192, 56], [208, 56], [211, 92], [189, 92]], 'stem'), shape(eye, 'yellow'), shape(eye.map(mx), 'yellow'), shape(smile, 'yellow')],
+  };
+}
+
+function rapiece() {
+  const A = bez3([200, 78], [300, 78], [334, 150], [326, 230], 20);
+  const B = bez3([326, 230], [320, 310], [270, 356], [200, 356], 20).slice(1);
+  const ball = Array.from({ length: 15 }, (_, k) => { const a = (130 + (280 * k) / 14) * D; return [262 + 12 * Math.cos(a), 36 + 12 * Math.sin(a)]; });
+  const brow = [...bez2([124, 190], [155, 172], [186, 190], 8), [186, 196], ...bez2([186, 196], [155, 184], [124, 196], 8).slice(1)];
+  const stalk = [[257, 50], [267, 50], [268, 76], [256, 76]];
+  const fang = [[170, 304.3], [176, 318], [182, 306.7]];
+  const ticks = [[112, 146], [134, 140], [156, 134], [178, 128], [200, 122], [222, 128], [244, 134], [266, 140], [288, 146]].map(([x, y]) => line([[x, y], [x, y + 14]], 'ink', 4));
+  return {
+    parts: [P(px2(mirrorClose([...A.slice(0, 5), ...ball, ...A.slice(6), ...B])))],
+    elements: [
+      { pts: pcircle(262, 36, 9.5, 16), color: 'spark' }, { pts: pcircle(138, 36, 9.5, 16), color: 'spark' },
+      shape(stalk, 'metal'), shape(stalk.map(mx), 'metal'),
+      line(bez2([96, 150], [200, 120], [304, 150], 16), 'ink', 4), ...ticks,
+      { pts: pcircle(155, 208, 30, 32), color: 'sclera' }, { pts: pcircle(245, 208, 30, 32), color: 'sclera' },
+      { pts: pcircle(155, 214, 13, 24), color: 'iris' }, { pts: pcircle(245, 214, 13, 24), color: 'iris' },
+      { pts: pcircle(155, 214, 6, 16), color: 'ink' }, { pts: pcircle(245, 214, 6, 16), color: 'ink' },
+      { pts: pcircle(150, 208, 3.5, 12), color: 'white' }, { pts: pcircle(250, 208, 3.5, 12), color: 'white' },
+      shape(brow, 'brow'), shape(brow.map(mx), 'brow'), { pts: pell(200, 258, 9, 6), color: 'brow' },
+      line(bez2([146, 296], [200, 320], [254, 296], 16), 'ink', 6), shape(fang, 'white'), shape(fang.map(mx), 'white'),
+    ],
+  };
+}
+const SCAR = () => [line([[232, 236], [298, 292]], 'scar', 6), ...[[238, 254], [251, 265], [264, 276], [277, 287]].map(([x, y]) => line([[x, y], [x + 14, y - 14]], 'ink', 4))];
+
+function valet() {
+  const face = [[142, 108], [258, 108], [262, 170], ...bez2([262, 170], [200, 206], [138, 170], 16).slice(1)];
+  const collar = [[118, 200], [130, 176], ...bez2([130, 176], [200, 212], [270, 176], 16).slice(1), [282, 200]];
+  const head = [
+    { pts: [[150, 62], [170, 92], [200, 58], [230, 92], [250, 62], [252, 108], [148, 108]], color: 'crown' },
+    { pts: face, color: 'face' },
+    { pts: [[142, 108], [172, 108], ...bez2([172, 108], [160, 150], [142, 160], 8).slice(1)], color: 'hair' },
+    { pts: ell(178, 138, 11, 8), color: 'ink' }, { pts: ell(222, 138, 11, 8), color: 'ink' },
+    { pts: circle(181, 136, 3, 12), color: 'glint' }, { pts: circle(225, 136, 3, 12), color: 'glint' },
+    { pts: bez2([186, 166], [200, 174], [214, 166], 8), color: 'ink', closed: false, w: 4 / 190 },
+    { pts: [[190, 168], [194, 177], [198, 169]], color: 'white' },
+    { pts: collar, color: 'red' },
+    { pts: [[262, 124], [298, 96]], color: 'blade', closed: false, w: 7 / 190 }, { pts: [[298, 96], [312, 78], [308, 100]], color: 'blade' },
+    { pts: [[96, 60], [106, 72], [96, 84], [86, 72]], color: 'red' },
+  ];
+  const turned = head.map((e) => ({ ...e, pts: e.pts.map(turn) }));
+  const frame = roundRect(84, 34, 316, 366, 12, 6);
+  const px_ = (e) => ({ ...e, pts: px2(e.pts) });
+  return {
+    parts: [P(px2(roundRect(70, 20, 330, 380, 22, 8)))],
+    elements: [{ pts: px2([...frame, frame[0]]), color: 'red', closed: false, w: 2 / 190 }, ...head.map(px_), ...turned.map(px_),
+      line([[84, 236], [316, 164]], 'ink', 3)],
+  };
+}
+
+function cerveau() {
+  const H = bez2([280, 312], [240, 336], [204, 312], 10);
+  const chain = [[200, 84], [204, 70], ...bez2([204, 70], [280, 50], [316, 110], 12).slice(1), ...bez2([316, 110], [356, 150], [338, 220], 10).slice(1),
+    ...bez2([338, 220], [340, 290], [280, 312], 10).slice(1), ...H.slice(1, 8), ...bez2(H[7], [214, 350], [214, 372], 8).slice(1)];
+  const sulci = [
+    [...bez2([190, 90], [150, 100], [160, 130], 8), ...bez2([160, 130], [120, 128], [118, 160], 8).slice(1)],
+    [...bez2([188, 150], [150, 150], [150, 180], 8), ...bez2([150, 180], [118, 186], [112, 220], 8).slice(1)],
+    [...bez2([190, 210], [160, 215], [166, 245], 8), ...bez2([166, 245], [130, 250], [128, 280], 8).slice(1)],
+    bez2([150, 110], [130, 90], [100, 120], 8),
+    bez2([120, 250], [100, 250], [96, 220], 8),
+  ];
+  return {
+    parts: [P(px2(mirrorClose(chain)))],
+    elements: [...sulci.flatMap((s) => [line(s, 'sulcus', 7), line(s.map(mx), 'sulcus', 7)]), line([[200, 84], [200, 300]], 'ink', 4), shape([[190, 336], [210, 336], [210, 366], [190, 366]], 'stem')],
+  };
+}
+
+const MONSTRE_NOTES = {
+  bat: "Ailes, yeux et crocs sont en miroir : un seul axe, vertical. Pas de centre, la tête en bas n'est plus la même.",
+  citrouille: "Piège : la tige et les yeux sont en miroir, mais le sourire est de travers. Zéro axe, pas de centre.",
+  rapiece: "Tête, coutures, antennes et yeux sont en miroir : un seul axe vertical. Pas de centre.",
+  balafre: "Même silhouette que le rapiécé, mais la balafre n'est que sur une joue : plus aucun axe. Pas de centre.",
+  valet: "Comme une carte : une tête en haut, la même à l'envers en bas. Aucun axe, mais le demi-tour la laisse identique : un centre.",
+  cerveau: "Les deux hémisphères sont en miroir : un axe vertical. Le haut et le bas diffèrent : pas d'axe horizontal, pas de centre.",
+};
+const ink = '#0b0b10';
+const RAPIECE = rapiece();
+const RAPIECE_PALETTE = { body: '#7cc2b4', spark: '#ffd23f', metal: '#8a8f99', ink, sclera: '#fff8d0', iris: '#6b1d8a', white, brow: '#3c5a66' };
+const MONSTRES = [
+  { id: 'm-bat', name: 'Chauve-souris', lvl: 1, fill: 'body', blood: 'violet', palette: { body: '#2a1a3a', eye: '#ffd23f', fang: white }, ...chauveSouris(), note: MONSTRE_NOTES.bat },
+  { id: 'm-citrouille', name: 'Citrouille tordue', lvl: 2, fill: 'body', blood: 'aucun', palette: { body: '#ff7a1a', stem: '#3d5a1f', yellow: '#ffd23f' }, ...citrouille(), note: MONSTRE_NOTES.citrouille },
+  { id: 'm-rapiece', name: 'Le rapiécé', lvl: 2, fill: 'body', blood: 'violet', palette: RAPIECE_PALETTE, ...RAPIECE, note: MONSTRE_NOTES.rapiece },
+  { id: 'm-balafre', name: 'Le rapiécé balafré', lvl: 3, fill: 'body', blood: 'violet', palette: { ...RAPIECE_PALETTE, scar: '#5a1a6e' }, parts: RAPIECE.parts, elements: [...RAPIECE.elements, ...SCAR()], note: MONSTRE_NOTES.balafre },
+  { id: 'm-valet', name: 'Valet de crocs', lvl: 3, fill: 'card', blood: 'rouge', palette: { card: '#f4efe4', red: '#b8101e', crown: '#ffd23f', face: '#d8d0e8', hair: '#15151c', ink, glint: '#ff2a3c', white, blade: '#c9c9d6' }, ...valet(), note: MONSTRE_NOTES.valet },
+  { id: 'm-cerveau', name: 'Le cerveau', lvl: 3, fill: 'body', blood: 'violet', palette: { body: '#e889b6', sulcus: '#7a2a5c', ink, stem: '#c76a9a' }, ...cerveau(), note: MONSTRE_NOTES.cerveau },
+].map((f) => ({ fam: 'monstres', ...f }));
+
 export const FIGURES = [
   // ───── Polygones
   { id: 'tri-iso', name: 'Triangle isocèle', fam: 'poly', lvl: 1, parts: [P([[-0.65, -0.75], [0.65, -0.75], [0, 0.95]])],
@@ -308,6 +443,7 @@ export const FIGURES = [
     note: "2 axes et un centre : le losange du milieu sert de pivot." },
 
   ...FRUITS,
+  ...MONSTRES,
 ];
 
 export const FAMILIES = {
@@ -317,10 +453,11 @@ export const FAMILIES = {
   rock: 'Formes rock',
   rosace: 'Rosaces et frises',
   fruits: 'Fruits',
+  monstres: 'Monstres',
 };
 
 /** Family tied to one theme; a family absent here shows in both themes. */
-export const FAMILY_SKIN = { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock' };
+export const FAMILY_SKIN = { kawaii: 'kawaii', fruits: 'kawaii', rock: 'rock', monstres: 'rock' };
 
 /** Default stroke width of an open element. */
 export const ELEMENT_STROKE = 0.03;

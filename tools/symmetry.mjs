@@ -3,6 +3,8 @@
  *
  * Design: ./features/peluche/figures-details/figures-details.design.md
  * Requirements: R-FIGDETAILS-21, R-FIGDETAILS-22, R-FIGDETAILS-23, R-FIGDETAILS-24
+ * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
+ * Requirements: R-MONSTRES-82
  */
 import { ELEMENT_STROKE } from '../src/figures.js';
 
@@ -132,4 +134,13 @@ export function symmetryOf(f) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const ring of ringsOf(f)) for (const [x, y] of ring) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   return { id: f.id, c: c.map((v) => +v.toFixed(6)), axes, hasCenter, bb: [x0, y0, x1, y1].map((v) => +v.toFixed(4)) };
+}
+
+const BLOODS = ['violet', 'rouge', 'aucun'];
+/** Lines naming the figure when its blood is not violet, rouge or aucun, or its fill is not a colour of its palette. */
+export function fieldErrors(f) {
+  const out = [];
+  if ('blood' in f && !BLOODS.includes(f.blood)) out.push(`${f.id} blood : ${JSON.stringify(f.blood)} is not violet, rouge or aucun`);
+  if ('fill' in f && !(f.fill in (f.palette || {}))) out.push(`${f.id} fill : ${JSON.stringify(f.fill)} is not a colour of the palette`);
+  return out;
 }

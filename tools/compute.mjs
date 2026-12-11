@@ -1,12 +1,14 @@
-// Prints the symmetry of each figure and writes src/figdata.json (FIGURES only); trials are printed, never written.
+// Prints the symmetry of each figure and writes src/figdata.json (FIGURES only); trials are printed, never written. Exit 1 on a refused element, blood or fill.
+// Design: ./features/peluche/famille-monstres/famille-monstres.design.md (R-MONSTRES-82)
 import { FIGURES, TRIAL_FIGURES } from '../src/figures.js';
-import { symmetryOf } from './symmetry.mjs';
+import { symmetryOf, fieldErrors } from './symmetry.mjs';
 import { writeFileSync } from 'node:fs';
 
 const failures = [];
 function compute(list) {
   const done = [];
   for (const f of list) {
+    failures.push(...fieldErrors(f));
     try { done.push(symmetryOf(f)); } catch (e) { if (!e.reason) throw e; failures.push(e.message); }
   }
   return done;
