@@ -1,3 +1,9 @@
+/**
+ * Package audio — Web Audio synth: effects, jingles, custom music.
+ *
+ * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
+ * Requirements: R-COUPESABRE-21
+ */
 // Web Audio synth: everything is generated here, so no rights issue.
 let ctx = null, master = null, muted = false, noiseBuf = null, distCurve = null;
 let skin = 'kawaii';
@@ -108,6 +114,7 @@ export function sfx(name, n = 1) {
       else { tone(520, t, 0.14, { type: 'sine', gain: 0.18, slide: 0.7 }); tone(390, t + 0.16, 0.22, { type: 'sine', gain: 0.18, slide: 0.6 }); }
       break;
     case 'fold': noise(t, 0.55, { gain: 0.09, type: 'bandpass', freq: 400, q: 1.2, sweepTo: 3200 }); break;
+    case 'shing': noise(t, 0.18, { gain: 0.1, type: 'highpass', freq: 5200, q: 0.7, sweepTo: 9000 }); tone(rock ? 1760 : 1320, t, 0.22, { type: 'triangle', gain: 0.05, slide: 1.6, cutoff: 6000 }); break;
     case 'turn': noise(t, 0.9, { gain: 0.07, type: 'bandpass', freq: 2400, q: 2, sweepTo: 500 }); break;
     case 'tick': tone(rock ? 600 : 1500, t, 0.03, { type: 'square', gain: 0.04, cutoff: 3000 }); break;
     case 'card':

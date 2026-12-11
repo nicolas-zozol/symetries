@@ -1,10 +1,15 @@
-// The three ways to play: Idol Stage (arcade), Atelier pliage (explore), Cahier d'exos (school).
+/**
+ * Package modes — the three ways to play: Idol Stage (arcade), Atelier pliage (explore), Cahier d'exos (school).
+ *
+ * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
+ * Requirements: R-COUPESABRE-01, R-COUPESABRE-02, R-COUPESABRE-03, R-COUPESABRE-04, R-COUPESABRE-61, R-COUPESABRE-62
+ */
 import { ALL, lineFromPoints, axisLine, matchAxis, centredLine, shuffle } from './geom.js';
 import { sfx } from './audio.js';
 import { burst, toast, floatWord, celebrate, BANDS } from './fx.js';
 import { I } from './icons.js';
 import { wait, easeInOut } from './stage.js';
-import { SKINS } from './skins.js';
+import { SKINS, bloodColor } from './skins.js';
 import { tr, plural, num } from './i18n.js';
 import { FAMILIES, FAMILY_SKIN } from './figures.js';
 
@@ -23,7 +28,7 @@ function setupStage(app, { paper = null, mode = '' } = {}) {
   document.querySelector('#game').dataset.mode = mode;
   const st = app.ensureStage();
   st.input = 'none'; st.onLine = st.onTap = st.onPointer = st.onFrame = null;
-  st.onFold = () => sfx('fold'); st.onHalfTurn = () => sfx('turn');
+  st.onFold = () => sfx('fold'); st.onHalfTurn = () => sfx('turn'); st.onSabre = () => sfx('shing'); st.slash = 'line';
   st.setPaper(paper);
   document.body.classList.toggle('cahier', !!paper);
   return st;
@@ -106,31 +111,45 @@ export function idolMode(app) {
   function nextFigure() {
     const f = S.figs[S.i];
     S.f = f; S.found = new Set(); S.phase = 'axes'; S.pendingClaim = false; S.time = S.maxTime; S.lostHere = false; S.busy = false;
-    st.setFigure(f); st.input = 'draw'; ui.figName(f.name); hud(); axesActions();
+    st.setFigure(f); st.input = 'draw'; st.slash = sabreWanted() ? 'sabre' : 'line'; ui.figName(f.name); hud(); axesActions();
     ui.prompt(tr('Glisse ton doigt pour trancher le long d\'un axe de symétrie.'));
     st.onLine = onLine; st.onTap = onTap;
   }
 
+  const sabreWanted = () => app.skin === 'rock' && S.t >= 1;
   async function onLine(a, b) {
     if (!app.alive(tok) || S.phase !== 'axes' || S.busy) return;
     const f = S.f, mt = tok; const l = lineFromPoints(a, b); const k = matchAxis(f, l, 9, 0.13);
+    const sabre = sabreWanted();
     if (k >= 0 && !S.found.has(k)) {
-      S.found.add(k); S.combo++; const pts = 100 * S.combo; S.score += pts;
-      const line = axisLine(f, k); st.addLine(line, 'ok');
-      sfx('ok', S.combo); app.vibrate(25);
-      const sp = st.toScreen(line.p); burst(sp.x, sp.y, 24); floatWord(`+${pts}${S.combo > 1 ? '  ×' + S.combo : ''}`, sp.x, sp.y - 40, 'good');
-      hud(); axesActions();
-      S.busy = true; await st.foldAnim(line, { dur: 0.45, hold: 0.1, tilt: 0.4 }); S.busy = false;
+      const line = axisLine(f, k);
+      const win = () => {
+        S.found.add(k); S.combo++; const pts = 100 * S.combo; S.score += pts;
+        if (!sabre) st.addLine(line, 'ok');
+        sfx('ok', S.combo); app.vibrate(25);
+        const sp = st.toScreen(line.p); burst(sp.x, sp.y, 24); floatWord(`+${pts}${S.combo > 1 ? '  ×' + S.combo : ''}`, sp.x, sp.y - 40, 'good');
+        hud(); axesActions();
+      };
+      S.busy = true;
+      if (sabre) {
+        await st.sabreAnim(line, { verdict: 'ok', blood: bloodColor(f), swipe: l, onVerdict: win });
+        if (app.alive(mt) && S.f === f) st.addLine(line, 'ok');
+      } else { win(); await st.foldAnim(line, { dur: 0.45, hold: 0.1, tilt: 0.4 }); }
+      S.busy = false;
       if (S.pendingClaim && app.alive(mt)) { S.pendingClaim = false; claim(false); }
     } else if (k >= 0) {
       toast(tr('Déjà trouvé !')); sfx('tap');
     } else {
-      loseLife(); sfx('wrong');
-      const g = st.addLine(l, 'wrong');
-      ui.prompt(tr('Raté : les deux moitiés ne se superposent pas.'), 'bad');
-      S.busy = true; await st.foldAnim(l, { verdict: 'wrong', dur: 0.5, hold: 0.35, tilt: 0.35 }); S.busy = false;
+      const lose = () => { loseLife(); sfx('wrong'); ui.prompt(tr('Raté : les deux moitiés ne se superposent pas.'), 'bad'); };
+      S.busy = true;
+      if (sabre) await st.sabreAnim(l, { verdict: 'wrong', blood: bloodColor(f), swipe: l, onVerdict: lose });
+      else {
+        lose(); const g = st.addLine(l, 'wrong');
+        await st.foldAnim(l, { verdict: 'wrong', dur: 0.5, hold: 0.35, tilt: 0.35 });
+        if (app.alive(mt)) st.removeLine(g);
+      }
+      S.busy = false;
       if (!app.alive(mt)) return;
-      st.removeLine(g);
       if (S.lives <= 0) return gameOver();
       ui.prompt(tr('Glisse ton doigt pour trancher le long d\'un axe de symétrie.'));
       if (S.pendingClaim) { S.pendingClaim = false; claim(false); }
@@ -255,6 +274,10 @@ export function atelierGallery(app, famSel) {
   render();
 }
 
+/** True when the Atelier dresses a validation in the sabre cut: rock theme, monsters family open. */
+// TODO: missingStars(pool(app), gate('monstres'), atelierStars) === 0 once progression-familles lands
+const atelierSabre = (app) => app.skin === 'rock';
+
 function atelierPlay(app, id, order) {
   app.show('game');
   const st = setupStage(app, { mode: 'atelier' }); const ui = app.ui; const tok = app.newToken();
@@ -340,10 +363,14 @@ function atelierPlay(app, id, order) {
       if (L.locked) { used.add(L.k); continue; }
       const good = L.k >= 0 && !used.has(L.k);
       st.styleLine(L.g, 'sel');
-      await st.foldAnim(good ? axisLine(f, L.k) : L.line, { verdict: good ? 'ok' : 'wrong', dur: 0.75, hold: 0.25 });
+      const sabre = atelierSabre(app); let heard = false;
+      if (sabre) {
+        L.g.visible = false;
+        await st.sabreAnim(good ? axisLine(f, L.k) : L.line, { verdict: good ? 'ok' : 'wrong', blood: bloodColor(f), swipe: L.line, onVerdict: () => { heard = true; sfx(good ? 'ok' : 'wrong', used.size + 1); } });
+      } else await st.foldAnim(good ? axisLine(f, L.k) : L.line, { verdict: good ? 'ok' : 'wrong', dur: 0.75, hold: 0.25 });
       if (!app.alive(mt)) return;
-      if (good) { used.add(L.k); L.locked = true; st.removeLine(L.g); L.g = st.addLine(axisLine(f, L.k), 'ok'); sfx('ok', used.size); }
-      else { wrong++; st.removeLine(L.g); S.lines = S.lines.filter((x) => x !== L); sfx('wrong'); }
+      if (good) { used.add(L.k); L.locked = true; st.removeLine(L.g); L.g = st.addLine(axisLine(f, L.k), 'ok'); if (!heard) sfx('ok', used.size); }
+      else { wrong++; st.removeLine(L.g); S.lines = S.lines.filter((x) => x !== L); if (!heard) sfx('wrong'); }
       hud();
     }
     const missing = n - used.size;

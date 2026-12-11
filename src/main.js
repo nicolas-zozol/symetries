@@ -1,3 +1,9 @@
+/**
+ * Package main — app shell: screens, theme, home, storage.
+ *
+ * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
+ * Requirements: R-COUPESABRE-63
+ */
 import { Stage } from './stage.js';
 import { ALL, fig, matchAxis } from './geom.js';
 import { FAMILIES, ELEMENT_STROKE } from './figures.js';
@@ -39,7 +45,7 @@ app.ensureStage = () => {
   return app.stage;
 };
 app.goHome = () => {
-  app.newToken(); closeSheet();
+  app.newToken(); closeSheet(); app.stage?.abort();
   if (app.stage) { app.stage.input = 'none'; app.stage.onFrame = null; app.stage.setPaper(null); }
   document.body.classList.remove('cahier');
   renderHome(); show('home');
@@ -107,6 +113,7 @@ app.thumb = (f) => {
 
 // ───────────────────────── theme switching
 function applySkin(sk) {
+  app.stage?.abort();
   app.skin = sk; store.set('skin', sk);
   document.body.dataset.skin = sk;
   A.setSkin(sk); setFxSkin(sk);

@@ -3,6 +3,8 @@
  *
  * Design: ./features/peluche/famille-monstres/famille-monstres.design.md
  * Requirements: R-MONSTRES-41
+ * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
+ * Requirements: R-COUPESABRE-41
  */
 // ───────────────────────── themes
 export const SKINS = {
@@ -13,6 +15,7 @@ export const SKINS = {
   rock: {
     stage: { fill: '#474758', verso: '#7b2cbf', stroke: '#ff3048', user: '#f1f1f6', sel: '#ffd23f', ok: '#ffd23f', wrong: '#ff1f3d', reveal: '#22e4ff', calque: '#c084fc', pin: '#ff3048', trail: '#ffd23f', metal: 0.55, emissive: '#14000a', gridLine: '#3a3f4b', gridBg: '#15171c' },
     tracks: ['Garage Gig', 'Club Tour', 'Stadium'],
+    blood: { violet: '#9b30ff', rouge: '#e0102a' },
   },
 };
 
@@ -21,3 +24,9 @@ export const SKINS = {
 export const FAMILY_LOOKS = {
   monstres: { outline: '#0b0b10', glow: '#ff2a3c' },
 };
+
+/** Blood colour of a figure cut by the sabre: violet when its `blood` is absent, null when it does not bleed. */
+export function bloodColor(f) {
+  const b = f.blood ?? 'violet';
+  return b === 'aucun' ? null : SKINS.rock.blood[b];
+}

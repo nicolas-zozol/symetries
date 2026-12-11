@@ -7,6 +7,8 @@
  * Requirements: R-MONSTRES-41
  * Design: ./features/peluche/famille-peluches/famille-peluches.design.md
  * Requirements: R-VELOURS-41, R-VELOURS-43, R-VELOURS-44, R-VELOURS-46
+ * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
+ * Requirements: R-COUPESABRE-21, R-COUPESABRE-22, R-COUPESABRE-23, R-COUPESABRE-24, R-COUPESABRE-42, R-COUPESABRE-43, R-COUPESABRE-63
  */
 import * as THREE from 'three';
 import { ELEMENT_STROKE } from './figures.js';
@@ -15,6 +17,8 @@ import { velvetTexture, sparkles } from './velvet.js';
 
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const SABRE_INK = '#0b0b10';
 export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
 function dashTexture() {
@@ -97,7 +101,7 @@ export class Stage {
     const dl2 = new THREE.DirectionalLight(0xffffff, 0.9); dl2.position.set(-1, -0.6, -2); this.scene.add(dl2);
     this.tweens = []; this.clips = []; this.lines = new Set(); this.marks = new Set(); this.temps = new Set();
     this.dashTex = dashTexture();
-    this.R = 1.3; this.input = 'none'; this.gen = 0;
+    this.R = 1.3; this.input = 'none'; this.gen = 0; this.slash = 'line'; this.onSabre = null; this._sabre = null;
     this.pal = { fill: '#ff7ab8', verso: '#c9b6ff', stroke: '#4a2342', user: '#4a2342', sel: '#8b5cf6', ok: '#13b88e', wrong: '#ff3355', reveal: '#ffae00', calque: '#7c5cff', pin: '#ff2e88', trail: '#ff4fa3', metal: 0 };
     this.ray = new THREE.Raycaster(); this.zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     this._bindInput();
@@ -195,6 +199,7 @@ export class Stage {
     this.gen++;
     this.flushTweens();
     for (const t of [...this.temps]) t.dispose();
+    this._clearPreview();
     this.world.rotation.set(0, 0, 0);
     this.clearLines(); this.clearMarks();
     if (this.figGroup) { this.root.remove(this.figGroup); }
@@ -287,6 +292,12 @@ export class Stage {
   clearMarks() { for (const g of [...this.marks]) this.removeMark(g); }
 
   // ───────────────────────── fold (axial symmetry)
+  /** Keeps the last materials undisposed: disposing the last user of a clipped shader variant drops its program, and the next fold or cut recompiles it (hundreds of ms). */
+  _retire(mats) {
+    this._retired = this._retired || [];
+    this._retired.push(...mats);
+    while (this._retired.length > 64) this._retired.shift().dispose();
+  }
   _clip(mesh, local) { const w = new THREE.Plane(); mesh.material.clippingPlanes = [w]; this.clips.push({ obj: mesh, local, world: w }); }
   makeFold(line) {
     const n = [-line.u[1], line.u[0]], p = line.p, nc = n[0] * p[0] + n[1] * p[1];
@@ -328,7 +339,7 @@ export class Stage {
         if (F.gone) return; F.gone = true; this.temps.delete(F);
         this.root.remove(rig);
         this.clips = this.clips.filter((c) => !meshes.includes(c.obj));
-        meshes.forEach((m) => m.material.dispose());
+        this._retire(meshes.map((m) => m.material));
         if (this.figGroup) this.figGroup.visible = true;
       },
     };
@@ -399,6 +410,213 @@ export class Stage {
     await C.fade();
   }
 
+  // ───────────────────────── sabre cut (rock)
+  /** The sabre drawn flat: blade pointing along +x with its tip at the origin, guard and grip behind it. */
+  _makeBlade() {
+    const g = new THREE.Group(); const mats = [];
+    const part = (pts, color, z) => {
+      const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, depthWrite: false }); mats.push(mat);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))), mat); m.position.z = z; g.add(m);
+      const om = new THREE.MeshBasicMaterial({ color: SABRE_INK, side: THREE.DoubleSide, transparent: true, depthWrite: false }); mats.push(om);
+      const o = new THREE.Mesh(strokeGeometry([pts], 0.014), om); o.position.z = z + 0.0005; g.add(o);
+    };
+    part([[0, 0], [-0.14, 0.05], [-0.85, 0.045], [-0.85, -0.045], [-0.14, -0.05]], '#e4e8f2', 0);
+    part([[-0.85, 0.11], [-0.92, 0.11], [-0.92, -0.11], [-0.85, -0.11]], '#ffd23f', 0.001);
+    part([[-0.92, 0.03], [-1.12, 0.03], [-1.12, -0.03], [-0.92, -0.03]], '#5a0f1a', 0.001);
+    g.userData.setOpacity = (o) => mats.forEach((m) => { m.opacity = o; });
+    return g;
+  }
+  /** Parameter ranges along the line (m, u) that lie inside the figure: even-odd on each part's rings. */
+  _cutSpans(m, u) {
+    const spans = [];
+    for (const part of this.f.parts) {
+      const ts = [];
+      for (const ring of [part.outer, ...part.holes]) {
+        for (let i = 0; i < ring.length; i++) {
+          const a = ring[i], b = ring[(i + 1) % ring.length];
+          const da = (a[0] - m[0]) * -u[1] + (a[1] - m[1]) * u[0], db = (b[0] - m[0]) * -u[1] + (b[1] - m[1]) * u[0];
+          if ((da < 0) === (db < 0)) continue;
+          const k = da / (da - db);
+          ts.push((a[0] + (b[0] - a[0]) * k - m[0]) * u[0] + (a[1] + (b[1] - a[1]) * k - m[1]) * u[1]);
+        }
+      }
+      ts.sort((x, y) => x - y);
+      for (let i = 0; i + 1 < ts.length; i += 2) spans.push([ts[i], ts[i + 1]]);
+    }
+    return spans;
+  }
+  /** Screen pixels per figure unit, to size the gaps of the sabre sequence the same on every phone. */
+  _pxPerUnit() {
+    const a = this.toScreen([0, 0]), b = this.toScreen([1, 0]); const d = Math.hypot(a.x - b.x, a.y - b.y);
+    return d > 1 ? d : 130;
+  }
+  _lineAround(l) {
+    const c = this.f.c; const t = (c[0] - l.p[0]) * l.u[0] + (c[1] - l.p[1]) * l.u[1];
+    return { m: [l.p[0] + t * l.u[0], l.p[1] + t * l.u[1]], u: [l.u[0], l.u[1]] };
+  }
+  /** Cancels any running sequence (fold, half-turn, sabre) and disposes every temp. The figure stays. */
+  abort() {
+    this.gen++; this.flushTweens();
+    for (const t of [...this.temps]) t.dispose();
+    this._clearPreview(); this.world.rotation.set(0, 0, 0);
+    if (this.figGroup) this.figGroup.visible = true;
+  }
+  /** The running sabre sequence as { phase, verdict, startedAt, drops }, null outside one. */
+  sabreState() { return this._sabre ? { ...this._sabre.state, drops: this._sabre.drops() } : null; }
+  /** Plays the whole sabre sequence on `cut`; resolves at 1500 ms (good cut) or 1100 ms (missed cut), or early when cancelled. */
+  async sabreAnim(cut, opts) {
+    const gen = this.gen; const good = opts.verdict === 'ok'; const total = good ? 1500 : 1100;
+    const Q = this._buildSabre(cut, opts, good);
+    this.onSabre?.();
+    await this.tween(total / 1000, (t) => { if (gen === this.gen) Q.step(t * total); });
+    Q.dispose();
+  }
+  _buildSabre(cut, opts, good) {
+    const f = this.f, pal = this.pal;
+    const { m, u } = this._lineAround(cut); const n = [-u[1], u[0]]; const nc = n[0] * m[0] + n[1] * m[1];
+    const sw = this._lineAround(opts.swipe ?? cut);
+    const ppu = this._pxPerUnit(), gapU = 26 / ppu, slideU = 14 / ppu, tilt = (6 * Math.PI) / 180;
+    const spans = this._cutSpans(m, u);
+    const at = (s) => [m[0] + u[0] * s, m[1] + u[1] * s];
+    const clipped = []; const meshes = [];
+    const group = new THREE.Group(); this.root.add(group);
+    const Q = { gone: false, state: { phase: 'blow', verdict: opts.verdict, startedAt: performance.now() }, drops: () => dropList.filter((d) => d.live && d.d.visible).length };
+    const dropList = [];
+    this.figGroup.visible = false;
+
+    const half = (sign) => {
+      const plane = new THREE.Plane(new THREE.Vector3(n[0] * sign, n[1] * sign, 0), -nc * sign);
+      const pivot = new THREE.Group(); pivot.position.set(m[0], m[1], 0); this.root.add(pivot);
+      const holder = new THREE.Group(); holder.position.set(-m[0], -m[1], 0); pivot.add(holder);
+      const add = (geo, mat, z, clip = true) => { const o = new THREE.Mesh(geo, mat); o.position.z = z; holder.add(o); if (clip) { this._clip(o, plane); clipped.push(o); } meshes.push(o); return o; };
+      add(this.fillGeo, this.fillMat.clone(), 0);
+      const strokeMat = this.strokeMat.clone(); add(this.strokeGeo, strokeMat, 0.002);
+      for (const e of this.elems) add(e.geo, new THREE.MeshBasicMaterial({ color: e.color, side: THREE.DoubleSide }), e.z);
+      const edgeMat = new THREE.MeshBasicMaterial({ color: this.strokeColor(), side: THREE.DoubleSide });
+      const edge = spans.length ? strokeGeometry(spans.map(([a, b]) => [at(a), at(b)]), 0.04, false) : new THREE.BufferGeometry();
+      add(edge, edgeMat, 0.003, false);
+      return { pivot, holder, strokeMat, edgeMat, sign };
+    };
+    const H = [half(1), half(-1)];
+    const place = (e, mode) => {
+      for (const h of H) {
+        if (mode === 'split') { h.pivot.position.set(m[0] + n[0] * gapU * e * h.sign, m[1] + n[1] * gapU * e * h.sign, 0); h.pivot.rotation.z = tilt * e * h.sign; }
+        else { h.pivot.position.set(m[0] + u[0] * slideU * e * h.sign, m[1] + u[1] * slideU * e * h.sign, 0); h.pivot.rotation.z = 0; }
+      }
+    };
+
+    const blade = this._makeBlade(); blade.position.z = 0.06; blade.renderOrder = 40; group.add(blade);
+    const trailMat = new THREE.MeshBasicMaterial({ color: pal.trail, transparent: true, depthWrite: false });
+    const haloMat = new THREE.MeshBasicMaterial({ color: pal.trail, transparent: true, depthWrite: false });
+    const trail = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), trailMat), halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), haloMat);
+    trail.position.z = 0.05; halo.position.z = 0.049; trail.renderOrder = halo.renderOrder = 39; group.add(halo, trail);
+    const reach = this.R * 1.2;
+    const dark = new THREE.Color(SABRE_INK);
+
+    let cross = null;
+    const makeCross = () => {
+      const c = new THREE.Group(); const mid = spans.length ? at((Math.min(...spans.map((s) => s[0])) + Math.max(...spans.map((s) => s[1]))) / 2) : m;
+      c.position.set(mid[0], mid[1], 0.07); c.renderOrder = 41;
+      const arms = [[[-0.17, -0.17], [0.17, 0.17]], [[-0.17, 0.17], [0.17, -0.17]]];
+      const under = new THREE.MeshBasicMaterial({ color: dark, transparent: true, depthWrite: false }), over = new THREE.MeshBasicMaterial({ color: pal.wrong, transparent: true, depthWrite: false });
+      const a = new THREE.Mesh(strokeGeometry(arms, 0.13, false), under), b = new THREE.Mesh(strokeGeometry(arms, 0.075, false), over); b.position.z = 0.001;
+      c.add(a, b); c.userData.mats = [under, over]; group.add(c); return c;
+    };
+
+    const disc = (r, color, parent, x, y, z = 0.065) => {
+      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshBasicMaterial({ color, depthWrite: false })); d.name = 'blood-drop';
+      const o = new THREE.Mesh(new THREE.CircleGeometry(r * 1.32, 18), new THREE.MeshBasicMaterial({ color: dark, depthWrite: false })); o.position.z = -0.0005; d.add(o);
+      d.position.set(x, y, z); d.renderOrder = 42; parent.add(d); return d;
+    };
+    const makeBlood = () => {
+      const col = opts.blood; if (!col) return;
+      const per = (arr, k) => arr[Math.min(arr.length - 1, Math.floor(k * arr.length))];
+      for (const [a, b] of spans) {
+        const cnt = Math.max(2, Math.round((b - a) / 0.17));
+        for (let i = 0; i < cnt; i++) for (const h of H) {
+          const s = a + ((i + 0.3 + Math.random() * 0.4) / cnt) * (b - a), p = at(s);
+          const d = disc(0.022 + Math.random() * 0.026, col, h.holder, p[0], p[1], 0.0035); d.scale.setScalar(0.01);
+          dropList.push({ d, live: true, kind: 'bead', born: 180 });
+        }
+      }
+      const pts = spans.length ? spans : [[0, 0]];
+      const count = good ? 3 : 6;
+      for (let i = 0; i < count; i++) {
+        const sp = per(pts, (i + 0.5) / count), s = sp[0] + (sp[1] - sp[0]) * (0.2 + 0.6 * ((i + 0.5) / count)), p = at(s);
+        const out = good ? [0, 0] : [n[0] * (i % 2 ? 1 : -1), n[1] * (i % 2 ? 1 : -1)];
+        const d = disc(0.05 + Math.random() * 0.04, col, group, p[0], p[1]);
+        dropList.push({ d, live: true, kind: 'fly', born: 180 + i * 40, p, vx: out[0] * (0.7 + Math.random() * 0.6), vy: good ? -0.05 : out[1] * (0.7 + Math.random() * 0.6) + 0.3, g: good ? 3 : 2.2 });
+        d.visible = false;
+      }
+    };
+
+    const shared = new Set([this.fillGeo, this.strokeGeo, ...this.elems.map((e) => e.geo)]);
+    const freeTree = (o) => o.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); });
+    let verdictDone = false, outlined = false, fold = null, bloodMade = false;
+    const clear = (d) => { d.live = false; d.d.visible = false; d.d.parent?.remove(d.d); freeTree(d.d); };
+    Q.step = (ms) => {
+      const ph = ms < 180 ? 'blow' : good ? (ms < 700 ? 'split' : ms < 1000 ? 'rejoin' : 'fold') : (ms < 700 ? 'slide' : 'mend');
+      Q.state.phase = ph;
+      const b = Math.min(1, ms / 180);
+      const sweep = easeOut(b), s0 = -reach, s1 = reach, tip = s0 + (s1 - s0) * sweep;
+      const A = [sw.m[0] + sw.u[0] * s0, sw.m[1] + sw.u[1] * s0], ang = Math.atan2(sw.u[1], sw.u[0]);
+      blade.visible = ms < 180 + 60; blade.position.set(sw.m[0] + sw.u[0] * tip, sw.m[1] + sw.u[1] * tip, 0.06); blade.rotation.z = ang;
+      blade.userData.setOpacity(ms < 180 ? 1 : Math.max(0, 1 - (ms - 180) / 60));
+      const len = tip - s0, mid = [A[0] + sw.u[0] * len / 2, A[1] + sw.u[1] * len / 2];
+      trail.position.set(mid[0], mid[1], 0.05); halo.position.set(mid[0], mid[1], 0.049); trail.rotation.z = halo.rotation.z = ang;
+      trail.scale.set(Math.max(0.001, len), 0.045, 1); halo.scale.set(Math.max(0.001, len) + 0.06, 0.14, 1);
+      const fade = ms < 180 ? 1 : Math.max(0, 1 - (ms - 180) / 300);
+      trailMat.opacity = 0.95 * fade * Math.max(0.2, b); haloMat.opacity = 0.25 * fade;
+
+      if (ms >= 180 && !verdictDone) {
+        verdictDone = true; opts.onVerdict?.();
+        if (good) { outlined = true; const ok = new THREE.Color(pal.ok); for (const h of H) { h.strokeMat.color.copy(ok); h.edgeMat.color.copy(ok); } this.strokeMat.color.copy(ok); }
+        else cross = makeCross();
+      }
+      if (ms >= 180 && !bloodMade) { bloodMade = true; makeBlood(); }
+      if (ph === 'split' || ph === 'slide') place(easeOut(Math.min(1, (ms - 180) / 520)), good ? 'split' : 'slide');
+      else if (ph === 'rejoin' || ph === 'mend') {
+        const k = easeInOut(Math.min(1, ms < 1000 && good ? (ms - 700) / 300 : (ms - 700) / 400)); place(1 - k, good ? 'split' : 'slide');
+      }
+      if (ph === 'fold') {
+        if (!fold) { for (const h of H) h.pivot.visible = false; fold = this.makeFold({ p: m, u }); }
+        const p = Math.min(1, (ms - 1000) / 500), e = easeInOut(p < 0.55 ? p / 0.55 : 1 - (p - 0.55) / 0.45);
+        fold.set(e); this.world.rotation.x = -0.3 * Math.sin(Math.PI * e); this.world.rotation.y = 0.16 * Math.sin(Math.PI * e);
+      }
+      if (cross) {
+        const k = Math.min(1, (ms - 180) / 160), o = ms < 700 ? 1 : Math.max(0, 1 - (ms - 700) / 300);
+        cross.scale.setScalar(Math.max(0.01, easeOutBack(k))); cross.userData.mats.forEach((mt) => { mt.opacity = o; }); cross.visible = o > 0;
+      }
+      for (const d of dropList) {
+        if (!d.live) continue;
+        const end = 1080, age = ms - d.born;
+        if (ms >= end) { clear(d); continue; }
+        if (d.kind === 'bead') { d.d.scale.setScalar(Math.max(0.01, easeOutBack(Math.min(1, age / 120))) * (ms > end - 150 ? Math.max(0.01, (end - ms) / 150) : 1)); continue; }
+        if (age < 0) continue;
+        d.d.visible = true; const s = age / 1000, life = (end - d.born) / 1000;
+        d.d.position.set(d.p[0] + (d.vx ?? 0) * s, d.p[1] + (d.vy ?? 0) * s - 0.5 * d.g * s * s, 0.065);
+        d.d.scale.setScalar(Math.max(0.01, s / life > 0.7 ? 1 - (s / life - 0.7) / 0.3 : 1));
+      }
+      this._sabre = Q;
+    };
+    Q.dispose = () => {
+      if (Q.gone) return; Q.gone = true; this.temps.delete(Q);
+      if (this._sabre === Q) this._sabre = null;
+      for (const h of H) this.root.remove(h.pivot);
+      this.root.remove(group);
+      const trash = (o, keep) => o.traverse((x) => { if (x.geometry && !shared.has(x.geometry)) x.geometry.dispose(); if (x.material && keep) this._retire([x.material]); else x.material?.dispose(); });
+      H.forEach((h) => trash(h.pivot, true)); trash(group, false);
+      this.clips = this.clips.filter((c) => !clipped.includes(c.obj));
+      fold?.dispose();
+      if (outlined && this.strokeMat) this.strokeMat.color.set(this.strokeColor());
+      this.world.rotation.set(0, 0, 0);
+      if (this.figGroup) this.figGroup.visible = true;
+    };
+    this.temps.add(Q); this._sabre = Q;
+    Q.step(0);
+    return Q;
+  }
+
   // ───────────────────────── input
   toFig(e) {
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -418,7 +636,7 @@ export class Stage {
     const el = this.renderer.domElement;
     let down = null;
     el.addEventListener('pointerdown', (e) => {
-      if (this.input === 'none') return;
+      if (this.input === 'none' || this._sabre) return;
       e.preventDefault(); el.setPointerCapture?.(e.pointerId);
       const pt = this.toFig(e); down = { pt, id: e.pointerId, t: performance.now() };
       if (this.input === 'custom') this.onPointer?.('down', pt, e);
@@ -456,6 +674,11 @@ export class Stage {
     g.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.04); g.rotation.z = Math.atan2(dy, dx);
     trail.scale.set(L, 0.04, 1); halo.scale.set(L + 0.06, 0.13, 1);
     const GL = this.R * 2.6; ghost.scale.set(GL, 0.025, 1); tex.repeat.set(GL / 0.15, 1);
+    ghost.visible = this.slash !== 'sabre';
+    if (this.slash === 'sabre') {
+      if (!this.pv.blade) { this.pv.blade = this._makeBlade(); this.pv.blade.position.z = 0.02; g.add(this.pv.blade); }
+      this.pv.blade.position.x = L / 2;
+    }
   }
   _clearPreview() { if (!this.pv) return; this.root.remove(this.pv.g); this.pv.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.pv.tex.dispose(); this.pv = null; }
 }
