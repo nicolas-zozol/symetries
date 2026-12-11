@@ -1,8 +1,9 @@
 ---
 feature: coupe-sabre
 infix: COUPESABRE
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: 'a4240d6'
 sources: '[story](coupe-sabre.story.md), [brainstorm](coupe-sabre.brainstorm.md), [epic](../peluche.epic.md), H-001 §D (../../../handoff/symetries/H-001-peluches-monstres-accueil-2026-12-04.md)'
 ---
 
