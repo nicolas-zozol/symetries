@@ -26,10 +26,6 @@
   // ── fonts: loaded without blocking the first paint, nothing waits for them
   const fonts = D.createElement('link'); fonts.rel = 'stylesheet';
   fonts.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Metal+Mania&family=Oswald:wght@400;500;600&family=Patrick+Hand&display=swap';
-  fonts.onload = () => {
-    const faces = skin === 'rock' ? ['40px "Metal Mania"', '500 16px Oswald'] : ['700 40px Fredoka', '500 16px Fredoka'];
-    try { Promise.all(faces.map((f) => D.fonts.load(f))).catch(() => {}); } catch (e) { /* no font API */ }
-  };
   D.head.appendChild(fonts);
 
   // ── music: synthesized loop (no file), starts on the first tap; handed to the app at "C'est parti !" (ThemeLoop)
