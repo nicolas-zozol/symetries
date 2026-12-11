@@ -1,11 +1,10 @@
 // Home screen (splash): family choice, gauge in the main button, "C'est parti !" as the only way in, music handed to the app,
-// install button (sparkle from the 5th load, help sheet over the home, hidden when launched as an installed app).
+// install button (sparkle from the 5th load, panel over the home, hidden when launched as an installed app).
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const { enterApp } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
-const PWA_URL = require('../package.json').config.pwaUrl;
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
 const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
@@ -81,7 +80,7 @@ const neverWarm = () => {
   await p.reload();
   check(await p.evaluate(() => document.querySelector('[data-sp-skin=rock]').getAttribute('aria-checked')) === 'true', 'chosen family pre-selected on relaunch');
 
-  // ── 5th load: the install button sparkles; its help sheet opens over the home, which stays
+  // ── 5th load: the install button sparkles; its panel opens over the home, which stays
   await p.evaluate(() => localStorage.setItem('symstars:loads', '4'));
   await p.reload();
   await p.waitForSelector('#spInstall.sparkle', { timeout: 5000 });
@@ -89,10 +88,9 @@ const neverWarm = () => {
   await goReady(p);
   await p.click('#spInstall', { force: true }); // it pulses, so never "stable"
   await p.waitForSelector('#spSheet:not([hidden])');
-  check(await p.evaluate(() => document.querySelector('#spSheet .sp-go').href) === PWA_URL, 'help sheet links to the PWA');
   await shot(p, 'sp-help');
-  await p.click('#spSheetOk');
-  check(await p.evaluate(() => !!document.getElementById('splash') && window.__splashDone !== true), 'sheet closed: the home is still there');
+  await p.click('#spLater');
+  check(await p.evaluate(() => !!document.getElementById('splash') && window.__splashDone !== true), 'panel closed: the home is still there');
   await enterApp(p);
   await ctx.close();
 
@@ -108,8 +106,8 @@ const neverWarm = () => {
   check(await p4.evaluate(() => document.querySelector('#spGo').disabled), 'button inactive during the gauge');
   await p4.click('[data-sp-skin=rock]');
   check(await goLabel(p4) === 'Chargement · 70 %', 'theme change keeps N');
-  await p4.click('#spInstall', { force: true }); await p4.waitForSelector('#spSheet:not([hidden])'); await p4.click('#spSheetOk');
-  check(await p4.evaluate(() => !!document.getElementById('splash') && window.__splashDone !== true), 'sheet opened and closed: no entry');
+  await p4.click('#spInstall', { force: true }); await p4.waitForSelector('#spSheet:not([hidden])'); await p4.click('#spLater');
+  check(await p4.evaluate(() => !!document.getElementById('splash') && window.__splashDone !== true), 'panel opened and closed: no entry');
   await p4.clock.runFor(8000);
   check(await goLabel(p4) === "C'est parti !" && await p4.evaluate(() => !document.querySelector('#spGo').disabled), 'cap at 15 s: "C\'est parti !"');
   await p4.clock.runFor(60000);

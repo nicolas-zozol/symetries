@@ -6,6 +6,11 @@
  * Requirements: R-ACCUEILSTART-01, R-ACCUEILSTART-02, R-ACCUEILSTART-04, R-ACCUEILSTART-21, R-ACCUEILSTART-22, R-ACCUEILSTART-23,
  * R-ACCUEILSTART-24, R-ACCUEILSTART-25, R-ACCUEILSTART-41, R-ACCUEILSTART-42, R-ACCUEILSTART-44, R-ACCUEILSTART-61,
  * R-ACCUEILSTART-62, R-ACCUEILSTART-63
+ *
+ * Design: ./features/peluche/tuto-installation/tuto-installation.design.md
+ * Requirements: R-TUTOINSTALL-01, R-TUTOINSTALL-02, R-TUTOINSTALL-03, R-TUTOINSTALL-04, R-TUTOINSTALL-06, R-TUTOINSTALL-21,
+ * R-TUTOINSTALL-22, R-TUTOINSTALL-23, R-TUTOINSTALL-24, R-TUTOINSTALL-41, R-TUTOINSTALL-42, R-TUTOINSTALL-43, R-TUTOINSTALL-44,
+ * R-TUTOINSTALL-61, R-TUTOINSTALL-62, R-TUTOINSTALL-63, R-TUTOINSTALL-64, R-TUTOINSTALL-85
  */
 // It starts the bundle kept in <script type="text/plain" id="app-js">.
 // Plain script, no import: tools/build.mjs minifies it and replaces __PWA_URL__ and __DICT__ (its strings in the
@@ -135,57 +140,122 @@
   });
   el.addEventListener('click', (e) => { if (!entered && !e.target.closest('#spSound')) music.start(); }, true);
 
-  // ── install (PWA): only from a real https origin, never inside the claude.ai frame
+  // ── install (PWA): the panel by platform; direct install only where the browser holds a beforeinstallprompt event
   const mq = (q) => { try { return W.matchMedia(q).matches; } catch (e) { return false; } };
   const standalone = mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)') || mq('(display-mode: minimal-ui)') || W.navigator.standalone === true;
   let topLevel = false; try { topLevel = W.top === W; } catch (e) { /* cross-origin parent */ }
   const hosted = topLevel && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (hosted) {
     for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/apple-touch-icon.png']]) { const l = D.createElement('link'); l.rel = rel; l.href = href; D.head.appendChild(l); }
     if ('serviceWorker' in navigator) W.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* no offline mode */ }); });
   }
   const loads = get('loads', 0) + 1; set('loads', loads);
 
+  const TAB_KEY = 'symstars:installTab', TABS = ['iphone', 'android', 'desktop'];
+
+  function detectInstall() {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const place = !topLevel ? 'artifact' : /WhatsApp|Instagram/.test(ua) ? 'inapp' : 'browser';
+    const tab = ios ? 'iphone' : /Android/.test(ua) ? 'android' : 'desktop';
+    return { place, tab, firefoxDesktop: /Firefox\//.test(ua) && !/Android|Mobile/.test(ua) };
+  }
+
+  function installSource() {
+    let held = null, fired = false; const cbs = [];
+    const fire = () => { if (fired) return; fired = true; cbs.forEach((cb) => cb()); };
+    const onBip = (e) => { e.preventDefault(); held = e; };
+    const onInstalled = () => { held = null; fire(); };
+    W.addEventListener('beforeinstallprompt', onBip);
+    W.addEventListener('appinstalled', onInstalled);
+    return {
+      canPromptNow: () => held !== null,
+      async promptNow() {
+        if (!held) return 'unavailable';
+        const e = held; held = null;
+        try {
+          await e.prompt();
+          const c = await e.userChoice;
+          if (c && c.outcome === 'accepted') { fire(); return 'accepted'; }
+          return 'dismissed';
+        } catch (er) { return 'unavailable'; }
+      },
+      onInstalled: (cb) => { cbs.push(cb); },
+      stop: () => { W.removeEventListener('beforeinstallprompt', onBip); W.removeEventListener('appinstalled', onInstalled); },
+    };
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* no clipboard API here */ }
+    try {
+      const t = D.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      B.appendChild(t); t.select(); const ok = D.execCommand('copy'); t.remove(); return ok;
+    } catch (e) { return false; }
+  }
+
+  function installPanel(root, ctx, source) {
+    const q = (s) => root.querySelector(s), qa = (s) => [...root.querySelectorAll(s)];
+    const tabBtns = qa('[data-sp-tab]'), panes = qa('[data-sp-pane]');
+    const cp = q('#spCopy'), addr = q('#spAddr'), cpLabel = cp.textContent;
+    let shown = null, opened = false;
+    const stored = () => { try { const t = sessionStorage.getItem(TAB_KEY); return TABS.includes(t) ? t : null; } catch (e) { return null; } };
+    function select(t) {
+      shown = t;
+      tabBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.spTab === t)));
+      panes.forEach((p) => p.classList.toggle('on', p.dataset.spPane === t));
+    }
+    tabBtns.forEach((b) => b.addEventListener('click', () => {
+      select(b.dataset.spTab);
+      try { sessionStorage.setItem(TAB_KEY, b.dataset.spTab); } catch (e) { /* private mode or frame */ }
+    }));
+    const sync = () => {
+      qa('[data-for]').forEach((e) => { e.hidden = !e.dataset.for.split(' ').includes(ctx.place); });
+      qa('[data-sp-fox]').forEach((e) => { e.hidden = !ctx.firefoxDesktop; });
+      qa('[data-sp-nofox]').forEach((e) => { e.hidden = ctx.firefoxDesktop; });
+    };
+    function open() {
+      if (opened) return;
+      opened = true; sync();
+      if (ctx.place === 'browser') {
+        select(stored() || ctx.tab);
+        const now = source.canPromptNow();
+        qa('[data-sp-direct]').forEach((e) => { e.hidden = !now; });
+      } else { cp.textContent = cpLabel; addr.hidden = true; }
+      root.hidden = false;
+      const f = [q('[role=tab][aria-selected=true]'), cp, q('#spLater')].find((e) => e && e.offsetParent);
+      if (f) f.focus({ preventScroll: true });
+    }
+    function close() {
+      if (!opened) return;
+      opened = false; shown = null; root.hidden = true;
+      const b = D.getElementById('spInstall'); if (b) b.focus({ preventScroll: true });
+    }
+    q('#spLater').addEventListener('click', close);
+    root.addEventListener('click', (e) => { if (e.target === root) close(); });
+    qa('[data-sp-now]').forEach((btn) => btn.addEventListener('click', async () => {
+      const out = await source.promptNow();
+      if (out === 'accepted') close();
+      else qa('.sp-direct').forEach((e) => { e.hidden = true; });
+    }));
+    cp.addEventListener('click', async () => {
+      if (await copyText(PWA_URL)) { cp.textContent = tr('Lien copié !'); addr.hidden = true; return; }
+      cp.textContent = cpLabel; addr.textContent = PWA_URL; addr.hidden = false;
+    });
+    source.onInstalled(close);
+    return { open, close, isOpen: () => opened, tab: () => shown };
+  }
+
+  const context = detectInstall();
   const inst = $('#spInstall');
-  let bip = null;
-  const onBip = (e) => { e.preventDefault(); bip = e; };
+  let panel = null;
+  const source = standalone ? null : installSource();
   if (standalone) inst.remove();
   else {
     if (loads >= 5) inst.classList.add('sparkle');
-    W.addEventListener('beforeinstallprompt', onBip);
-    W.addEventListener('appinstalled', () => inst.remove());
-    inst.addEventListener('click', async () => {
-      if (!bip) return help();
-      const e = bip; bip = null;
-      try { await e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') inst.remove(); } catch (er) { help(); }
-    });
+    panel = installPanel($('#spSheet'), context, source);
+    source.onInstalled(() => inst.remove());
+    inst.addEventListener('click', () => panel.open());
   }
-
-  const sheet = $('#spSheet');
-  const steps = ios
-    ? `<li>${tr('Touche le bouton <b>Partager</b> de Safari (le carré avec une flèche).')}</li><li>${tr("Choisis <b>Sur l'écran d'accueil</b>.")}</li>`
-    : `<li>${tr('Ouvre le menu <b>⋮</b> du navigateur.')}</li><li>${tr("Choisis <b>Installer l'appli</b> ou <b>Ajouter à l'écran d'accueil</b>.")}</li>`;
-  function help() {
-    const body = $('#spSheetBody');
-    if (hosted) body.innerHTML = `<ol>${steps}</ol><p class="sp-small">${tr("L'appli s'ouvre ensuite depuis l'écran d'accueil, plus vite, même sans internet.")}</p>`;
-    else {
-      body.innerHTML = `<p>${tr("Ici, l'appli ne peut pas s'installer. Ouvre-la dans {browser} avec ce lien :").replace('{browser}', ios ? 'Safari' : 'Chrome')}</p>`
-        + `<a class="sp-go" target="_blank" rel="noopener">${tr('Ouvrir la version à installer')}</a>`
-        + `<p class="sp-url"><span></span><button type="button" class="sp-copy">${tr('Copier')}</button></p>`
-        + `<p class="sp-small">${tr('Puis, là-bas :')}</p><ol class="sp-small">${steps}</ol>`;
-      body.querySelector('.sp-go').href = PWA_URL;
-      body.querySelector('.sp-url span').textContent = PWA_URL;
-      const cp = body.querySelector('.sp-copy');
-      cp.addEventListener('click', () => {
-        try { navigator.clipboard.writeText(PWA_URL).then(() => { cp.textContent = tr('Copié !'); }, () => { cp.textContent = tr('Copie impossible'); }); } catch (e) { cp.textContent = tr('Copie impossible'); }
-      });
-    }
-    sheet.hidden = false; $('#spSheetOk').focus({ preventScroll: true });
-  }
-  function closeHelp() { sheet.hidden = true; if (inst.isConnected) inst.focus({ preventScroll: true }); }
-  $('#spSheetOk').addEventListener('click', closeHelp);
-  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeHelp(); });
 
   // ── main button: gauge fed by real steps (page painted 10, bundle run 70, warm-up over 100), then "C'est parti !"
   const go = $('#spGo'), fill = $('.sp-fill'), label = $('.sp-label');
@@ -227,10 +297,10 @@
     if (entered || go.disabled) return; entered = true;
     try { W.__app?.adoptMusic?.(music); } catch (e) { /* app not booted */ }
     W.__splashDone = true; W.dispatchEvent(new Event('splashdone'));
-    W.removeEventListener('beforeinstallprompt', onBip);
+    if (source) source.stop();
     el.classList.add('out'); D.documentElement.classList.remove('sp-on');
     setTimeout(() => el.remove(), 500);
   });
 
-  W.__splash = { music: () => music.isOn(), loads, hosted, standalone };
+  W.__splash = { music: () => music.isOn(), loads, hosted, standalone, installPlace: () => context.place, installTab: () => (panel ? panel.tab() : null) };
 })();

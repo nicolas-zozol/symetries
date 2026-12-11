@@ -73,7 +73,7 @@ body[data-skin=rock] .sp-start:not(:disabled):active { filter: brightness(1.25);
 .sp-sound .off, .sp-sound[aria-pressed=false] .on { display: none; }
 .sp-sound[aria-pressed=false] .off { display: block; }
 
-/* fiche d'aide à l'installation */
+/* panneau d'installation */
 #splash > .sp-sheet { position: absolute; inset: 0; z-index: 2; max-width: none; display: flex; align-items: flex-end; justify-content: center; background: rgba(40, 10, 35, .35); }
 #splash > .sp-sheet[hidden] { display: none; }
 body[data-skin=rock] .sp-sheet { background: rgba(0, 0, 0, .6); }
@@ -81,17 +81,31 @@ body[data-skin=rock] .sp-sheet { background: rgba(0, 0, 0, .6); }
 body[data-skin=rock] .sp-card { border-radius: 8px 8px 0 0; box-shadow: 0 -1px 0 var(--accent); }
 .sp-card h2 { margin: 0; font-family: var(--font-title); font-size: 28px; font-weight: 600; line-height: 1.05; }
 body[data-skin=rock] .sp-card h2 { font-weight: 400; font-size: 32px; }
-.sp-card p, .sp-card ol { margin: 0; }
-.sp-card ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.sp-card p { margin: 0; }
 .sp-card .sp-small { font-size: 14px; color: var(--ink-soft); }
-.sp-go, .sp-ok, .sp-copy { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 16px; border: 0; cursor: pointer; font-weight: 600; font-size: 16px; text-decoration: none; touch-action: manipulation; }
+.sp-go, .sp-ok { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 16px; border: 0; cursor: pointer; font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; touch-action: manipulation; }
 .sp-go { background: var(--accent); color: #fff; border-radius: var(--r-btn); }
 body[data-skin=rock] .sp-go { background: linear-gradient(#ff3c4d, #b8101e); text-transform: uppercase; }
 .sp-ok { background: var(--chip); color: var(--ink); border-radius: var(--r-btn); box-shadow: inset 0 0 0 2px var(--line); }
-.sp-url { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--chip); }
-.sp-url span { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
-.sp-copy { min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-.sp-start:focus-visible, .sp-skins button:focus-visible, .sp-install:focus-visible, .sp-go:focus-visible, .sp-ok:focus-visible, .sp-copy:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 3px; }
+.sp-sheet [hidden] { display: none !important; }
+.sp-lead { font-size: 15px; color: var(--ink-soft); }
+.sp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sp-tabs button { min-height: 44px; padding: 6px 4px; border: 0; border-radius: 12px; background: var(--chip); color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 2px var(--line); }
+.sp-tabs button[aria-selected=true] { background: var(--accent); color: #fff; box-shadow: none; }
+body[data-skin=rock] .sp-tabs button { border-radius: 4px; text-transform: uppercase; }
+.sp-panes { display: grid; }
+.sp-pane { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 12px; visibility: hidden; }
+.sp-pane.on { visibility: visible; }
+.sp-step { display: flex; gap: 12px; align-items: flex-start; }
+.sp-step > div { min-width: 0; display: grid; gap: 2px; }
+.sp-ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--accent); color: #fff; }
+body[data-skin=rock] .sp-ic { border-radius: 4px; }
+.sp-st { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.sp-sub { font-weight: 600; font-size: 14px; color: var(--ink-soft); }
+.sp-down { align-self: center; color: var(--accent); }
+.sp-direct { display: grid; gap: 6px; }
+.sp-addr { padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.sp-start:focus-visible, .sp-skins button:focus-visible, .sp-install:focus-visible, .sp-go:focus-visible, .sp-ok:focus-visible, .sp-tabs button:focus-visible { outline: 3px dashed var(--accent-2); outline-offset: 3px; }
 @keyframes spUp { from { transform: translateY(30px); } to { transform: none; } }
 
 @media (max-height: 620px) {
