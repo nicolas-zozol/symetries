@@ -1,8 +1,9 @@
 ---
 feature: progression-familles
 infix: PROGRESSION
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '4cb476d'
 sources: '[story](progression-familles.story.md), [brainstorm](progression-familles.brainstorm.md), [epic](../peluche.epic.md)'
 ---
 

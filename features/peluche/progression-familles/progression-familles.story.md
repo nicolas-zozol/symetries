@@ -1,10 +1,11 @@
 ---
-lastUpdate: '2026-12-10'
 feature: progression-familles
 infix: PROGRESSION
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-11'
+commit: '4cb476d'
 dependsOn: famille-fruits, famille-monstres, famille-peluches
-reintegration: '2026-12-10'
+resolved: '2026-12-10'
 ---
 
 # Story : Les nouvelles familles se méritent, scène après scène
@@ -15,31 +16,30 @@ En tant qu'élève de 5e, je veux que les fruits, les peluches et les monstres a
 
 ## Contexte & objectif
 
-Les trois familles de l'epic existent une fois leurs stories livrées, mais rien ne règle quand elles apparaissent. Source : H-001 §F, planches `Progression.dc.html` et `IdolKawaii.dc.html`. H-002 remplace seulement la liste des peluches (8 figures, niveaux 1 à 3, dont 2 pièges de niveau 3) : la progression de H-001 §F reste valable, « 3 figures sur 6 » désigne les 6 figures d'une scène, pas la taille de la famille.
+Les familles Fruits, Peluches et Monstres apparaissent par scène en Idol Stage et par seuil d'étoiles dans l'Atelier. Un bandeau « Nouvelle famille » s'affiche une fois par famille et par appareil. Le Cahier d'exos ne change pas : aucune des trois familles n'y entre.
 
-Le Cahier d'exos ne change pas : aucune des trois familles n'y entre.
+## Delivered
 
-## Déblocage
+### Requirements
 
-Clés de famille : `fruits`, `monstres` (rock seulement), `peluche`.
+- R-PROGRESSION-01 : Every Idol Stage scene comes from `idolScene`; a figure of a gated family enters a scene only through its quota.
+- R-PROGRESSION-02 : Scene 1, both themes, is today's draw on `basePool`, identical to today's scene 1.
+- R-PROGRESSION-03 : Kawaii scene 2 holds 4 base figures and the 2 first fruits, always the same two; kawaii scene 3 holds 1 base figure, those 2 fruits and 3 peluches with at least one level-3 trap.
+- R-PROGRESSION-04 : Rock scene 2 holds 4 base figures, `m-bat` and `m-citrouille`; rock scene 3 holds the 6 monsters, 4 shuffled, then `m-valet`, then `m-cerveau`.
+- R-PROGRESSION-05 : A quota that the figure data cannot fill throws in `idolScene`.
+- R-PROGRESSION-21 : When a figure of a gated family arrives and `firstSight` returns true, `nextFigure` calls `familyBanner` with the gate's vignette and title.
+- R-PROGRESSION-22 : `firstSight` remembers each family in `symstars:familySeen` and in memory; the banner never shows twice on a device whose storage works.
+- R-PROGRESSION-23 : The card is white, at the top of the stage, vignette, « Nouvelle famille » in pink and the family title; 250 ms in, 2500 ms in total, 250 ms out; the game stays playable under it.
+- R-PROGRESSION-24 : Two banners queue one after the other; leaving the scene (setlist, home) removes the card and the queue.
+- R-PROGRESSION-41 : A gated family opens in the Atelier when the stars of the theme's visible figures reach its threshold: 6 fruits, 12 peluches, 12 monstres; one theme never opens the other; Idol Stage and Atelier unlocks never read each other.
+- R-PROGRESSION-42 : A locked family chip shows a padlock and the missing stars, a tap does nothing, its figures are out of « Toutes » and of the figure-to-figure order, and a remembered locked filter falls back to « Toutes ».
+- R-PROGRESSION-43 : The lock is computed at each gallery opening, with no banner and no persisted unlock.
+- R-PROGRESSION-61 : The Cahier keeps drawing from `CAHIER_FAMILIES` (family stories): no gated family, exactly its current figures; this story adds a test, no code.
+- R-PROGRESSION-62 : An unavailable storage blocks neither the game nor the Atelier: stars read zero, banners show again at the next launch.
+- R-PROGRESSION-63 : Banner and lock texts exist in fr, en, es, with each language's plural, and fit on iPhone SE in both themes.
+- R-PROGRESSION-64 : `window.__app.progression` and `window.__app.pool()` let the tests draw scenes and read locks.
 
-- Kawaii, Idol Stage : scène 1 inchangée ; scène 2 + fruits (2 figures sur 6, toujours les deux mêmes, les premiers de la famille par niveau croissant) ; scène 3 + peluches (3 figures sur 6, tirées dans la famille avec au moins un piège d'yeux), les deux mêmes fruits de la scène 2 restant en scène 3.
-- Rock, Idol Stage : scène 1 inchangée ; scène 2 + `m-bat` et `m-citrouille` ; scène 3 : les 6 figures sont des monstres, les quatre premières mélangées, puis `m-valet`, puis `m-cerveau`.
-- Atelier kawaii : « Fruits » dès 6 étoiles, « Peluches » dès 12 étoiles. Atelier rock : « Monstres » dès 12 étoiles.
-- Seuils de l'Atelier : le total des étoiles d'Atelier des figures visibles dans le thème en cours ; un thème ne débloque pas l'autre. Les deux déblocages (Idol Stage, Atelier) sont indépendants.
-- Bandeau « Nouvelle famille » : une seule fois par famille et par appareil, à l'arrivée de sa première figure en Idol Stage ; mémoire `symstars:familySeen`, une entrée par famille.
-- Famille verrouillée de l'Atelier : cadenas et nombre d'étoiles manquantes, comme les scènes verrouillées de la setlist.
-- Cahier d'exos : tire seulement dans les familles qu'il liste aujourd'hui, exactement ses figures actuelles (décision de l'epic).
-
-## Textes à traduire
-
-- Bandeau : « Nouvelle famille » / New family / Nueva familia.
-- Fruits : « Les fruits arrivent sur scène ! » / Fruits are coming on stage! / ¡Las frutas salen al escenario!
-- Peluches : « Les peluches arrivent sur scène ! » / Plush toys are coming on stage! / ¡Los peluches salen al escenario!
-- Monstres : « Les monstres arrivent sur scène ! » / Monsters are coming on stage! / ¡Los monstruos salen al escenario!
-- Cadenas : « Encore {n} étoile(s) » / {n} more star(s) / Faltan {n} estrella(s), avec le pluriel de chaque langue.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-PROGRESSION-1 : Given une partie fraîche (stockage vidé), When l'élève joue la scène 1 en kawaii puis en rock, plusieurs fois de suite, Then aucun fruit, aucune peluche et aucun monstre n'apparaît et la scène est identique à celle d'aujourd'hui
 - AC-PROGRESSION-2 : Given le thème kawaii, When l'élève joue les scènes 2 et 3, Then la scène 2 contient 2 fruits sur 6 figures et aucune peluche, et la scène 3 contient 3 peluches sur 6 figures, dont au moins une à piège d'yeux, avec les deux mêmes fruits que la scène 2
@@ -51,16 +51,21 @@ Clés de famille : `fruits`, `monstres` (rock seulement), `peluche`.
 
 ## Boundaries
 
-Aucune API entre apps ou modules n'est touchée : tout reste dans l'app unique `symetries` (`src/`).
+Aucune API entre apps ou modules n'est touchée : tout reste dans l'app unique `symetries` (`src/`). Livré : `src/progression.js` (nouveau), `familyBanner` dans `src/fx.js`, appels dans `src/modes.js` et `src/main.js`.
+
+## Decisions
+
+- 2026-12-11 — Seuils de l'Atelier comptés sur le total d'étoiles du thème, pas par famille. Why: c'est ce que `missingStars` calcule et ce que le design fixe (R-PROGRESSION-41).
+- 2026-12-11 — En Idol Stage, les peluches de la scène 3 arrivent sans condition d'étoiles ; les 12 étoiles ne gardent que la pastille de l'Atelier. Why: les deux déblocages sont indépendants.
 
 ## Documentation updates
 
-- change la liste des modes et la progression dans `CLAUDE.md` (Les trois modes, Architecture) — why: les familles ne sont plus toutes visibles dès le départ
-- change la liste des parcours dans `CLAUDE.md` (Tests) — why: le déblocage et le bandeau sont testés
-- change l'entrée de la progression dans `handoff/symetries/JOURNAL.md` — why: suivre ce que le code a porté de H-001 §F
+- changed la liste des modes et la progression dans `CLAUDE.md` (Les trois modes, Architecture)
+- changed la liste des parcours dans `CLAUDE.md` (Tests)
+- changed `handoff/symetries/JOURNAL.md` : une ligne ajoutée au tableau des changements venus du code (pas d'entrée de progression existante)
 
 ## Dependencies
 
-- famille-fruits : les figures et la famille Fruits, clé `fruits`.
-- famille-monstres : les figures de la famille Monstres, dont `m-valet` et `m-cerveau`, clé `monstres` (rock seulement).
-- famille-peluches : les 8 figures de H-002, clé de famille `peluche`.
+- famille-fruits : lifted
+- famille-monstres : lifted
+- famille-peluches : lifted
