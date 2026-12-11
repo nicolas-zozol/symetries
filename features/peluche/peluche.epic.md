@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-10'
+lastUpdate: '2026-12-11'
 epic: peluche
 infix: PELUCHES
 version: V2
@@ -25,17 +25,18 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 
 ## Done
 
+- [figures-details](figures-details/figures-details.story.md) — Les éléments dessinés (yeux, larmes, graines, étoiles) comptent pour axes, centre, pliage et planche de contrôle — submitted
+
 ## To do
 
-- [figures-details](figures-details/figures-details.story.md) — Les éléments dessinés (yeux, larmes, graines, étoiles) comptent pour axes, centre, pliage et planche de contrôle — brainstorm
-- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — brainstorm
-- [famille-monstres](famille-monstres/famille-monstres.story.md) — Famille rock Monstres : 6 figures cernées de noir, sang violet ou rouge sans effet — brainstorm
-- [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 — brainstorm
-- [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — brainstorm
-- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — brainstorm
-- [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — brainstorm
-- [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — brainstorm
-- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — brainstorm
+- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — design-file
+- [famille-monstres](famille-monstres/famille-monstres.story.md) — Famille rock Monstres : 6 figures cernées de noir, sang violet ou rouge sans effet — design-file
+- [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 — design-file
+- [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — design-file
+- [lance-centre](lance-centre/lance-centre.story.md) — Rock : la lance remplace la punaise du calque et du centre, Atelier et Idol Stage — design-file
+- [progression-familles](progression-familles/progression-familles.story.md) — Déblocage des familles par scène et par étoiles, bandeau « Nouvelle famille », cadenas de l'Atelier — design-file
+- [accueil-start](accueil-start/accueil-start.story.md) — Accueil qui ne se ferme jamais seul : choix de famille, jauge puis « C'est parti ! » — design-file
+- [tuto-installation](tuto-installation/tuto-installation.story.md) — Panneau d'installation de la PWA par plateforme, ouvert depuis « Installer l'appli » — design-file
 
 ## Décisions structurantes
 

@@ -1,8 +1,9 @@
 ---
 feature: figures-details
 infix: FIGDETAILS
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '88a3199'
 sources: 'figures-details.story.md figures-details.brainstorm.md ../peluche.epic.md'
 ---
 

@@ -44,7 +44,7 @@ Plus : **Bonus 3D** (`src/bonus.js`, 5 scènes regardables avec OrbitControls : 
 npm install                 # three + esbuild (+ playwright en dev)
 npx playwright install chromium   # une fois, pour les tests
 npm run figures             # recalcule src/figdata.json depuis src/figures.js  (OBLIGATOIRE après toute modif de figure)
-npm run sheet               # planche de contrôle tools/out/sheet.html : toutes les figures, axes en pointillés rouges, centre en bleu
+npm run sheet               # planche de contrôle tools/out/sheet.html : toutes les figures et figures d'essai, éléments dans leurs couleurs, axes en pointillés rouges, centre en bleu
 npm run build               # produit dist/index.html (fichier unique) + fichiers PWA
 npm run icons               # redessine les icônes PWA src/pwa/icons/*.png (rarement)
 npm test                    # build + 8 parcours Playwright en émulation mobile, captures dans tests/out/
@@ -53,8 +53,9 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 
 ## Architecture (src/)
 
-- `figures.js` : les 44 figures, `{id, name, fam, lvl, parts:[{outer, holes}], note}`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `note` = explication affichée à la correction.
-- `figdata.json` : **généré** par `tools/compute.mjs`, `{id, c, axes:[degrés], hasCenter, bb}`. Ne pas éditer à la main.
+- `figures.js` : les 44 figures `FIGURES`, `{id, name, fam, lvl, parts:[{outer, holes}], palette, elements, note}`, et `TRIAL_FIGURES`, figures d'essai hors jeu de même forme, lues par `tools/` et les tests, jamais par `geom.js`. Familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`. Coordonnées **y vers le haut**, figure dans ≈ [-1, 1]. `palette` : nom de couleur → hex. `elements` (optionnel) : `{pts, color, closed, w}`, tracés fermés ou ouverts posés sur le contour. `note` = explication affichée à la correction.
+- `figdata.json` : **généré** par `tools/compute.mjs` pour `FIGURES`, `{id, c, axes:[degrés], hasCenter, bb}`. Ne pas éditer à la main.
+- `tools/symmetry.mjs` : `symmetryOf(f)`, axes, centre et cadre d'une figure, contour et éléments ensemble. Lève un refus nommant figure, élément et raison.
 - `geom.js` : fusionne figures + données (`ALL`), lignes `{p, u}`, `matchAxis(f, line, tolDeg, tolDist)`, `axisLine(f, k)`, `shuffle`.
 - `stage.js` : classe `Stage` Three.js. Rendu de la figure de face (PerspectiveCamera fov 32), lignes d'axes, marques, **pliage** (`makeFold`, `foldAnim`, `verdictFold`), **calque/demi-tour** (`makeCalque`, `halfTurnAnim`), entrées pointeur, tweens.
 - `modes.js` : les 3 modes (machines à états avec `S.phase`).
@@ -72,8 +73,8 @@ bash deploy/deploy.sh prod  # met en ligne le HEAD poussé (voir Déploiement) ;
 
 ## Mécanismes à connaître avant de toucher au code
 
-- **Calcul des symétries** (`tools/compute.mjs`) : contour échantillonné, centre = barycentre du contour (tout axe passe par lui) ; pour chaque angle de 0 à 179,5° par pas de **0,5°**, on réfléchit les points et on mesure la distance max au contour ; axe si < 1e-6. Idem demi-tour pour le centre. Conséquence : une nouvelle figure doit être **exactement** symétrique (échantillonnage symétrique des courbes) et ses axes doivent tomber sur des multiples de 0,5°. Toujours vérifier le résultat imprimé et la planche `npm run sheet`.
-- **Pliage 3D** : la figure est dessinée deux fois, chaque moitié coupée par un `clippingPlanes` ; la moitié B est dans un pivot qui tourne autour de l'axe. Les plans sont définis en local et **recalculés en monde à chaque frame** (`this.clips`, boucle `_loop`) car le pivot bouge. Le verso de la moitié pliée a sa propre couleur (`pal.verso`) : s'il recouvre exactement la moitié A, c'est un axe ; sinon le dépassement se voit (et passe en rouge avec `verdict: 'wrong'`).
+- **Calcul des symétries** (`tools/symmetry.mjs`, appelé par `tools/compute.mjs`) : le contour et chaque couche d'éléments sont échantillonnés ; un élément compte par sa forme et sa couleur, égalité exacte de la valeur, sans tolérance. Centre = barycentre du contour (tout axe passe par lui). Pour chaque angle de 0 à 179,5° par pas de **0,5°**, on réfléchit les points et on mesure la distance max ; axe si < 1e-6 sur toutes les couches. Idem demi-tour pour le centre. Un élément hors de la figure ou qui coupe le contour fait échouer le calcul avec un message imprimé. Conséquence : une nouvelle figure doit être **exactement** symétrique, contour et éléments, couleurs comprises (échantillonnage symétrique des courbes), et ses axes doivent tomber sur des multiples de 0,5°. Toujours vérifier le résultat imprimé et la planche `npm run sheet`.
+- **Pliage 3D** : la figure est dessinée deux fois, chaque moitié coupée par un `clippingPlanes` ; la moitié B est dans un pivot qui tourne autour de l'axe. Les plans sont définis en local et **recalculés en monde à chaque frame** (`this.clips`, boucle `_loop`) car le pivot bouge. Le verso de la moitié pliée a sa propre couleur (`pal.verso`) : s'il recouvre exactement la moitié A, c'est un axe ; sinon le dépassement se voit (et passe en rouge avec `verdict: 'wrong'`). Le verdict suit `figdata.json` : un élément décalé ou d'une autre couleur rend la ligne fausse.
 - **Objets temporaires** (rigs de pliage, calques) : enregistrés dans `stage.temps` et détruits par `setFigure`. Tout nouvel objet temporaire doit suivre ce schéma.
 - **Annulation des flux async** : `app.newToken()` / `app.alive(tok)` dans les modes, `stage.gen` dans le stage. Après chaque `await`, vérifier que le flux est toujours vivant.
 - **Entrées** : `stage.input` = `'none' | 'draw' | 'custom'`. `draw` → `onLine(a, b)` si glissé > 0,32 unité, sinon `onTap(pt)`. `custom` → `onPointer(phase, pt)` (utilisé par le calque).
