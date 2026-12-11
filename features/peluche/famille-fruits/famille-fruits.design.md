@@ -1,8 +1,9 @@
 ---
 feature: famille-fruits
 infix: FRUITS
-status: APPROVED
-statusDate: '2026-12-10'
+status: IMPLEMENTED
+statusDate: '2026-12-11'
+commit: '8c053e5'
 sources: '[story](famille-fruits.story.md), [brainstorm](famille-fruits.brainstorm.md), [epic](../peluche.epic.md), [figures-details](../figures-details/figures-details.story.md)'
 ---
 

@@ -1,10 +1,12 @@
 ---
-lastUpdate: '2026-12-10'
+lastUpdate: '2026-12-11'
 feature: famille-fruits
 infix: FRUITS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-11'
+commit: '8c053e5'
 dependsOn: figures-details
-reintegration: '2026-12-10'
+resolved: '2026-12-10'
 ---
 
 # Story : Famille kawaii Fruits
@@ -15,38 +17,29 @@ En tant qu'élève de 5e, je veux de nouvelles figures en forme de fruits brilla
 
 ## Contexte & objectif
 
-- Source : H-001 §B, planche `handoff/symetries/canvas/Fruits.dc.html`. Les dessins `canvas/assets/fruit-*.svg` sont la référence visuelle (formes, couleurs), jamais les figures du jeu : chaque fruit est redéfini avec une géométrie exactement symétrique. H-002 ne touche pas aux fruits.
-- Les graines comptent pour la symétrie, comme les yeux des autres familles : elles viennent de `figures-details`, qui doit être livrée avant.
-- Les fruits forment une famille `fruits` à part, visible dans les seuls thèmes kawaii : le filtre « kawaii seulement » du tirage et des onglets de l'Atelier devient un ensemble de familles kawaii (partagé avec la story des peluches), sinon la famille apparaîtrait dans le thème rock.
-- Hors de cette story : le déblocage des fruits par scène et par étoiles et le bandeau « Nouvelle famille » (`progression-familles`), le Cahier d'exos (aucune famille n'y entre).
+Six fruits brillants (fraise, cerises, pastèque, kiwi, banane, tranche d'orange) forment la famille `fruits`, visible dans les seuls thèmes kawaii et absente du Cahier. Leurs graines comptent pour la symétrie (`figures-details`), et la tranche d'orange a sa propre tolérance angulaire (4°).
 
-## Les six fruits
+## Delivered
 
-- Fraise : 1 axe (vertical), pas de centre, niveau 1. Graines en miroir de part et d'autre de l'axe.
-- Cerises : 1 axe, pas de centre, niveau 1. Deux cerises, deux queues qui se rejoignent : l'axe passe par le point d'attache.
-- Pastèque (demi-tranche) : 1 axe (vertical), pas de centre, niveau 1.
-- Kiwi (tranche) : 2 axes (horizontal et vertical), 1 centre, niveau 2.
-- Banane : 0 axe, pas de centre, niveau 2. Piège : elle a l'air régulière, aucun pliage ne marche.
-- Tranche d'orange, 10 quartiers : 10 axes, 1 centre (10 est pair), niveau 3.
+### Requirements
 
-## Textes à traduire
+- R-FRUITS-01: `FIGURES` gains `f-fraise` (lvl 1), `f-cerises` (1), `f-pasteque` (1), `f-kiwi` (2), `f-banane` (2), `f-orange` (3), family `fruits`, with the French names and notes of the story.
+- R-FRUITS-02: each fruit follows the shape and colours of its `canvas/assets/fruit-*.svg`, redrawn by code: body as `parts` with its colour in `fill`, coloured zones (flesh, rind band, core, segments, seeds, stems' green, shine) as elements with exact colours of the figure palette, the solid stop of each SVG gradient. The cherries drop the two shines of their reference.
+- R-FRUITS-03: `npm run figures` prints for the six fruits exactly the axes and centre of the story table; `figdata.json` gets six new rows and the 44 others are unchanged.
+- R-FRUITS-04: five fruits carry a shine, a white element (`#ffffff`), symmetric in itself with respect to every axis of its fruit: on the vertical axis for the strawberry and the watermelon, centred for the kiwi and the orange (orange: a 10-fold symmetric disc), along the curve for the banana. The cherries have no shine: their axis crosses neither cherry.
+- R-FRUITS-05: strawberry seeds are mirror pairs plus seeds on the axis that are symmetric in themselves; kiwi seeds form a ring symmetric with respect to both axes and the centre (count multiple of 4), the outline being an ellipse with distinct radii so that no seed adds an axis.
+- R-FRUITS-06: the cherries are one figure: two discs and two stems meeting at a joint on the vertical axis, the stems and leaves being parts of the outline. Their only axis is the vertical through the joint; the wrong line of AC-FRUITS-7 is the horizontal through the centres of the two cherries.
+- R-FRUITS-07: the banana outline is itself asymmetric (stalk at one end, rounded tip at the other), so that neither a fold nor a half-turn matches on the outline alone.
+- R-FRUITS-21: `FAMILIES` gains `fruits: 'Fruits'`; `FAMILY_SKIN` ties `kawaii` and `fruits` to kawaii, `rock` to rock; a family absent from it is in both themes.
+- R-FRUITS-22: `pool(app)` keeps a figure whose family is in both themes or tied to `app.skin`; Idol Stage draws fruits by level like any figure of the pool, the setlist is unchanged.
+- R-FRUITS-23: the Atelier chips are `'tout'` then the keys of `FAMILIES` visible in the theme, in their order; a stored chip not visible falls back to `'tout'` (current rule).
+- R-FRUITS-24: the Cahier draws only from `CAHIER_FAMILIES`, the five current families: its figures are exactly the current ones.
+- R-FRUITS-41: `matchAxis` uses `f.tolDeg` instead of its `tolDeg` argument when the figure has one; `f-orange` has `tolDeg: 4`; the distance tolerance and every other figure are unchanged, in Idol Stage (9°) and in the Atelier (7°).
+- R-FRUITS-42: nothing advances on its own when the 10 axes of the orange are found (current Idol Stage rule); the Atelier limit of 10 drawn lines is kept.
+- R-FRUITS-61: a figure with `fill` has that palette colour as its body in `Stage.setFigure`, after `Stage.setPalette`, in the fold (clone of the fill material), in `app.thumb` and in `tools/sheet.mjs`; the verso, the stroke and the tracing paper keep the theme colours.
+- R-FRUITS-81: `src/i18n/en.json` and `es.json` gain the family, the six names and the six notes of the story, word for word.
 
-Famille : Fruits / Fruits / Frutas. Noms, puis notes de correction (fr / en / es) :
-
-- Fraise / Strawberry / Fresa
-- Cerises / Cherries / Cerezas
-- Pastèque (demi-tranche) / Watermelon (half slice) / Sandía (media rodaja)
-- Kiwi (tranche) / Kiwi (slice) / Kiwi (rodaja)
-- Tranche d'orange / Orange slice / Rodaja de naranja
-- Banane / Banana / Plátano
-- Fraise : « Les graines sont en miroir de part et d'autre de l'axe vertical. » / "The seeds mirror each other across the vertical axis." / «Las semillas son un espejo a cada lado del eje vertical.»
-- Cerises : « Deux cerises, deux queues qui se rejoignent : l'axe passe par le point d'attache. » / "Two cherries, two stems that meet: the axis goes through the joint." / «Dos cerezas, dos rabillos que se juntan: el eje pasa por el punto de unión.»
-- Pastèque : « Une demi-tranche : l'axe vertical seulement. Pas de centre, la tranche à l'envers n'est plus la même. » / "A half slice: the vertical axis only. No centre, the upside-down slice is not the same." / «Media rodaja: solo el eje vertical. Sin centro, la rodaja al revés ya no es la misma.»
-- Kiwi : « Comme un ovale : un axe horizontal, un vertical, et le centre au cœur du fruit. » / "Like an oval: one horizontal axis, one vertical, and the centre in the heart of the fruit." / «Como un óvalo: un eje horizontal, uno vertical y el centro en el corazón de la fruta.»
-- Orange : « 10 quartiers : 10 axes, et un centre car 10 est pair. » / "10 segments: 10 axes, and a centre because 10 is even." / «10 gajos: 10 ejes y un centro porque 10 es par.»
-- Banane : « Piège : elle a l'air régulière, mais aucun pliage ne marche. » / "Trap: it looks regular, but no fold works." / «Trampa: parece regular, pero ningún pliegue funciona.»
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FRUITS-1 : Given les six fruits, When on lance le calcul des figures et la planche de contrôle, Then chaque fruit affiche exactement le nombre d'axes et le centre des six lignes ci-dessus, axes en pointillés rouges et centre en bleu.
 - AC-FRUITS-2 : Given un fruit brillant, When on regarde son reflet blanc, Then il est posé sur un axe du fruit (ou centré s'il a un centre) et reste symétrique par rapport à chaque axe annoncé ; sur la banane, il ne fait apparaître aucun axe.
@@ -58,13 +51,17 @@ Famille : Fruits / Fruits / Frutas. Noms, puis notes de correction (fr / en / es
 
 ## Boundaries
 
-Aucune API entre apps, modules ou packages n'est créée, modifiée ou supprimée : tout se passe dans l'app unique `symetries` (figures, dictionnaires `src/i18n/*.json`).
+Aucune API entre apps, modules ou packages n'est créée, modifiée ou supprimée : tout se passe dans l'app unique `symetries` (`src/figures.js`, `src/geom.js`, `src/modes.js`, `src/stage.js`, `src/main.js`, `src/i18n/*.json`, `tools/`, `tests/fruits.cjs`).
+
+## Decisions
+
+- 2026-12-10 — `fill` est le seul champ de couleur de corps des familles fruits, monstres et peluches. Why: une couleur de corps ne peut pas être un élément, qui reste dans le contour.
+- 2026-12-10 — `FAMILY_SKIN` lie les familles kawaii (`kawaii`, `fruits`) au thème kawaii ; une famille absente est dans les deux thèmes. Why: les fruits ne doivent pas apparaître en rock.
 
 ## Documentation updates
 
-- change la liste des familles et des figures (44 figures, familles `poly`, `lettre`, `kawaii`, `rock`, `rosace`) dans `CLAUDE.md` — why: la famille Fruits et ses 6 figures s'y ajoutent.
-- change les tests de parcours si une figure de fruit y est jouée, dans `tests/` — why: les nombres d'axes des fruits sont des attendus.
+- changed la tolérance d'Idol Stage (`tolDeg` par figure, 4° pour l'orange), les familles du Cahier (`CAHIER_FAMILIES`), la description de `figures.js` (50 figures, famille `fruits`, `FAMILY_SKIN`, `fill`) et la liste des tests (`tests/fruits.cjs`) dans `CLAUDE.md`
 
 ## Dependencies
 
-- Dep 1: `figures-details` SUBMITTED (graines et éléments dessinés comptés pour axes, centre, pliage et planche).
+- Dep 1: `figures-details` SUBMITTED — lifted

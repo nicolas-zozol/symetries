@@ -26,10 +26,10 @@ L'epic ne crée ni ne modifie aucune API entre apps ou modules : tout se passe �
 ## Done
 
 - [figures-details](figures-details/figures-details.story.md) — Les éléments dessinés (yeux, larmes, graines, étoiles) comptent pour axes, centre, pliage et planche de contrôle — submitted
+- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — submitted
 
 ## To do
 
-- [famille-fruits](famille-fruits/famille-fruits.story.md) — Famille kawaii Fruits : 6 figures, reflet toujours sur un axe, graines comptées — design-file
 - [famille-monstres](famille-monstres/famille-monstres.story.md) — Famille rock Monstres : 6 figures cernées de noir, sang violet ou rouge sans effet — design-file
 - [famille-peluches](famille-peluches/famille-peluches.story.md) — Famille kawaii Peluches en velours brodé, selon H-002 — design-file
 - [coupe-sabre](coupe-sabre/coupe-sabre.story.md) — Rock, scène 2 et Atelier débloqué : coupe au sabre, sang cartoon, séquence de 1500 ms — design-file
