@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert');
-const { fastSplash, splashGone } = require('./lib.cjs');
+const { fastSplash, splashGone, unlockFamilies } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const PAGE_ES = 'file://' + path.resolve(__dirname, '../dist/es/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -42,7 +42,7 @@ async function toStep2(p) {
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
+  await fastSplash(p); await p.goto(PAGE); await splashGone(p); await unlockFamilies(p);
 
   const { SKINS } = await import('../src/skins.js');
   assert.strictEqual(SKINS.rock.stage.pinStyle, 'spear'); assert.strictEqual(SKINS.kawaii.stage.pinStyle, 'pin');

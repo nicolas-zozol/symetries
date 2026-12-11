@@ -71,6 +71,27 @@ export function floatWord(text, x, y, kind = '') {
   setTimeout(() => el.remove(), 1200);
 }
 
+// ───────────────────────── family banner
+const BANNER_MS = 2500, BANNER_EDGE = 250;
+let bannerQueue = [], bannerEl = null, bannerTimers = [];
+function showNextBanner() {
+  const host = document.querySelector('#game .stage-wrap'); const b = bannerQueue.shift();
+  if (!b || !host) { bannerQueue = []; return; }
+  const el = document.createElement('div'); el.className = 'family-banner'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="fb-thumb">${b.thumb}</span><span class="fb-text"><small>${tr('Nouvelle famille')}</small><b></b></span>`;
+  el.querySelector('b').textContent = b.title;
+  host.appendChild(el); bannerEl = el;
+  requestAnimationFrame(() => el.classList.add('in'));
+  bannerTimers = [setTimeout(() => el.classList.remove('in'), BANNER_MS - BANNER_EDGE), setTimeout(() => { el.remove(); bannerEl = null; showNextBanner(); }, BANNER_MS)];
+}
+/** Shows the new-family card at the top of the stage, queued behind a card still shown. */
+export function familyBanner(b) { bannerQueue.push(b); if (!bannerEl) showNextBanner(); }
+/** Removes the card shown and drops the queue. */
+export function clearFamilyBanners() {
+  bannerQueue = []; bannerTimers.forEach(clearTimeout); bannerTimers = [];
+  bannerEl?.remove(); bannerEl = null;
+}
+
 // ───────────────────────── mascots (original characters, drawn here)
 let uid = 0;
 function star(cx, cy, R, r, n = 5, rot = -90) {

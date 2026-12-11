@@ -5,10 +5,13 @@
  * Requirements: R-COUPESABRE-01, R-COUPESABRE-02, R-COUPESABRE-03, R-COUPESABRE-04, R-COUPESABRE-61, R-COUPESABRE-62
  * Design: ./features/peluche/lance-centre/lance-centre.design.md
  * Requirements: R-LANCECENTRE-21, R-LANCECENTRE-22, R-LANCECENTRE-23, R-LANCECENTRE-41, R-LANCECENTRE-42, R-LANCECENTRE-43, R-LANCECENTRE-44, R-LANCECENTRE-61
+ * Design: ./features/peluche/progression-familles/progression-familles.design.md
+ * Requirements: R-PROGRESSION-01, R-PROGRESSION-21, R-PROGRESSION-24, R-PROGRESSION-41, R-PROGRESSION-42, R-PROGRESSION-43, R-PROGRESSION-61
  */
 import { ALL, lineFromPoints, axisLine, matchAxis, centredLine, shuffle } from './geom.js';
 import { sfx } from './audio.js';
-import { burst, toast, floatWord, celebrate, BANDS } from './fx.js';
+import { burst, toast, floatWord, celebrate, BANDS, familyBanner, clearFamilyBanners } from './fx.js';
+import { progression } from './progression.js';
 import { I } from './icons.js';
 import { wait, easeInOut } from './stage.js';
 import { SKINS, bloodColor } from './skins.js';
@@ -23,8 +26,6 @@ export const pool = (app) => ALL.filter((f) => visible(app, f.fam));
 export const CAHIER_FAMILIES = ['poly', 'lettre', 'kawaii', 'rock', 'rosace'];
 /** Figures the Cahier may draw: the theme pool restricted to the Cahier families. */
 export const cahierPool = (app) => pool(app).filter((f) => CAHIER_FAMILIES.includes(f.fam));
-/** Idol Stage figures of scene t (0, 1, 2): the theme pool, peluches only in scene 3. */
-export const idolPool = (app, t) => pool(app).filter((f) => f.fam !== 'peluche' || t === 2);
 
 function setupStage(app, { paper = null, mode = '' } = {}) {
   document.querySelector('#game').dataset.mode = mode;
@@ -46,15 +47,15 @@ export function idolMode(app) {
   const ui = app.ui; let tok = app.newToken();
   backTo(app, () => app.goHome());
   const TR = [
-    { lvl: [1], time: 30, sub: tr('Formes simples, 6 figures') },
-    { lvl: [2], time: 27, sub: tr('Polygones, lettres et premiers pièges') },
-    { lvl: [3, 2], time: 25, sub: tr('Rosaces, frises et pièges de 5e') },
+    { time: 30, sub: tr('Formes simples, 6 figures') },
+    { time: 27, sub: tr('Polygones, lettres et premiers pièges') },
+    { time: 25, sub: tr('Rosaces, frises et pièges de 5e') },
   ];
   const names = SKINS[app.skin].tracks;
   let S = null;
 
   function setlist() {
-    tok = app.newToken(); st.input = 'none'; st.onFrame = null;
+    tok = app.newToken(); st.input = 'none'; st.onFrame = null; clearFamilyBanners();
     ui.title(tr('Idol Stage')); ui.hud(''); ui.figName(''); ui.prompt(tr('Choisis ta scène.')); ui.actions([]);
     const unlocked = app.store.get('idolUnlocked:' + app.skin, 1);
     const best = app.store.get('idolBest:' + app.skin, [0, 0, 0]);
@@ -71,13 +72,7 @@ export function idolMode(app) {
     });
   }
 
-  function pickFigs(t) {
-    const P = idolPool(app, t); const lv = TR[t].lvl;
-    let a = shuffle(P.filter((f) => f.lvl === lv[0]));
-    if (t === 2) a = a.slice(0, 4).concat(shuffle(P.filter((f) => f.lvl === 2 && f.axes.length === 0)).slice(0, 2));
-    if (a.length < 6) a = a.concat(shuffle(P.filter((f) => f.lvl === (lv[1] || lv[0] - 1) && !a.includes(f))));
-    return shuffle(a.slice(0, 6));
-  }
+  const pickFigs = (t) => progression.idolScene(pool(app), app.skin, t);
 
   function start(t) {
     tok = app.newToken();
@@ -112,6 +107,8 @@ export function idolMode(app) {
 
   function nextFigure() {
     const f = S.figs[S.i];
+    const g = progression.gate(f.fam);
+    if (g && progression.firstSight(app.store, g.family)) familyBanner({ thumb: app.thumb(g.vignette), title: g.title });
     S.f = f; S.found = new Set(); S.phase = 'axes'; S.pendingClaim = false; S.time = S.maxTime; S.lostHere = false; S.busy = false;
     st.setFigure(f); st.input = 'draw'; st.slash = sabreWanted() ? 'sabre' : 'line'; ui.figName(f.name); hud(); axesActions();
     ui.prompt(tr('Glisse ton doigt pour trancher le long d\'un axe de symétrie.'));
@@ -262,24 +259,28 @@ export function atelierGallery(app, famSel) {
   app.newToken();
   app.show('gallery');
   const fams = ['tout', ...Object.keys(FAMILIES).filter((k) => visible(app, k))];
-  let cur = famSel || app.store.get('atelierFam', 'tout');
-  if (!fams.includes(cur)) cur = 'tout';
   const stars = app.store.get('atelierStars', {});
-  const list = () => pool(app).filter((f) => cur === 'tout' || f.fam === cur);
+  const missingOf = (k) => { const g = progression.gate(k); return g ? progression.missingStars(pool(app), g, stars) : 0; };
+  let cur = famSel || app.store.get('atelierFam', 'tout');
+  if (!fams.includes(cur) || missingOf(cur) > 0) cur = 'tout';
+  const list = () => pool(app).filter((f) => (cur === 'tout' ? missingOf(f.fam) === 0 : f.fam === cur));
   const render = () => {
-    document.querySelector('#famChips').innerHTML = fams.map((k) => `<button class="chip ${k === cur ? 'on' : ''}" data-f="${k}" aria-pressed="${k === cur}">${k === 'tout' ? tr('Toutes') : tr(app.FAMILIES[k])}</button>`).join('');
+    document.querySelector('#famChips').innerHTML = fams.map((k) => {
+      const n = missingOf(k);
+      if (n > 0) return `<button class="chip locked" data-f="${k}" disabled aria-pressed="false">${I.lock}<span>${tr(app.FAMILIES[k])}</span><small>${plural(n, tr('Encore {n} étoile', { n }), tr('Encore {n} étoiles', { n }))}</small></button>`;
+      return `<button class="chip ${k === cur ? 'on' : ''}" data-f="${k}" aria-pressed="${k === cur}">${k === 'tout' ? tr('Toutes') : tr(app.FAMILIES[k])}</button>`;
+    }).join('');
     document.querySelector('#figGrid').innerHTML = list().map((f) => `<button class="fig-tile" data-id="${f.id}" aria-label="${f.name}">
       ${app.thumb(f)}<span class="ft-name">${f.name}</span>
       <span class="ft-stars">${[0, 1, 2].map((k) => (k < (stars[f.id] || 0) ? I.star : I.starO)).join('')}</span></button>`).join('');
-    document.querySelectorAll('#famChips .chip').forEach((b) => b.addEventListener('click', () => { sfx('tap'); cur = b.dataset.f; app.store.set('atelierFam', cur); render(); }));
+    document.querySelectorAll('#famChips .chip:not(.locked)').forEach((b) => b.addEventListener('click', () => { sfx('tap'); cur = b.dataset.f; app.store.set('atelierFam', cur); render(); }));
     document.querySelectorAll('#figGrid .fig-tile').forEach((b) => b.addEventListener('click', () => { sfx('tap'); atelierPlay(app, b.dataset.id, list().map((f) => f.id)); }));
   };
   render();
 }
 
 /** True when the Atelier dresses a validation in the sabre cut: rock theme, monsters family open. */
-// TODO: missingStars(pool(app), gate('monstres'), atelierStars) === 0 once progression-familles lands
-const atelierSabre = (app) => app.skin === 'rock';
+const atelierSabre = (app) => app.skin === 'rock' && progression.missingStars(pool(app), progression.gate('monstres'), app.store.get('atelierStars', {})) === 0;
 
 function atelierPlay(app, id, order) {
   app.show('game');

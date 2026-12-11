@@ -3,14 +3,17 @@
  *
  * Design: ./features/peluche/coupe-sabre/coupe-sabre.design.md
  * Requirements: R-COUPESABRE-63
+ * Design: ./features/peluche/progression-familles/progression-familles.design.md
+ * Requirements: R-PROGRESSION-24, R-PROGRESSION-64
  */
 import { Stage } from './stage.js';
 import { ALL, fig, matchAxis } from './geom.js';
 import { FAMILIES, ELEMENT_STROKE } from './figures.js';
 import * as A from './audio.js';
-import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast } from './fx.js';
+import { mountFx, setFxSkin, cardHTML, BANDS, mascot, toast, familyBanner, clearFamilyBanners } from './fx.js';
 import { I } from './icons.js';
-import { idolMode, atelierGallery, cahierMode, pool, cahierPool, idolPool } from './modes.js';
+import { idolMode, atelierGallery, cahierMode, pool, cahierPool } from './modes.js';
+import { progression } from './progression.js';
 import { openBonus, closeBonus } from './bonus.js';
 import { tr, plural, num } from './i18n.js';
 
@@ -45,7 +48,7 @@ app.ensureStage = () => {
   return app.stage;
 };
 app.goHome = () => {
-  app.newToken(); closeSheet(); app.stage?.abort();
+  app.newToken(); closeSheet(); clearFamilyBanners(); app.stage?.abort();
   if (app.stage) { app.stage.input = 'none'; app.stage.onFrame = null; app.stage.setPaper(null); }
   document.body.classList.remove('cahier');
   renderHome(); show('home');
@@ -245,7 +248,8 @@ app.go = go;
 app.FAMILIES = FAMILIES;
 app.pool = () => pool(app);
 app.cahierPool = () => cahierPool(app);
-app.idolPool = (t) => idolPool(app, t);
+app.progression = progression;
+app.familyBanner = familyBanner;
 app.geom = { fig, matchAxis };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

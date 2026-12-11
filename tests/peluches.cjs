@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert');
 const { execSync } = require('node:child_process');
-const { fastSplash, splashGone } = require('./lib.cjs');
+const { fastSplash, splashGone, unlockFamilies } = require('./lib.cjs');
 const PAGE = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${n}.png`) });
@@ -109,7 +109,7 @@ const key = ([x, y]) => `${x},${y}`;
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await fastSplash(p); await p.goto(PAGE); await splashGone(p);
+  await fastSplash(p); await p.goto(PAGE); await splashGone(p); await unlockFamilies(p);
   const skin = async (s) => { await p.evaluate((s) => document.querySelector(`.skin-switch [data-skin=${s}]`)?.click(), s); await p.waitForFunction((s) => window.__app.skin === s, s); };
   const famIds = (fam) => p.evaluate((fam) => window.__app.pool().filter((f) => f.fam === fam).map((f) => f.id), fam);
   const goAtelier = async (fam) => {
@@ -205,8 +205,8 @@ const key = ([x, y]) => `${x},${y}`;
   for (const [id, r] of Object.entries(folds)) { assert.ok(r.visible, `${id} fold ends`); assert.strictEqual(r.matched, -1, `${id}: this fold is wrong`); }
 
   // R-VELOURS-63: Idol Stage scenes
-  const idol = await p.evaluate(() => [0, 1, 2].map((t) => window.__app.idolPool(t).filter((f) => f.fam === 'peluche').map((f) => f.id)));
-  assert.deepStrictEqual(idol[0], []); assert.deepStrictEqual(idol[1], []); assert.deepStrictEqual(idol[2].sort(), [...IDS].sort(), 'scene 3 holds the 8 peluches, traps included');
+  const idol = await p.evaluate(() => [0, 1, 2].map((t) => window.__app.progression.idolScene(window.__app.pool(), window.__app.skin, t).filter((f) => f.fam === 'peluche').map((f) => f.id)));
+  assert.deepStrictEqual(idol[0], []); assert.deepStrictEqual(idol[1], []); assert.strictEqual(idol[2].length, 3, 'scene 3 holds 3 peluches'); assert.ok(idol[2].every((id) => IDS.includes(id)));
 
   // R-VELOURS-62, 64: rock
   await goAtelier('peluche');
